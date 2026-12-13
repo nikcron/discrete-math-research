@@ -2,13 +2,13 @@ Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
 Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
 Build SharpProfile e9e4f1d1c78c27ff3195ad5622ba2296b5db3018f80e7377966eb51d6b3d585c
 Build TripleProfile 721997667a659c8b975c92f3036d3a71f253460f9cfe6a9a58b2d47d7753e05b
-Build GreenCandidate dec2829f1baf34ebe32192e67055d3fb7a3662e46b8a9074ddf5e47db482b849
+Build GreenCandidate 133dcd762f547cc4a42d08a10de86f22c2bea0c197fa6fd2d2c17bb2cf0a4d0f
 Build ProfileFromGreen 8d365299d8f5dd9f85440a14dc554b7dede2eb76fb9dac97384d46c2f912f7b5
 Build CompleteProfile cab941b8624422c215bc1732db179c3d3ca6050719f6ea97feac7d130010d7e5
 Statement matches proof OMA.solution @Green69.green_69
 Checked SharpProfile: 123 constants, 89 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked TripleProfile: 108 constants, 90 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenCandidate: 7348 constants, 5127 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenCandidate: 7218 constants, 5017 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked ProfileFromGreen: 13 constants, 12 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked CompleteProfile: 1 constants, 1 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Kernel replays and axiom checks passed for 5 result modules.

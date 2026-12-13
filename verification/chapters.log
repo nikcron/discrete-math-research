@@ -1,18 +1,18 @@
-GreenChapter01 87697 bytes Marked points, discrete incidence bounds and sweeping ranks
-GreenChapter02 208564 bytes Infinitesimal motion, multiplicative growth and projection estimates
-GreenChapter03 226287 bytes Linked triples, cubic identities and small-support counts
-GreenChapter04 67392 bytes Irreducible components, full lines and the selection lemma
-GreenChapter05 165501 bytes Limits of bounded arrays and patch measurements
-GreenChapter06 165361 bytes Directions in the limiting rank coordinates
-GreenChapter07 184774 bytes Line averages and finite-dimensional frames
-GreenChapter08 176837 bytes Elimination of the first moment error
-GreenChapter09 219665 bytes Sampling a patch and uniformity of finite-dimensional estimates
-GreenChapter10 124982 bytes Recurrence of secants and projection to finite coefficients
-GreenChapter11 46944 bytes Regularity and exclusion of concentrated windows
-GreenChapter12 133955 bytes Localization and moving finite tables
-GreenChapter13 133132 bytes Comparing arithmetic data at different scales
-GreenChapter14 95306 bytes From transverse patches to the original statement
-Reassembled source SHA-256 dec2829f1baf34ebe32192e67055d3fb7a3662e46b8a9074ddf5e47db482b849
+GreenChapter01 87886 bytes Marked points, discrete incidence bounds and sweeping ranks
+GreenChapter02 207630 bytes Infinitesimal motion, multiplicative growth and projection estimates
+GreenChapter03 226476 bytes Linked triples, cubic identities and small-support counts
+GreenChapter04 67581 bytes Irreducible components, full lines and the selection lemma
+GreenChapter05 148512 bytes Limits of bounded arrays and patch measurements
+GreenChapter06 162740 bytes Directions in the limiting rank coordinates
+GreenChapter07 184963 bytes Line averages and finite-dimensional frames
+GreenChapter08 176889 bytes Elimination of the first moment error
+GreenChapter09 218519 bytes Sampling a patch and uniformity of finite-dimensional estimates
+GreenChapter10 107622 bytes Recurrence of secants and projection to finite coefficients
+GreenChapter11 46929 bytes Regularity and exclusion of concentrated windows
+GreenChapter12 134144 bytes Localization and moving finite tables
+GreenChapter13 133317 bytes Comparing arithmetic data at different scales
+GreenChapter14 92508 bytes From transverse patches to the original statement
+Reassembled source SHA-256 133dcd762f547cc4a42d08a10de86f22c2bea0c197fa6fd2d2c17bb2cf0a4d0f
 Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
 replaying GreenChapter01
 replaying GreenChapter02
@@ -33,17 +33,17 @@ CheckChapters.lean:3:0: warning: This file has more than one module docstring (`
 Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
 OMA guard: ok
 Checked GreenChapter01: 323 constants, 225 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter02: 753 constants, 520 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter02: 749 constants, 517 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter03: 758 constants, 490 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter04: 214 constants, 162 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter05: 806 constants, 558 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter06: 855 constants, 582 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter05: 773 constants, 529 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter06: 843 constants, 570 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter07: 709 constants, 533 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter08: 509 constants, 397 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter09: 789 constants, 543 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter10: 379 constants, 259 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter11: 174 constants, 105 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter08: 506 constants, 394 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter09: 778 constants, 532 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter10: 326 constants, 220 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter11: 173 constants, 104 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter12: 344 constants, 253 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter13: 376 constants, 276 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter14: 419 constants, 283 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter14: 404 constants, 269 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 All chapters replayed, statement and axiom checks passed.

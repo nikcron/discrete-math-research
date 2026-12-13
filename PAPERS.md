@@ -21,6 +21,7 @@ The conditional arithmetic is in [RationalLimit](green69/RationalLimit.lean), [C
 | Paper | Pages | Source |
 | --- | ---: | --- |
 | [Rational lower limits at line cap three](green69/Rational-limit.pdf) | 21 | [Typst](green69/Rational-limit.typ) |
+| [Rational coordinates of two Abelian integrals](green69/Meromorphic-primitives.pdf) | 22 | [Typst](green69/Meromorphic-primitives.typ) |
 | [Counting grids on real cubic groups](green69/Circle-grids.pdf) | 26 | [Typst](green69/Circle-grids.typ) |
 | [The rational lower bound at cap three in Green 69](green69/Cap-three.pdf) | 23 | [Typst](green69/Cap-three.typ) |
 | [Nine intersections and the last tie](green69/Rigid-grids.pdf) | 15 | [Typst](green69/Rigid-grids.typ) |

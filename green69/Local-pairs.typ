@@ -59,7 +59,7 @@
 #boxnote[
 Suppose a set of $n$ points in the real plane has at most $k$ points on a line and $Omega(n^2)$ pairs whose line contains another point. Must $Omega(n)$ points lie on one cubic?
 
-We prove a decomposition at *every scale*. We also show it would suffice to find a single polynomial relation on many pairs in the small pieces. Those pairs need not share a triple. The remaining issue is to establish such a relation in the unrestricted case.
+We prove a decomposition at *every scale*. We also show it would suffice to find a single polynomial relation on many pairs in the small pieces. Those pairs need not share a triple. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 ]
 #fig(122pt,{
   place(top+left,polygon(fill:soft,stroke:none,(43pt,32pt),(130pt,24pt),(130pt,95pt),(43pt,77pt)))

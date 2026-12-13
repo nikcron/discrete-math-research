@@ -57,7 +57,7 @@
 #text(font:sans,size:9pt,fill:muted)[\@nikcron #h(5pt) · #h(5pt) #sys.inputs.agent #h(5pt) · #h(5pt) #sys.inputs.model #h(1fr) DECEMBER 2026]
 #v(9pt)
 #boxnote[
-To prove Green’s Problem 69, it would suffice to find *one selected triple* on an irreducible cubic using at least $B sqrt(n)$ of the marks, for every fixed $B$ and all sufficiently large $n$. We prove an explicit version in which $B$ depends only on density. The existence of such a triple in general is still open.
+To prove Green’s Problem 69, it would suffice to find *one selected triple* on an irreducible cubic using at least $B sqrt(n)$ of the marks, for every fixed $B$ and all sufficiently large $n$. We prove an explicit version in which $B$ depends only on density. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 ]
 #fig(129pt,{
   patch(24pt,157pt,24pt,13pt,91pt,114pt)

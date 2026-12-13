@@ -114,7 +114,7 @@ where $A_k=520(250131+ceil(log_2 k))^5+200$. The explicit $D_k$ in §16 works fo
 == Consequence for Green’s question
 The number of rich ordered pairs in #web(green)[Problem 69] is at most $T(A)$. If at least $delta n^2$ pairs are rich with $delta>0$ fixed, then (1) gives
 $ M/n >= delta/C_k exp(c_k (log B)^(1/8) sqrt(log log B)). $
-Collinearity is projectively invariant. These necessary inequalities therefore constrain every drawing of the configuration with the indicated arithmetic bounds. The unrestricted real question remains open.
+Collinearity is projectively invariant. These necessary inequalities therefore constrain every drawing of the configuration with the indicated arithmetic bounds. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 #pagebreak()
 = 2. A gcd on each pair
 Represent a point by a primitive integer vector $X=(a,b,c)$, with $c>0$, so that its planar position is $(a/c,b/c)$. The grid uses $c=1$. The *content* of a pair of distinct marks is

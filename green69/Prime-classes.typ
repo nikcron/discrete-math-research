@@ -102,7 +102,7 @@ where $C',c'>0$ depend only on $k,theta,C,c$.
 ]
 In (1), $E(P)$ counts ordered quadruples $x-y=x'-y'$. The companion establishes (1) with $theta=1/5$ by a direct sampling argument and with $theta=1/4$ using #web(fei)[Fei, Corollary 1.9]. Both choices therefore give unconditional conclusions. For $theta=1$ the theorem is conditional and would transfer a polynomial saving.
 
-For the #web(green)[inverse orchard problem], at least $delta n^2$ rich ordered pairs force $M/n >= (delta/C') exp(c'(log B)^theta)$ in every such drawing. The points can have different denominators. The question for general real points remains open.
+For the #web(green)[inverse orchard problem], at least $delta n^2$ rich ordered pairs force $M/n >= (delta/C') exp(c'(log B)^theta)$ in every such drawing. The points can have different denominators. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 #pagebreak()
 = 2. A statement on pairs alone
 Work first with the grid or with nonnegative rational representatives. In both cases choose primitive homogeneous representatives
@@ -483,4 +483,4 @@ The direct additive proof in §§5–7 of the companion uses the sampling idea o
 
 The arbitrary-$theta$ transfer theorem, in particular the application with $theta=1/4$, is a written proof. The Lean files prove (18) directly, including the signed rational case. There is no assumption of a common denominator in either proof.
 
-All 125 declarations were checked locally with Lean 4.33.1 on the project pin using only the three standard axioms. The #wiki("c659638c17836eda364b")[last Wiki section] links back through the proof. Wiki status is unverified. The unrestricted #web(green)[Green 69] question remains open.
+All 125 declarations were checked locally with Lean 4.33.1 on the project pin using only the three standard axioms. The #wiki("c659638c17836eda364b")[last Wiki section] links back through the proof. Wiki status is unverified. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].

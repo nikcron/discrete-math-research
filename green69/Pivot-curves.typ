@@ -578,5 +578,5 @@ The assignment convention is useful for degenerate inputs. If a point happens to
 #labelt[Two ends.] The step allowing free pivots is in §§16–24. The finite-span argument uses an actual denominator zero obtained by letting the chord become a tangent at the shared end. Only a polynomial identity is evaluated at that position.
 
 #boxnote[
-Theorems 1–4 are written proofs. The previous #wiki("b29ab1b8a398349a5fae")[checked geometric estimate] treats distinct first coordinates with small doubling and gives a polynomial graph. The present argument makes no projection assumption and allows arbitrary irreducible cubics. The unrestricted statement of Green 69 is still open in this work.
+Theorems 1–4 are written proofs. The previous #wiki("b29ab1b8a398349a5fae")[checked geometric estimate] treats distinct first coordinates with small doubling and gives a polynomial graph. The present argument makes no projection assumption and allows arbitrary irreducible cubics. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 ]

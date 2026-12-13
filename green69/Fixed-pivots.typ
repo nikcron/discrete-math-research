@@ -77,7 +77,7 @@ Fix the middle marks of a large family of collinear triples. We prove that, up t
 == The mechanism
 Seven simultaneous changes of the two ends, with the pivot fixed and the carriers distinct at every record, force a single cubic carrying a positive fraction of the original triples. A matching argument then gives uniform finite control. No single line cap is needed across different drawings.
 
-The proof combines a reciprocal ratio identity with an adaptation of the array theorem of CongressionalInsights and our earlier rectangle and complete-triple results. The main statements are checked in Lean. The unrestricted #web(green)[Problem 69 of Green] remains open.
+The proof combines a reciprocal ratio identity with an adaptation of the array theorem of CongressionalInsights and our earlier rectangle and complete-triple results. The main statements are checked in Lean. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 
 == Consequence for moving configurations
 Suppose each first endpoint depends continuously on a parameter and no such path is locally constant. The pivots stay fixed. For sufficiently large dense tables, one cubic from a fixed short list must carry a positive fraction of the records throughout some parameter interval. Section 10 gives a precise version and a related infinitesimal test.

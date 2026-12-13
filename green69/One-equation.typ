@@ -449,4 +449,4 @@ Each extension was replayed with its predecessors in the pinned environment. The
 
 #labelt[Polynomial bisection.] The general construction goes back to Guth and Katz. For a planar presentation see #web("https://arxiv.org/pdf/1102.5391#page=6")[Kaplan, Matoušek and Sharir, Theorem 2.6]. Our finite bisection and odd-zero input is earlier work from Erdős 95 as reused in the #web(repo+"blob/4ddae9a7d9f578bacbcf0740d5028b0dbf0acdda/proofs/Erdos1087.erdos_1087.R2.H1.lean")[Erdős 1087 proof on the LTS Wiki], including Mario Ullrich’s Borsuk–Ulam formalization. The original source links, acknowledgements and license are carried over in #lean("Bisection.lean").
 
-#labelt[Scope.] This is a sufficient condition for the inverse orchard problem. The step forcing a private equation, or otherwise finding a cubic without that assumption, remains open.
+#labelt[Scope.] This is a sufficient condition for the inverse orchard problem. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].

@@ -81,7 +81,7 @@ Let $A$ be a set of $n$ points in the real plane, with at most $k$ points on eac
 == What changes
 In earlier work we obtained a linear set of points on a cubic from a quadratic number of rich pairs with one controlled endpoint. We now capture a quadratic number of the *given triples*, all three marks at once. The cubic is irreducible of degree three.
 
-This stronger conclusion yields a decomposition into disjoint cubic pieces for triples touching a controlled set. We also prove that the unrestricted decomposition would be equivalent to #web(green)[Ben Green’s Problem 69]. Both remain open in full generality.
+This stronger conclusion yields a decomposition into disjoint cubic pieces for triples touching a controlled set. We also prove that the unrestricted decomposition would be equivalent to #web(green)[Ben Green’s Problem 69]. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 #pagebreak()
 = 1. Three statements
 A record is an ordered triple of distinct collinear marks of $A$. Let $T$ be *any* set of records. A line with more than three marks can contribute several triples, and any pair can have several witnesses. A record touches $X$ if at least one mark is in $X$. It is internal to $X$ if all three are in $X$. Write $T[X]$ for the internal records.

@@ -85,7 +85,7 @@ We give a finite classification for arbitrary real abscissae, including repeated
 $ O(k^2 D^6 n N^(2/3)) $
 such records lie wholly on cubic polynomial graphs dividing that curve. The third mark need not be assumed to lie on the input curve.
 
-This shortens the classification in _One arithmetic projection in the inverse orchard problem_. It is a written argument for a restricted case of #web(green,[Green’s problem 69]). The unrestricted problem remains open.
+This shortens the classification in _One arithmetic projection in the inverse orchard problem_. It is a written argument for a restricted case of #web(green,[Green’s problem 69]). For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 #pagebreak()
 = 1. Affine matches
 Let $A subset RR^2$ consist of $n$ marks with at most $k$ on a line, where $k>=2$. A record is an ordered triple $(X,Y,P)$ of distinct collinear marks. We write

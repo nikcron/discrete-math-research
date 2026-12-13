@@ -77,7 +77,7 @@ Suppose a real planar set of $n$ points, with at most $k$ points per line, deter
 == Two consequences of dependence
 The differential of the eight outputs must be singular. This either lets us move both ends of a dense table while fixing its middle marks, or gives an additive equation with controlled level sets. Both alternatives force a cubic.
 
-#tag[PROOF STATUS] #h(4pt) The group-label theorem and fixed-pivot inputs are checked in Lean. The analytic passage from an extra equation to those inputs is a written proof. Green’s unrestricted problem remains open.
+#tag[PROOF STATUS] #h(4pt) The group-label theorem and fixed-pivot inputs are checked in Lean. The analytic passage from an extra equation to those inputs is a written proof. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 #pagebreak()
 = 1. The extra equation
 We work with ordered triples $(x,y,z)$ of distinct collinear points, called *records*. Our use of $y$ as a middle mark or pivot refers only to the order in the triple. It need not lie between $x$ and $z$. A real polynomial $P$ in the six coordinates is *additional* if the five-variable polynomial

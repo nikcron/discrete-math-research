@@ -63,7 +63,7 @@ Suppose a real point set has quadratically many collinear triples but at most a 
 },[#labelt[A list entry $(p,r)$.] Count the ordered triples with $y=p+r(x-p)$. The ratio is signed. It may also place $y$ outside the segment joining $p$ and $x$.])
 
 == What this says about Green 69
-#web(green)[Ben Green’s Problem 69] asks whether a positive proportion of the points must lie on one cubic. Our result describes the collinearities that a proof must accommodate. Even after deleting every witness with a locally frequent ratio in any orientation, quadratically many ordered pairs with a third point remain. The cubic conclusion is open.
+#web(green)[Ben Green’s Problem 69] asks whether a positive proportion of the points must lie on one cubic. Our result describes the collinearities that a proof must accommodate. Even after deleting every witness with a locally frequent ratio in any orientation, quadratically many ordered pairs with a third point remain. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 
 == What is proved here
 Sections 1–5 give the fourth moment, the additive argument and the consequence for actual pairs. The file #lean("Sparsity.lean") verifies these results against Green’s precise line-cap and pair-count definitions. Section 6 strengthens the quantitative estimate using a Bohr set theorem of #web(fei)[Yumou Fei]. Section 7 constructs examples with no four on a line and $n^2 exp(-O(sqrt(log n)))$ midpoint triples, in which every cubic contains a vanishing fraction of the points. The last two sections are proofs on paper.

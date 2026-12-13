@@ -81,7 +81,7 @@ We obtain this conclusion when the two endpoints of the counted pairs lie on bou
 We also identify a necessary feature of any counterexample to #web(green)[Ben Green’s Problem 69]. From its rich lines one can extract a dense set of triples where changing two entries by separate functions, while keeping the third fixed, almost never produces a different triple in that set. One can demand an arbitrarily strong saving as a function of the density retained.
 
 == Scope and ingredients
-The unrestricted problem remains open here. The proofs use two results from #web(repo+"pull/262804")[the high-energy argument of CongressionalInsights]. We state both inputs explicitly. The accompanying Lean files include their proofs and the arguments of this note, through the equivalence in the final section.
+For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights]. The proofs use two results from #web(repo+"pull/262804")[the high-energy argument of CongressionalInsights]. We state both inputs explicitly. The accompanying Lean files include their proofs and the arguments of this note, through the equivalence in the final section.
 #pagebreak()
 = 1. Statements and a model example
 Write $P_A (X,Z)$ for the ordered pairs $(x,z) in X times Z$ of distinct points whose line contains a further point $y in A$. We call $y$ a _pivot_ and allow all three possible orders on that line. Throughout, $X,Z subset.eq A subset RR^2$, $n=abs(A)$, and each line meets $A$ in at most $k$ points. A cubic is the zero set of a nonzero real polynomial of total degree at most three. Reducible curves are allowed.

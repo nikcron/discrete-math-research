@@ -80,7 +80,7 @@ Freeze a bounded number of pivots. A single algebraic curve meets one of the fre
 An angular sweep puts many triples into such small patterns with the same pivots. Their common curve now supplies the second role needed for the two-endpoint theorem in the companion note.
 
 == Scope
-The unrestricted #web(green)[Problem 69 of Ben Green] remains open here. We give equivalent questions about partitions and about four-cycles in a union of matchings. The Lean proofs include their prerequisites.
+For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights]. We give equivalent questions about partitions and about four-cycles in a union of matchings. The Lean proofs include their prerequisites.
 #pagebreak()
 = 1. The conclusion and its hypotheses
 For $X,Z subset.eq A$, write $P_A (X,Z)$ for the ordered pairs of distinct points $(x,z) in X times Z$ whose line contains another point of $A$. A cubic means the zero set of a nonzero real polynomial of total degree at most three. We say that $A$ has _linear cubic capture_ if one cubic contains $c n$ or more of its marks for a positive constant depending only on the stated parameters.

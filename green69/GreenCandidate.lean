@@ -11,7 +11,9 @@ Revision by @nikcron. Agent: codex. Model: gpt-6.3-astra.
 The revision removes extraneous proofs, shares section contexts and
 simplifies the deductions. A direct sector argument proves the straight-edge
 planar bound and one quantitative incidence estimate serves both applications.
-The statement and its two imports are unchanged.
+The rank is a sum of normals to straight lines. This removes all Taylor errors
+and the need for a drift or a shrinking scale. The final count uses the same
+homothety bound as the projection proof. The statement and imports are unchanged.
 The following credits are from the source file.
 Credit: @CongressionalInsights. Prepared with OpenAI Codex (GPT-6).
 Apache-2.0. This is a direct formal proof with one declaration of the target.
@@ -5756,30 +5758,6 @@ theorem polynomial (pn : P.card ≤ n) (qn : Q.card ≤ n) (cap : Capped P k)
   simp only [cost]
   rw [mul_assoc (2*K)]
   exact Nat.mul_le_mul_left _ (l.trans (Nat.mul_le_mul_left _ v))
-def exponent (k C : ℕ) :=
-  let L := length k C
-  2*(14+(1+4*L)*L)
-lemma scaling (K J m : ℕ) :
-    bound (K*J) m = bound K m * J^(1+2*m) := by
-  unfold bound
-  rw [pow_add,pow_one,pow_mul J,show 2*(K*J)*(K*J) = 2*K*K*J^2 by ring,mul_pow]
-  ring
-lemma affine (a K J : ℕ) (p : 0 < J) :
-    a*bound (K*J) 6 + 1 ≤ (a*bound K 6 + 1)*J^13 := by
-  rw [scaling,add_mul,one_mul,mul_assoc,show 1+2*6 = 13 by rfl]
-  exact Nat.add_le_add_left (Nat.one_le_pow _ _ p) _
-lemma price (k C K : ℕ) (p : 0 < J) :
-    cost k C (K*J^2) ≤ cost k C K * J^(exponent k C) := by
-  let L := length k C
-  have h := affine (2*C*k+1) K (J^2) (pow_pos p _)
-  have q : (bound (K*J^2) (2*L))^L =
-      (bound K (2*L))^L * (J^2)^((1+4*L)*L) := by
-    rw [scaling,mul_pow,←pow_mul,show 1+2*(2*L) = 1+4*L by ring]
-  change 2*(K*J^2)*_*(2*C^2*(bound (K*J^2) (2*L))^L) ≤
-    2*K*_*(2*C^2*(bound K (2*L))^L)*J^(2*(14+(1+4*L)*L))
-  rw [q,pow_mul J,pow_add (J^2)]
-  refine le_trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h)) ?_
-  exact le_of_eq (by ring)
 def factor (k C : ℕ) := (4*C*(2*(cutoff C)^2*k))^2+1
 lemma sized {a t : ℕ} (mp : 0 < m)
     (ns : n ≤ J*m) (size : m ≤ 4*C*a) (step : m*b ≤ 4*C*t^2)
@@ -5799,7 +5777,7 @@ lemma ratio (pn : P.card ≤ n) (qn : Q.card ≤ n) (cp : Capped P k)
     (cq : Capped Q k) (hc : 0 < C) (hj : 0 < J) (hn : 0 < n)
     (big : 2*cutoff C ≤ n) (ns : n ≤ J*S.card)
     (many : ∀ g ∈ S, Rich P Q n C g) :
-    S.card ≤ 4*C*cost k C (factor k C) * J^(exponent k C) := by
+    S.card ≤ 4*C*cost k C (factor k C * J^2) := by
   have hs : S.Nonempty := card_pos.mp (Nat.pos_of_mul_pos_left (hn.trans_le ns))
   have hP : P.Nonempty := by
     obtain ⟨g,hg⟩ := hs
@@ -5825,11 +5803,10 @@ lemma ratio (pn : P.card ≤ n) (qn : Q.card ≤ n) (cp : Capped P k)
   have f : A.Nonempty := card_pos.mp (Nat.pos_of_mul_pos_left (hs.card_pos.trans_le size))
   have z := polynomial pn qn cp hn le (fun g h => many g (sub h)) f upper
     (by unfold factor; positivity)
-  rw [mul_assoc (4*C)]
-  exact size.trans (Nat.mul_le_mul_left _ (z.trans (price k C (factor k C) hj)))
+  exact size.trans (Nat.mul_le_mul_left _ z)
 end
 def threshold (k C J : ℕ) :=
-  2*cutoff C + J*(4*C*cost k C (factor k C) * J^(exponent k C)) + 1
+  2*cutoff C + J*(4*C*cost k C (factor k C * J^2)) + 1
 theorem rare (k C J : ℕ) (hc : 0 < C) :
     ∀ n ≥ threshold k C J, ∀ P Q : Finset V, P.card ≤ n → Q.card ≤ n →
       Capped P k → Capped Q k → ∀ S : Finset (Homot V),
@@ -12811,21 +12788,13 @@ structure GraphPatch (F : Family) (L a : ℝ) where
   subset : labels ⊆ F.points
   loc : ℝ² → ℝ × ℝ
   inj : Set.InjOn loc ↑F.centers
-  horiz : ∀ z ∈ F.centers, |(loc z).1| ≤ 1
-  graph : ℝ² → ℝ → ℝ
-  slope : ℝ² → ℝ → ℝ
-  height_bound : ∀ i ∈ labels, ∀ x : ℝ, |x| ≤ 1 → |graph i x| ≤ L
-  slope_bound : ∀ i ∈ labels, ∀ x : ℝ, |x| ≤ 1 → |slope i x| ≤ L
-  slope_lip : ∀ i ∈ labels, ∀ x y : ℝ, |x| ≤ 1 → |y| ≤ 1 →
-    |slope i y - slope i x| ≤ L * |y - x|
-  taylor : ∀ i ∈ labels, ∀ x y : ℝ, |x| ≤ 1 → |y| ≤ 1 →
-    |graph i y - graph i x - slope i x * (y - x)| ≤ L * (y - x)^2
-  through : ∀ z ∈ F.centers, ∀ r : Fin 3,
-    port F r z ∈ labels ∧ graph (port F r z) (loc z).1 = (loc z).2
+  slope : ℝ² → ℝ
+  offset : ℝ² → ℝ
+  slope_bound : ∀ i ∈ labels, |slope i| ≤ L
+  through : ∀ z ∈ F.centers, ∀ r : Fin 3, port F r z ∈ labels ∧
+    slope (port F r z) * (loc z).1 + offset (port F r z) = (loc z).2
   transverse : ∀ z ∈ F.centers, ∀ w ∈ F.centers, ∀ r s : Fin 3, r ≠ s →
-    a ≤ |slope (port F r z) (loc z).1 - slope (port F s w) (loc w).1|
-  pair : ∀ i ∈ labels, ∀ j ∈ labels, i ≠ j →
-    ∀ T : Finset ℝ, (∀ x ∈ T, |x| ≤ 1 ∧ graph i x = graph j x) → T.card ≤ 2
+    a ≤ |slope (port F r z) - slope (port F s w)|
 def step (x : ℝ) : ℝ := if x < 0 then 0 else if x = 0 then 1 / 2 else 1
 @[simp] theorem step_zero : step 0 = 1 / 2 := by simp [step]
 theorem step_bounds (x : ℝ) : 0 ≤ step x ∧ step x ≤ 1 := by
@@ -12874,7 +12843,6 @@ theorem chord_le_gap (u v p q : ℝ × ℝ) : chord u v p q ≤ gap u v * gap p 
   rw [abs_mul] at one two
   linarith only [one, two, mul_nonneg (abs_nonneg (v.1 - u.1)) (abs_nonneg (q.2 - p.2)),
     mul_nonneg (abs_nonneg (v.2 - u.2)) (abs_nonneg (q.1 - p.1))]
-def drift (L : ℝ) : ℝ := 5 * (L + 1)^2
 def sep (L a : ℝ) : ℝ := a / (4 * (L + 2))
 
 namespace GraphPatch
@@ -12889,11 +12857,24 @@ theorem sep_pos : 0 < sep L a := by
   have := P.L_pos
   unfold sep
   positivity
+def graph (i : ℝ²) (x : ℝ) := P.slope i * x + P.offset i
+include P in
+theorem unique_pair {e f : ℝ²} (he : e ∈ F.centers) (hf : f ∈ F.centers)
+    {i j : Fin 3} (hi : i ≠ j) (hu : port F i e = port F i f) (hv : port F j e = port F j f) :
+    e = f := by
+  have h₁ := (P.through e he i).2
+  have h₂ := (P.through e he j).2
+  rw [hu] at h₁
+  rw [hv] at h₂
+  have hx : (P.loc e).1 = (P.loc f).1 := by
+    apply mul_left_cancel₀ (abs_pos.mp (P.pos.trans_le (P.transverse f hf f hf i j hi)))
+    linear_combination h₁ - h₂ - (P.through f hf i).2 + (P.through f hf j).2
+  exact P.inj he hf (Prod.ext hx (by rw [← h₁,hx,(P.through f hf i).2]))
 def residual (i : ℝ²) (p : ℝ × ℝ) := p.2 - P.graph i p.1
 def alpha (i : ℝ²) (p : ℝ × ℝ) := step (P.residual i p)
+/-- Sum one normal for each line below the site, and half a normal for a hit. -/
 def rank (p : ℝ × ℝ) : ℝ × ℝ :=
-  (drift L * P.n * p.1 - ∑ i ∈ P.labels, P.alpha i p * P.slope i p.1,
-   P.n * p.2 + ∑ i ∈ P.labels, P.alpha i p)
+  (-(∑ i ∈ P.labels, P.alpha i p * P.slope i), ∑ i ∈ P.labels, P.alpha i p)
 def gain (i : ℝ²) (p q : ℝ × ℝ) : ℝ :=
   (P.alpha i q - P.alpha i p) * (P.residual i q - P.residual i p)
 theorem gain_nonneg (i : ℝ²) (p q : ℝ × ℝ) : 0 ≤ P.gain i p q := step_prod _ _
@@ -12902,93 +12883,31 @@ theorem gain_hit {i : ℝ²} {p : ℝ × ℝ} (hp : P.graph i p.1 = p.2) (q : �
   have he : P.residual i p = 0 := sub_eq_zero.mpr hp.symm
   unfold gain alpha
   rw [he, step_at_zero]
-def term (i : ℝ²) (p q : ℝ × ℝ) : ℝ :=
-  (P.alpha i q - P.alpha i p) * (q.2 - p.2) -
-  (P.alpha i q * P.slope i q.1 - P.alpha i p * P.slope i p.1) * (q.1 - p.1)
-theorem term_lower (i : ℝ²) (hi : i ∈ P.labels)
-    (p q : ℝ × ℝ) (hp : |p.1| ≤ 1) (hq : |q.1| ≤ 1) :
-    P.gain i p q - 2 * L * (q.1 - p.1)^2 ≤ P.term i p q := by
-  have ha : |P.alpha i q - P.alpha i p| ≤ 1 := by
-    unfold alpha
-    obtain ⟨hb, hc⟩ := step_bounds (P.residual i q)
-    obtain ⟨hd, he⟩ := step_bounds (P.residual i p)
-    exact abs_le.mpr ⟨by linarith, by linarith⟩
-  have hb : |P.alpha i q| ≤ 1 := by
-    unfold alpha
-    rcases step_bounds (P.residual i q) with ⟨hb, hc⟩
-    rwa [abs_of_nonneg hb]
-  have h₁ : |(P.alpha i q - P.alpha i p) *
-      (P.graph i q.1 - P.graph i p.1 - P.slope i p.1 * (q.1 - p.1))| ≤
-      L * (q.1 - p.1)^2 := by
-    rw [abs_mul]
-    exact (mul_le_of_le_one_left (abs_nonneg _) ha).trans (P.taylor i hi _ _ hp hq)
-  have h₂ : |P.alpha i q * ((P.slope i q.1 - P.slope i p.1) * (q.1 - p.1))| ≤
-      L * (q.1 - p.1)^2 := by
-    rw [abs_mul]
-    apply (mul_le_of_le_one_left (abs_nonneg _) hb).trans
-    rw [abs_mul, ← sq_abs (q.1 - p.1), sq, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (P.slope_lip i hi _ _ hp hq) (abs_nonneg _)
-  unfold term gain residual
-  linarith only [(abs_le.mp h₁).1, (abs_le.mp h₂).2]
 theorem chord_rank (p q : ℝ × ℝ) :
-    chord (P.rank p) (P.rank q) p q =
-      drift L * P.n * (q.1 - p.1)^2 + P.n * (q.2 - p.2)^2 +
-      ∑ i ∈ P.labels, P.term i p q := by
-  simp only [chord, rank, term, sum_sub_distrib, ← sum_mul]
+    chord (P.rank p) (P.rank q) p q = ∑ i ∈ P.labels, P.gain i p q := by
+  simp only [chord, rank, ← sum_neg_distrib, ← sum_sub_distrib, sum_mul, ← sum_add_distrib]
+  apply sum_congr rfl
+  intro i _
+  unfold gain residual graph
   ring
-theorem chord_lower (p q : ℝ × ℝ) (hp : |p.1| ≤ 1) (hq : |q.1| ≤ 1) :
-    (drift L - 2 * L) * P.n * (q.1 - p.1)^2 + P.n * (q.2 - p.2)^2 +
-      ∑ i ∈ P.labels, P.gain i p q ≤ chord (P.rank p) (P.rank q) p q := by
+theorem monotone (p q : ℝ × ℝ) : 0 ≤ chord (P.rank p) (P.rank q) p q := by
   rw [P.chord_rank]
-  have hs := sum_le_sum (s := P.labels) (fun i hi => P.term_lower i hi p q hp hq)
-  rw [sum_sub_distrib, sum_const, nsmul_eq_mul] at hs
-  unfold n
-  linarith only [hs]
-theorem strong (p q : ℝ × ℝ) (hp : |p.1| ≤ 1) (hq : |q.1| ≤ 1) :
-    P.n * ((q.1 - p.1)^2 + (q.2 - p.2)^2) ≤ chord (P.rank p) (P.rank q) p q := by
-  apply le_trans _ (P.chord_lower p q hp hq)
-  have hl := P.one_le
-  have h : 0 ≤ drift L - 2 * L - 1 := by unfold drift; nlinarith [sq_nonneg L]
-  have hg := sum_nonneg (s := P.labels) fun i _ => P.gain_nonneg i p q
-  linarith only [mul_nonneg (mul_nonneg h P.n_nonneg) (sq_nonneg (q.1 - p.1)), hg]
-theorem inverse_lip (p q : ℝ × ℝ) (hp : |p.1| ≤ 1) (hq : |q.1| ≤ 1) :
-    P.n * gap p q ≤ 2 * gap (P.rank p) (P.rank q) := by
-  by_cases he : p = q
-  · subst q
-    simp [gap]
-  apply le_of_mul_le_mul_right _ (gap_pos he)
-  have hd : gap p q * gap p q ≤ 2 * ((q.1 - p.1)^2 + (q.2 - p.2)^2) := by
-    unfold gap
-    nlinarith only [sq_abs (q.1 - p.1), sq_abs (q.2 - p.2),
-      sq_nonneg (|q.1 - p.1| - |q.2 - p.2|)]
-  have hs := (P.strong p q hp hq).trans (chord_le_gap _ _ _ _)
-  linarith only [hs, mul_le_mul_of_nonneg_left hd P.n_nonneg]
+  exact sum_nonneg fun _ _ => P.gain_nonneg _ _ _
 theorem n_one {z : ℝ²} (hz : z ∈ F.centers) : 1 ≤ P.n := by
   have hn := card_pos.mpr (show P.labels.Nonempty from ⟨_, (P.through z hz 0).1⟩)
   unfold n
   exact_mod_cast hn
-theorem abs_chord_slope (i : ℝ²) (hi : i ∈ P.labels)
-    (p q : ℝ × ℝ) (hp : |p.1| ≤ 1) (hq : |q.1| ≤ 1)
-    (h : P.graph i p.1 = p.2) :
-    |q.2 - p.2 - P.slope i p.1 * (q.1 - p.1)| ≤
-      2 * P.gain i p q + L * (q.1 - p.1)^2 := by
-  rw [P.gain_hit h, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
-  have he : q.2 - p.2 - P.slope i p.1 * (q.1 - p.1) =
-      P.residual i q + (P.graph i q.1 - P.graph i p.1 - P.slope i p.1 * (q.1 - p.1)) := by
-    unfold residual
-    rw [h]
-    ring
-  rw [he]
-  exact (abs_add_le _ _).trans (add_le_add_right (P.taylor i hi _ _ hp hq) _)
-theorem gain_port {z : ℝ²} (hz : z ∈ F.centers) (r : Fin 3)
-    (q : ℝ × ℝ) (hq : |q.1| ≤ 1) :
-    |q.2 - (P.loc z).2 - P.slope (port F r z) (P.loc z).1 * (q.1 - (P.loc z).1)| ≤
-      2 * (∑ i ∈ P.labels, P.gain i (P.loc z) q) + L * (q.1 - (P.loc z).1)^2 := by
+theorem gain_port {z : ℝ²} (hz : z ∈ F.centers) (r : Fin 3) (q : ℝ × ℝ) :
+    |q.2 - (P.loc z).2 - P.slope (port F r z) * (q.1 - (P.loc z).1)| ≤
+      2 * chord (P.rank (P.loc z)) (P.rank q) (P.loc z) q := by
   obtain ⟨hi, h⟩ := P.through z hz r
-  apply (P.abs_chord_slope _ hi _ _ (P.horiz z hz) hq h).trans
-  gcongr
-  exact single_le_sum (f := fun i => P.gain i (P.loc z) q)
-    (fun i _ => P.gain_nonneg i _ _) hi
+  rw [P.chord_rank]
+  apply le_trans _ (mul_le_mul_of_nonneg_left (single_le_sum
+    (f := fun i => P.gain i (P.loc z) q) (fun i _ => P.gain_nonneg i _ _) hi) zero_le_two)
+  rw [P.gain_hit (p := P.loc z) h, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
+  unfold residual graph
+  rw [← h]
+  exact le_of_eq (by congr 1; ring)
 include P in
 theorem slope_separates {s t x y b : ℝ} (hst : a ≤ |s-t|) (hs : |s| ≤ L)
     (hb : |y - s*x| ≤ b) (hc : |y - t*x| ≤ b) :
@@ -13012,330 +12931,97 @@ theorem slope_separates {s t x y b : ℝ} (hst : a ≤ |s-t|) (hs : |s| ≤ L)
   unfold sep
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith only [hby, hdx, hba, hd, (abs_nonneg _).trans hb]
-theorem chord_gain {z : ℝ²} (hz : z ∈ F.centers) (q : ℝ × ℝ) (hq : |q.1| ≤ 1) :
-    sep L a * gap (P.loc z) q ≤
-      (∑ i ∈ P.labels, P.gain i (P.loc z) q) + L * (q.1 - (P.loc z).1)^2 := by
-  have hl := P.L_pos
-  have hs := P.slope_separates
+theorem marked_strong {z : ℝ²} (hz : z ∈ F.centers) (q : ℝ × ℝ) :
+    sep L a * gap (P.loc z) q ≤ chord (P.rank (P.loc z)) (P.rank q) (P.loc z) q := by
+  simpa only [gap, two_mul, add_self_div_two] using P.slope_separates
     (P.transverse z hz z hz 0 1 (by decide))
-    (P.slope_bound _ (P.through z hz 0).1 _ (P.horiz z hz))
-    (P.gain_port hz 0 q hq) (P.gain_port hz 1 q hq)
-  unfold gap
-  linarith only [hs, mul_nonneg hl.le (sq_nonneg (q.1 - (P.loc z).1))]
-theorem marked_strong {z : ℝ²} (hz : z ∈ F.centers) (q : ℝ × ℝ) (hq : |q.1| ≤ 1) :
-    sep L a * gap (P.loc z) q + (drift L - 3*L) * P.n * (q.1 - (P.loc z).1)^2 ≤
-      chord (P.rank (P.loc z)) (P.rank q) (P.loc z) q := by
-  apply le_trans _ (P.chord_lower (P.loc z) q (P.horiz z hz) hq)
-  linarith only [P.chord_gain hz q hq,
-    mul_nonneg (mul_nonneg P.L_pos.le (sub_nonneg.mpr (P.n_one hz)))
-      (sq_nonneg (q.1 - (P.loc z).1)),
-    mul_nonneg P.n_nonneg (sq_nonneg (q.2 - (P.loc z).2))]
+    (P.slope_bound _ (P.through z hz 0).1) (P.gain_port hz 0 q) (P.gain_port hz 1 q)
 theorem separated {z w : ℝ²} (hz : z ∈ F.centers) (hw : w ∈ F.centers)
     (hne : z ≠ w) : sep L a ≤ gap (P.rank (P.loc z)) (P.rank (P.loc w)) := by
-  have h : 0 ≤ drift L - 3*L := by unfold drift; nlinarith [P.one_le, sq_nonneg L]
   have hg := gap_pos (show P.loc z ≠ P.loc w from fun he => hne (P.inj hz hw he))
-  apply le_of_mul_le_mul_right _ hg
-  exact (le_add_of_nonneg_right
-    (mul_nonneg (mul_nonneg h P.n_nonneg) (sq_nonneg ((P.loc w).1 - (P.loc z).1)))).trans
-      ((P.marked_strong hz _ (P.horiz w hw)).trans (chord_le_gap _ _ _ _))
-theorem loc_height {z : ℝ²} (hz : z ∈ F.centers) : |(P.loc z).2| ≤ L := by
-  obtain ⟨hi, h⟩ := P.through z hz 0
-  rw [← h]
-  exact P.height_bound _ hi _ (P.horiz z hz)
-theorem alpha_bound (i : ℝ²) (p : ℝ × ℝ) : |P.alpha i p| ≤ 1 := by
-  obtain ⟨h, h'⟩ := step_bounds (P.residual i p)
-  rwa [alpha, abs_of_nonneg h]
-theorem rank_y_bound {p : ℝ × ℝ} (hp : |p.2| ≤ L) :
-    |(P.rank p).2| ≤ (L+1)*P.n := by
-  change |P.n * p.2 + ∑ i ∈ P.labels, P.alpha i p| ≤ _
-  calc
-    _ ≤ |P.n * p.2| + |∑ i ∈ P.labels, P.alpha i p| := abs_add_le _ _
-    _ ≤ P.n * L + ∑ _i ∈ P.labels, (1 : ℝ) := by
-      rw [abs_mul, abs_of_nonneg P.n_nonneg]
-      exact add_le_add (mul_le_mul_of_nonneg_left hp P.n_nonneg)
-        ((abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ => P.alpha_bound i p))
-    _ = _ := by simp only [n, sum_const, nsmul_eq_mul]; ring
-theorem rank_x_bound {p : ℝ × ℝ} (hp : |p.1| ≤ 1) :
-    |(P.rank p).1| ≤ (drift L+L)*P.n := by
-  have hd : 0 ≤ drift L := by unfold drift; positivity
-  change |drift L * P.n * p.1 - ∑ i ∈ P.labels, P.alpha i p * P.slope i p.1| ≤ _
-  calc
-    _ ≤ |drift L * P.n * p.1| + |∑ i ∈ P.labels, P.alpha i p * P.slope i p.1| := abs_sub _ _
-    _ ≤ drift L * P.n + ∑ _i ∈ P.labels, L := by
-      rw [abs_mul, abs_of_nonneg (mul_nonneg hd P.n_nonneg)]
-      refine add_le_add (mul_le_of_le_one_right (mul_nonneg hd P.n_nonneg) hp)
-        ((abs_sum_le_sum_abs _ _).trans (sum_le_sum ?_))
-      intro i hi
-      rw [abs_mul]
-      exact (mul_le_of_le_one_left (abs_nonneg _) (P.alpha_bound i p)).trans
-        (P.slope_bound i hi _ hp)
-    _ = _ := by simp only [n, sum_const, nsmul_eq_mul]; ring
-theorem rank_bound {z : ℝ²} (hz : z ∈ F.centers) :
-    gap (0,0) (P.rank (P.loc z)) ≤ (drift L + 2*L + 1) * P.n := by
-  simp only [gap, sub_zero]
-  linarith only [P.rank_x_bound (p := P.loc z) (P.horiz z hz),
-    P.rank_y_bound (p := P.loc z) (P.loc_height hz)]
-def along (i : ℝ²) (p : ℝ × ℝ) : ℝ := (P.rank p).1 + P.slope i p.1 * (P.rank p).2
-theorem along_error (i : ℝ²) (hi : i ∈ P.labels)
-    (p q : ℝ × ℝ) (hp : |p.1| ≤ 1) (hq : |q.1| ≤ 1)
-    (h : P.graph i p.1 = p.2) (h' : P.graph i q.1 = q.2) :
-    |chord (P.rank p) (P.rank q) p q - (P.along i q - P.along i p) * (q.1-p.1)| ≤
-      3 * L * (L+1) * P.n * (q.1-p.1)^2 := by
-  have hl := P.L_pos
-  have ht := P.taylor i hi _ _ hp hq
-  rw [h, h'] at ht
-  have h₁ := P.rank_y_bound (p := p) (h ▸ P.height_bound i hi _ hp)
-  have h₂ := P.rank_y_bound (p := q) (h' ▸ P.height_bound i hi _ hq)
-  have h₃ : |(P.rank q).2 - (P.rank p).2| ≤ 2 * ((L+1)*P.n) :=
-    (abs_sub _ _).trans (by linarith only [h₁, h₂])
-  have he : chord (P.rank p) (P.rank q) p q -
-      (P.along i q - P.along i p) * (q.1-p.1) =
-      ((P.rank q).2 - (P.rank p).2) * (q.2-p.2-P.slope i p.1*(q.1-p.1)) -
-      (P.rank q).2 * ((P.slope i q.1 - P.slope i p.1) * (q.1-p.1)) := by
-    unfold chord along
-    ring
-  have he' : |(P.slope i q.1 - P.slope i p.1) * (q.1-p.1)| ≤ L * (q.1-p.1)^2 := by
-    rw [abs_mul, ← sq_abs (q.1 - p.1), sq, ← mul_assoc]
-    exact mul_le_mul_of_nonneg_right (P.slope_lip i hi _ _ hp hq) (abs_nonneg _)
+  exact le_of_mul_le_mul_right ((P.marked_strong hz _).trans (chord_le_gap _ _ _ _)) hg
+theorem sum_normals (c : ℝ² → ℝ) :
+    |∑ i ∈ P.labels, c i * P.slope i| + |∑ i ∈ P.labels, c i| ≤
+      (L+1) * ∑ i ∈ P.labels, |c i| := by
+  apply (add_le_add (abs_sum_le_sum_abs _ _) (abs_sum_le_sum_abs _ _)).trans
+  rw [← sum_add_distrib, mul_sum]
+  apply sum_le_sum
+  intro i hi
+  rw [abs_mul, add_mul, one_mul, mul_comm L]
+  exact add_le_add_left (mul_le_mul_of_nonneg_left (P.slope_bound _ hi) (abs_nonneg _)) _
+theorem rank_bound (p : ℝ × ℝ) : gap (0,0) (P.rank p) ≤ (L+1)*P.n := by
+  simp only [gap, rank, sub_zero, abs_neg]
+  apply (P.sum_normals _).trans
+  apply mul_le_mul_of_nonneg_left _ (by have := P.L_pos; positivity)
+  have he : P.n = ∑ _i ∈ P.labels, (1:ℝ) := by simp [n]
   rw [he]
-  apply (abs_sub _ _).trans
-  rw [abs_mul, abs_mul (P.rank q).2]
-  apply (add_le_add (mul_le_mul h₃ ht (abs_nonneg _) (by have := P.n_nonneg; positivity))
-     (mul_le_mul h₂ he' (abs_nonneg _) (by have := P.n_nonneg; positivity))).trans
-  exact le_of_eq (by ring)
-theorem along_step (i : ℝ²) (hi : i ∈ P.labels) {z w : ℝ²}
-    (hz : z ∈ F.centers) (hw : w ∈ F.centers)
+  apply sum_le_sum
+  intro i _
+  obtain ⟨h,h'⟩ := step_bounds (P.residual i p)
+  rwa [alpha, abs_of_nonneg h]
+def along (i : ℝ²) (p : ℝ × ℝ) : ℝ := (P.rank p).1 + P.slope i * (P.rank p).2
+theorem along_step (i : ℝ²) {z w : ℝ²} (hz : z ∈ F.centers)
     (h : P.graph i (P.loc z).1 = (P.loc z).2)
     (h' : P.graph i (P.loc w).1 = (P.loc w).2)
     (hx : (P.loc z).1 < (P.loc w).1) :
     sep L a ≤ P.along i (P.loc w) - P.along i (P.loc z) := by
-  have hd : 0 ≤ drift L - 3*L - 3*L*(L+1) := by
-    unfold drift
-    nlinarith [P.one_le, sq_nonneg L]
   have hgap : (P.loc w).1 - (P.loc z).1 ≤ gap (P.loc z) (P.loc w) :=
     (le_abs_self _).trans (le_add_of_nonneg_right (abs_nonneg _))
   apply le_of_mul_le_mul_right _ (sub_pos.mpr hx)
-  linarith only [P.marked_strong hz _ (P.horiz w hw),
-    (abs_le.mp (P.along_error i hi _ _ (P.horiz z hz) (P.horiz w hw) h h')).2,
-    mul_le_mul_of_nonneg_left hgap P.sep_pos.le,
-    mul_nonneg (mul_nonneg hd P.n_nonneg) (sq_nonneg ((P.loc w).1 - (P.loc z).1))]
-theorem along_lip (i : ℝ²) (hi : i ∈ P.labels)
-    (p q : ℝ × ℝ) (hp : |p.1| ≤ 1) (hq : |q.1| ≤ 1) (hy : |q.2| ≤ L) :
-    |P.along i q - P.along i p| ≤ (L + 2 * L * (L+1)) * gap (P.rank p) (P.rank q) := by
-  have hl := P.L_pos
-  have hn := P.n_nonneg
-  have he : P.along i q - P.along i p =
-      ((P.rank q).1 - (P.rank p).1 + P.slope i p.1 * ((P.rank q).2 - (P.rank p).2)) +
-      (P.slope i q.1 - P.slope i p.1) * (P.rank q).2 := by
-    unfold along
-    ring
-  have hi₀ : P.n * |q.1-p.1| ≤ 2 * gap (P.rank p) (P.rank q) :=
-    (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (abs_nonneg (q.2-p.2))) hn).trans
-      (P.inverse_lip p q hp hq)
-  rw [he]
+  apply ((mul_le_mul_of_nonneg_left hgap P.sep_pos.le).trans (P.marked_strong hz _)).trans
+  unfold chord along
+  rw [← h, ← h', graph, graph]
+  exact le_of_eq (by ring)
+theorem along_lip (i : ℝ²) (hi : i ∈ P.labels) (p q : ℝ × ℝ) :
+    |P.along i q - P.along i p| ≤ L * gap (P.rank p) (P.rank q) := by
+  rw [along, along, add_sub_add_comm, ← mul_sub, gap, mul_add]
   apply (abs_add_le _ _).trans
-  apply (add_le_add_left (abs_add_le _ _) _).trans
-  rw [abs_mul, abs_mul]
-  have h₁ := mul_le_mul_of_nonneg_right (P.slope_bound i hi _ hp)
-    (abs_nonneg ((P.rank q).2 - (P.rank p).2))
-  have h₂ := mul_le_mul (P.slope_lip i hi _ _ hp hq) (P.rank_y_bound hy)
-    (abs_nonneg _) (by positivity)
-  have h₃ := mul_le_mul_of_nonneg_left hi₀ (show 0 ≤ L * (L+1) by positivity)
-  have h₄ := mul_le_mul_of_nonneg_right P.one_le (abs_nonneg ((P.rank q).1 - (P.rank p).1))
-  unfold gap at h₃ ⊢
-  linarith only [h₁, h₂, h₃, h₄]
-end GraphPatch
-theorem step_change {a b : ℝ} (h : step a ≠ step b) :
-    (a ≤ 0 ∧ 0 ≤ b) ∨ (b ≤ 0 ∧ 0 ≤ a) := by
-  rcases lt_trichotomy a 0 with ha | ha | ha
-  · rcases le_or_gt 0 b with hb | hb
-    · exact Or.inl ⟨ha.le, hb⟩
-    · exact (h (by rw [step, if_pos ha, step, if_pos hb])).elim
-  · subst a
-    rcases le_total b 0 with hb | hb
-    · exact Or.inr ⟨hb, le_rfl⟩
-    · exact Or.inl ⟨le_rfl, hb⟩
-  · rcases le_or_gt b 0 with hb | hb
-    · exact Or.inr ⟨hb, ha.le⟩
-    · exact (h (by rw [step, if_neg ha.not_gt, if_neg ha.ne',
-        step, if_neg hb.not_gt, if_neg hb.ne'])).elim
-theorem step_jump {x y r : ℝ} (hxy : x < y) (hx : x ≤ r) (hy : r ≤ y) :
-    1 ≤ 2 * (step (y-r) - step (x-r)) := by
-  rcases hx.eq_or_lt with he | h
-  · subst r
-    rw [sub_self, step_zero, step, if_neg (sub_pos.mpr hxy).not_gt, if_neg (sub_pos.mpr hxy).ne']
-    norm_num
-  · have hb := step_mono (sub_nonneg.mpr hy)
-    rw [step_zero] at hb
-    rw [show step (x-r) = 0 by rw [step, if_pos (sub_neg.mpr h)]]
-    linarith
-
-namespace GraphPatch
-variable {F : Family} {L a : ℝ} (P : GraphPatch F L a)
+  rw [abs_mul]
+  exact add_le_add (le_mul_of_one_le_left (abs_nonneg _) P.one_le)
+    (mul_le_mul_of_nonneg_right (P.slope_bound i hi) (abs_nonneg _))
 def site (i : ℝ²) (x : ℝ) : ℝ × ℝ := (x, P.graph i x)
 def track (i : ℝ²) (x : ℝ) := P.rank (P.site i x)
 theorem site_port {z : ℝ²} (hz : z ∈ F.centers) (r : Fin 3) :
     P.site (port F r z) (P.loc z).1 = P.loc z := by
   exact Prod.ext rfl (P.through z hz r).2
-theorem graph_lip (i : ℝ²) (hi : i ∈ P.labels) {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) :
-    |P.graph i y - P.graph i x| ≤ 3 * L * |y-x| := by
-  have ht := P.taylor i hi _ _ hx hy
-  have hb : |y-x| ≤ 2 := (abs_sub y x).trans (by linarith)
-  have he : (y-x)^2 ≤ 2 * |y-x| := by
-    rw [← sq_abs, sq]
-    exact mul_le_mul_of_nonneg_right hb (abs_nonneg _)
-  have hs : |P.slope i x * (y-x)| ≤ L * |y-x| := by
-    rw [abs_mul]
-    exact mul_le_mul_of_nonneg_right (P.slope_bound i hi x hx) (abs_nonneg _)
-  have hh := abs_sub_le (P.graph i y - P.graph i x) (P.slope i x * (y-x)) 0
-  rw [sub_zero, sub_zero] at hh
-  linarith only [ht, hh, hs, mul_le_mul_of_nonneg_left he P.L_pos.le]
-theorem graph_continuous (i : ℝ²) (hi : i ∈ P.labels) :
-    ContinuousOn (P.graph i) (Set.Icc (-1) 1) := by
-  have hl := P.L_pos
-  suffices LipschitzOnWith ⟨3 * L, by positivity⟩ (P.graph i) (Set.Icc (-1) 1) from
-    this.continuousOn
-  apply LipschitzOnWith.of_dist_le_mul
-  intro x hx y hy
-  rw [Real.dist_eq, Real.dist_eq]
-  exact P.graph_lip i hi (abs_le.mpr hy) (abs_le.mpr hx)
-def crossingSet (i j : ℝ²) : Set ℝ :=
-  {x : ℝ | |x| ≤ 1 ∧ P.graph i x = P.graph j x}
-theorem crossingSet_finite {i j : ℝ²} (hi : i ∈ P.labels) (hj : j ∈ P.labels)
-    (hne : i ≠ j) : (P.crossingSet i j).Finite := by
-  by_contra hf
-  obtain ⟨T, ht, he⟩ := (Set.not_finite.mp hf).exists_subset_card_eq 3
-  have hb := P.pair i hi j hj hne T (fun _ hx => ht hx)
-  omega
-def crossings (i j : ℝ²) : Finset ℝ :=
-  if h : i ∈ P.labels ∧ j ∈ P.labels ∧ i ≠ j then
-    (P.crossingSet_finite h.1 h.2.1 h.2.2).toFinset else ∅
-theorem crossings_card (i j : ℝ²) : (P.crossings i j).card ≤ 2 := by
-  unfold crossings
+/-- On line i the height relative to j moves with the sign of the slope difference.
+Choose its orientation once, so every term counts variation with a positive sign. -/
+def toll (i j : ℝ²) (x : ℝ) : ℝ :=
+  if P.slope j ≤ P.slope i then P.alpha j (P.site i x) else -P.alpha j (P.site i x)
+theorem alpha_variation (i j : ℝ²) {x y : ℝ} (hxy : x ≤ y) :
+    |P.alpha j (P.site i y) - P.alpha j (P.site i x)| = P.toll i j y - P.toll i j x := by
+  unfold toll alpha
   split
   next h =>
-    apply P.pair i h.1 j h.2.1 h.2.2
-    exact fun _ hx => (P.crossingSet_finite h.1 h.2.1 h.2.2).mem_toFinset.mp hx
-  next => simp
-theorem alpha_change {i j : ℝ²} (hi : i ∈ P.labels) (hj : j ∈ P.labels)
-    {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hxy : x ≤ y)
-    (hc : P.alpha j (P.site i x) ≠ P.alpha j (P.site i y)) :
-    ∃ r ∈ P.crossings i j, x ≤ r ∧ r ≤ y := by
-  have hne : i ≠ j := by
-    rintro rfl
-    simp [alpha, residual, site] at hc
-  have hs := Set.Icc_subset_Icc (abs_le.mp hx).1 (abs_le.mp hy).2
-  have ht := ((P.graph_continuous i hi).sub (P.graph_continuous j hj)).mono hs
-  have h₀ : 0 ∈ (P.graph i - P.graph j) '' Set.Icc x y := by
-    rcases step_change hc with h | h
-    · exact intermediate_value_Icc hxy ht h
-    · exact intermediate_value_Icc' hxy ht h
-  obtain ⟨r, hr, h₁⟩ := h₀
-  refine ⟨r, ?_, hr⟩
-  rw [crossings, dif_pos ⟨hi,hj,hne⟩, Set.Finite.mem_toFinset]
-  exact ⟨abs_le.mpr (hs hr), sub_eq_zero.mp h₁⟩
-def toll (i j : ℝ²) (x : ℝ) : ℝ := ∑ r ∈ P.crossings i j, 2 * step (x-r)
-theorem toll_bounds (i j : ℝ²) (x : ℝ) :
-    0 ≤ P.toll i j x ∧ P.toll i j x ≤ 4 := by
-  constructor
-  · exact sum_nonneg fun r _ => mul_nonneg (by norm_num) (step_bounds _).1
-  · calc
-      _ ≤ ∑ _r ∈ P.crossings i j, (2 : ℝ) := sum_le_sum fun r _ =>
-        mul_le_of_le_one_right (by norm_num) (step_bounds _).2
-      _ = ((P.crossings i j).card : ℝ) * 2 := by simp
-      _ ≤ _ := by
-        have h : ((P.crossings i j).card : ℝ) ≤ 2 := by exact_mod_cast P.crossings_card i j
-        linarith
-theorem alpha_variation {i j : ℝ²} (hi : i ∈ P.labels) (hj : j ∈ P.labels)
-    {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hxy : x ≤ y) :
-    |P.alpha j (P.site i y) - P.alpha j (P.site i x)| ≤ P.toll i j y - P.toll i j x := by
-  have hstep (r : ℝ) : 0 ≤ 2 * step (y-r) - 2 * step (x-r) := by
-    have := step_mono (show x-r ≤ y-r by linarith)
-    linarith
-  rw [toll, toll, ← sum_sub_distrib]
-  by_cases he : P.alpha j (P.site i x) = P.alpha j (P.site i y)
-  · rw [he, sub_self, abs_zero]
-    exact sum_nonneg (fun r _ => hstep r)
-  obtain ⟨r, hr, h₁, h₂⟩ := P.alpha_change hi hj hx hy hxy he
-  apply le_trans _ (single_le_sum (f := fun t => 2 * step (y-t) - 2 * step (x-t))
-    (fun t _ => hstep t) hr)
-  have hlt : x < y := hxy.lt_of_ne (by rintro rfl; exact he rfl)
-  have h := step_jump hlt h₁ h₂
-  rw [mul_sub] at h
-  apply le_trans _ h
-  unfold alpha
-  obtain ⟨h₃, h₄⟩ := step_bounds (P.residual j (P.site i x))
-  obtain ⟨h₅, h₆⟩ := step_bounds (P.residual j (P.site i y))
-  exact abs_le.mpr ⟨by linarith, by linarith⟩
-theorem alphaSlope_variation {i j : ℝ²} (hi : i ∈ P.labels) (hj : j ∈ P.labels)
-    {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hxy : x ≤ y) :
-    |P.alpha j (P.site i y) * P.slope j y - P.alpha j (P.site i x) * P.slope j x| ≤
-      L * (P.toll i j y - P.toll i j x) + L * (y-x) := by
-  have he : P.alpha j (P.site i y) * P.slope j y - P.alpha j (P.site i x) * P.slope j x =
-      P.slope j y * (P.alpha j (P.site i y) - P.alpha j (P.site i x)) +
-      P.alpha j (P.site i x) * (P.slope j y - P.slope j x) := by ring
-  rw [he]
-  apply (abs_add_le _ _).trans
-  rw [abs_mul, abs_mul]
-  apply add_le_add
-  · exact mul_le_mul (P.slope_bound _ hj _ hy) (P.alpha_variation hi hj hx hy hxy)
-      (abs_nonneg _) P.L_pos.le
-  · have hs := P.slope_lip j hj _ _ hx hy
-    rw [abs_of_nonneg (sub_nonneg.mpr hxy)] at hs
-    exact (mul_le_of_le_one_left (abs_nonneg _) (P.alpha_bound _ _)).trans hs
-def charges (i : ℝ²) (x : ℝ) : ℝ := ∑ j ∈ P.labels, P.toll i j x
-theorem charges_bounds (i : ℝ²) (x : ℝ) :
-    0 ≤ P.charges i x ∧ P.charges i x ≤ 4 * P.n := by
-  refine ⟨sum_nonneg (fun j _ => (P.toll_bounds i j x).1), ?_⟩
-  apply (sum_le_sum (s := P.labels) (fun j _ => (P.toll_bounds i j x).2)).trans
-  simp [n, mul_comm]
-theorem track_y_variation {i : ℝ²} (hi : i ∈ P.labels)
-    {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hxy : x ≤ y) :
-    |(P.track i y).2 - (P.track i x).2| ≤
-      P.n * (3 * L * (y-x)) + (P.charges i y - P.charges i x) := by
-  have hg := P.graph_lip i hi hx hy
-  rw [abs_of_nonneg (sub_nonneg.mpr hxy)] at hg
-  change |(P.n * P.graph i y + ∑ j ∈ P.labels, P.alpha j (P.site i y)) -
-      (P.n * P.graph i x + ∑ j ∈ P.labels, P.alpha j (P.site i x))| ≤ _
-  rw [add_sub_add_comm, ← mul_sub, ← sum_sub_distrib, charges, charges, ← sum_sub_distrib]
-  apply (abs_add_le _ _).trans
-  rw [abs_mul, abs_of_nonneg P.n_nonneg]
-  exact add_le_add (mul_le_mul_of_nonneg_left hg P.n_nonneg)
-    ((abs_sum_le_sum_abs _ _).trans (sum_le_sum fun _ hj => P.alpha_variation hi hj hx hy hxy))
-theorem track_x_variation {i : ℝ²} (hi : i ∈ P.labels)
-    {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hxy : x ≤ y) :
-    |(P.track i y).1 - (P.track i x).1| ≤
-      drift L * P.n * (y-x) + (L * (P.charges i y - P.charges i x) + P.n * (L * (y-x))) := by
-  have hd : 0 ≤ drift L := by unfold drift; positivity
-  change |(drift L * P.n * y - ∑ j ∈ P.labels, P.alpha j (P.site i y) * P.slope j y) -
-      (drift L * P.n * x - ∑ j ∈ P.labels, P.alpha j (P.site i x) * P.slope j x)| ≤ _
-  rw [sub_sub_sub_comm, ← mul_sub, ← sum_sub_distrib]
-  apply (abs_sub _ _).trans
-  rw [abs_of_nonneg (mul_nonneg (mul_nonneg hd P.n_nonneg) (sub_nonneg.mpr hxy))]
-  apply add_le_add_right
-  apply (abs_sum_le_sum_abs _ _).trans
-  apply (sum_le_sum (s := P.labels) (fun _ hj => P.alphaSlope_variation hi hj hx hy hxy)).trans
-  rw [sum_add_distrib, ← mul_sum, sum_sub_distrib, sum_const, nsmul_eq_mul]
-  exact le_rfl
-def budget (i : ℝ²) (x : ℝ) : ℝ :=
-  (drift L + 4*L) * P.n * x + (L+1) * P.charges i x
-theorem track_variation {i : ℝ²} (hi : i ∈ P.labels)
-    {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1) (hxy : x ≤ y) :
+    rw [abs_of_nonneg (sub_nonneg.mpr (step_mono (show
+        P.residual j (P.site i x) ≤ P.residual j (P.site i y) by
+      simp only [residual, site, graph]
+      linarith only [mul_nonneg (sub_nonneg.mpr h) (sub_nonneg.mpr hxy)])))]
+  next h =>
+    rw [abs_of_nonpos (sub_nonpos.mpr (step_mono (show
+        P.residual j (P.site i y) ≤ P.residual j (P.site i x) by
+      simp only [residual, site, graph]
+      linarith only [mul_nonneg (sub_nonneg.mpr (le_of_not_ge h)) (sub_nonneg.mpr hxy)])))]
+    ring
+def budget (i : ℝ²) (x : ℝ) : ℝ := (L+1) * ∑ j ∈ P.labels, P.toll i j x
+theorem track_variation (i : ℝ²) {x y : ℝ} (hxy : x ≤ y) :
     gap (P.track i x) (P.track i y) ≤ P.budget i y - P.budget i x := by
-  unfold gap budget
-  linarith only [P.track_x_variation hi hx hy hxy, P.track_y_variation hi hx hy hxy]
-theorem budget_bound (i : ℝ²) (x : ℝ) (hx : |x| ≤ 1) :
-    |P.budget i x| ≤ (drift L + 8*L + 4)*P.n := by
-  have hl := P.L_pos
-  have h₀ : 0 ≤ drift L := by unfold drift; positivity
-  have hn := P.n_nonneg
-  unfold budget
-  apply (abs_add_le _ _).trans
-  rw [abs_mul, abs_of_nonneg (show 0 ≤ (drift L + 4 * L)*P.n by positivity),
-    abs_of_nonneg (mul_nonneg (show 0 ≤ L+1 by positivity) (P.charges_bounds i x).1)]
-  have he := mul_le_of_le_one_right (show 0 ≤ (drift L + 4 * L)*P.n by positivity) hx
-  linarith only [he, mul_le_mul_of_nonneg_left (P.charges_bounds i x).2
-    (show 0 ≤ L + 1 by positivity)]
+  have h := P.sum_normals (fun j => P.alpha j (P.site i y) - P.alpha j (P.site i x))
+  simp only [sub_mul, sum_sub_distrib, P.alpha_variation _ _ hxy, mul_sub] at h
+  simp only [gap, track, rank, budget, neg_sub_neg]
+  rw [abs_sub_comm]
+  exact h
+theorem budget_bound (i : ℝ²) (x : ℝ) : |P.budget i x| ≤ (L+1)*P.n := by
+  rw [budget, abs_mul, abs_of_nonneg (by have := P.L_pos; positivity : 0 ≤ L+1)]
+  apply mul_le_mul_of_nonneg_left _ (by have := P.L_pos; positivity)
+  have he : P.n = ∑ _i ∈ P.labels, (1:ℝ) := by simp [n]
+  rw [he]
+  apply (abs_sum_le_sum_abs _ _).trans
+  apply sum_le_sum
+  intro j _
+  obtain ⟨h,h'⟩ := step_bounds (P.residual j (P.site i x))
+  unfold toll alpha
+  split <;> simpa only [abs_neg,abs_of_nonneg h] using h'
 end GraphPatch
 abbrev Index := ℤ × ℤ
 def box (p : Index) (k : ℕ) : Finset Index :=
@@ -13420,7 +13106,7 @@ theorem siteIndex_inj : Set.InjOn P.siteIndex ↑F.centers := by
   have hlt := cell_gap (half_pos P.sep_pos) he
   rw [mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)] at hlt
   exact (P.separated hx hy hne).not_gt hlt
-def outer (L a : ℝ) : ℕ := ⌈(drift L + 2*L + 1)/(sep L a / 2)⌉₊ + 2
+def outer (L a : ℝ) : ℕ := ⌈(L+1)/(sep L a / 2)⌉₊ + 2
 theorem siteIndex_mem {z : ℝ²} (hz : z ∈ F.centers) :
     P.siteIndex z ∈ box (0,0) (outer L a * P.labels.card) := by
   let h := sep L a / 2
@@ -13430,46 +13116,46 @@ theorem siteIndex_mem {z : ℝ²} (hz : z ∈ F.centers) :
   rw [gap_comm] at he
   have h₀ : lattice h (0,0) = (0,0) := by simp [lattice]
   have hb : gap (lattice h (0,0)) (lattice h (P.siteIndex z)) ≤
-      (drift L + 2*L + 1) * P.n + 2*h := by
+      (L+1) * P.n + 2*h := by
     rw [h₀]
-    exact (gap_triangle _ u _).trans (add_le_add (P.rank_bound hz) he.le)
+    exact (gap_triangle _ u _).trans (add_le_add (P.rank_bound _) he.le)
   apply box_mono _ (mem_box_of_gap hh hb)
   apply Nat.ceil_le.mpr
   rw [div_le_iff₀ hh]
-  have h₁ := (div_le_iff₀ hh).mp (Nat.le_ceil ((drift L + 2*L + 1)/h))
+  have h₁ := (div_le_iff₀ hh).mp (Nat.le_ceil ((L+1)/h))
   have h₂ := mul_le_mul_of_nonneg_right h₁ P.n_nonneg
   have h₃ := mul_le_mul_of_nonneg_right (P.n_one hz) hh.le
   unfold outer
   push_cast
-  change _ ≤ (↑⌈(drift L + 2*L + 1)/h⌉₊ + 2) * P.n * h
+  change _ ≤ (↑⌈(L+1)/h⌉₊ + 2) * P.n * h
   linarith only [h₂, h₃]
 def near (h r : ℝ) (i : ℝ²) (q : Index) : Prop :=
-  ∃ x : ℝ, |x| ≤ 1 ∧ gap (lattice h q) (P.track i x) ≤ r
+  ∃ x : ℝ, gap (lattice h q) (P.track i x) ≤ r
 def nearBin (h r : ℝ) (i : ℝ²) (b : ℤ) (q : Index) : Prop :=
-  ∃ x : ℝ, |x| ≤ 1 ∧ gap (lattice h q) (P.track i x) ≤ r ∧ ⌊P.budget i x⌋ = b
-theorem same_bin {i : ℝ²} (hi : i ∈ P.labels) {x y : ℝ} (hx : |x| ≤ 1) (hy : |y| ≤ 1)
+  ∃ x : ℝ, gap (lattice h q) (P.track i x) ≤ r ∧ ⌊P.budget i x⌋ = b
+theorem same_bin {i : ℝ²} {x y : ℝ}
     (he : ⌊P.budget i x⌋ = ⌊P.budget i y⌋) : gap (P.track i x) (P.track i y) ≤ 1 := by
   rcases le_total x y with hxy | hyx
-  · exact (P.track_variation hi hx hy hxy).trans ((le_abs_self _).trans (floor_close he).le)
+  · exact (P.track_variation i hxy).trans ((le_abs_self _).trans (floor_close he).le)
   · rw [gap_comm]
-    exact (P.track_variation hi hy hx hyx).trans ((le_abs_self _).trans (floor_close he.symm).le)
-theorem bin_diameter {h r : ℝ} {i : ℝ²} (hi : i ∈ P.labels) {b : ℤ} {p q : Index}
+    exact (P.track_variation i hyx).trans ((le_abs_self _).trans (floor_close he.symm).le)
+theorem bin_diameter {h r : ℝ} {i : ℝ²} {b : ℤ} {p q : Index}
     (hp : P.nearBin h r i b p) (hq : P.nearBin h r i b q) :
     gap (lattice h p) (lattice h q) ≤ 2*r + 1 := by
-  obtain ⟨x,hx,h₁,he⟩ := hp
-  obtain ⟨y,hy,h₂,he'⟩ := hq
+  obtain ⟨x,h₁,he⟩ := hp
+  obtain ⟨y,h₂,he'⟩ := hq
   rw [gap_comm] at h₂
-  have hb := P.same_bin hi hx hy (he.trans he'.symm)
+  have hb := P.same_bin (i := i) (he.trans he'.symm)
   linarith only [h₁, h₂, hb, gap_triangle (lattice h p) (P.track i x) (P.track i y),
     gap_triangle (lattice h p) (P.track i y) (lattice h q)]
-def cap (L : ℝ) : ℕ := ⌈drift L + 8*L + 4⌉₊
+def cap (L : ℝ) : ℕ := ⌈L+1⌉₊
 def bins : Finset ℤ :=
   Icc (-((cap L * P.labels.card : ℕ) : ℤ)) (cap L * P.labels.card : ℕ)
-theorem budget_mem (i : ℝ²) {x : ℝ} (hx : |x| ≤ 1) : ⌊P.budget i x⌋ ∈ P.bins := by
-  have hc := mul_le_mul_of_nonneg_right (Nat.le_ceil (drift L + 8*L + 4)) P.n_nonneg
+theorem budget_mem (i : ℝ²) (x : ℝ) : ⌊P.budget i x⌋ ∈ P.bins := by
+  have hc := mul_le_mul_of_nonneg_right (Nat.le_ceil (L+1)) P.n_nonneg
   have hb : |P.budget i x| ≤ ((cap L * P.labels.card : ℕ) : ℝ) := by
     rw [Nat.cast_mul]
-    exact (P.budget_bound i _ hx).trans hc
+    exact (P.budget_bound i x).trans hc
   obtain ⟨hl,hu⟩ := abs_le.mp hb
   rw [bins, mem_Icc, Int.le_floor]
   refine ⟨by push_cast at *; exact hl, ?_⟩
@@ -13487,8 +13173,8 @@ theorem near_count {h : ℝ} (hh : 0 < h) (r : ℝ) (i : ℝ²) (hi : i ∈ P.la
     (T.filter (P.near h r i)).card ≤ countBound L h r * P.labels.card := by
   have hs : T.filter (P.near h r i) ⊆ P.bins.biUnion fun b => T.filter (P.nearBin h r i b) := by
     intro q hq
-    obtain ⟨hq,x,hx,hg⟩ := mem_filter.mp hq
-    exact mem_biUnion.mpr ⟨_, P.budget_mem i hx, mem_filter.mpr ⟨hq,x,hx,hg,rfl⟩⟩
+    obtain ⟨hq,x,hg⟩ := mem_filter.mp hq
+    exact mem_biUnion.mpr ⟨_, P.budget_mem i x, mem_filter.mpr ⟨hq,x,hg,rfl⟩⟩
   apply (card_le_card hs).trans
   apply card_biUnion_le.trans
   calc
@@ -13497,7 +13183,7 @@ theorem near_count {h : ℝ} (hh : 0 < h) (r : ℝ) (i : ℝ²) (hi : i ∈ P.la
       intro b _
       apply card_of_diameter hh
       intro p hp q hq
-      exact P.bin_diameter hi (mem_filter.mp hp).2 (mem_filter.mp hq).2
+      exact P.bin_diameter (mem_filter.mp hp).2 (mem_filter.mp hq).2
     _ ≤ _ := by
       rw [sum_const, smul_eq_mul, countBound]
       have ht := Nat.mul_le_mul_right ((2 * ⌈(2*r+1)/h⌉₊ + 1)^2) (P.card_bins i hi)
@@ -13526,7 +13212,6 @@ def flagRank (f : Flag F) : ℝ × ℝ := P.rank (P.loc f.1)
 theorem flag_label (f : Flag F) : label f ∈ P.labels := (P.through _ f.1.2 f.2).1
 theorem flag_hit (f : Flag F) : P.graph (label f) (P.abscissa f) = (P.loc f.1).2 :=
   (P.through _ f.1.2 f.2).2
-theorem flag_bound (f : Flag F) : |P.abscissa f| ≤ 1 := P.horiz _ f.1.2
 theorem flag_track (f : Flag F) : P.track (label f) (P.abscissa f) = P.flagRank f := by
   change P.rank (P.site (port F f.2 f.1) (P.loc f.1).1) = _
   rw [P.site_port f.1.2]
@@ -13540,8 +13225,8 @@ theorem flags_eq {f g : Flag F} (he : label f = label g) (hx : P.abscissa f = P.
   apply Prod.ext hz
   by_contra hn
   have h := P.transverse _ f.1.2 _ g.1.2 f.2 g.2 hn
-  change a ≤ |P.slope (label f) (P.abscissa f) - P.slope (label g) (P.abscissa g)| at h
-  rw [he, hx, sub_self, abs_zero] at h
+  change a ≤ |P.slope (label f) - P.slope (label g)| at h
+  rw [he, sub_self, abs_zero] at h
   exact P.pos.not_ge h
 def xs (i : ℝ²) : Finset ℝ := (univ.filter fun f : Flag F => label f = i).image P.abscissa
 theorem mem_xs {i : ℝ²} {x : ℝ} :
@@ -13641,14 +13326,14 @@ theorem next_lt {f : Flag F} (h : f ∉ P.closing) :
   omega
 def credit (f : Flag F) : ℝ := P.budget (label f) (P.abscissa f)
 theorem credit_bound (f : Flag F) :
-    |P.credit f| ≤ (drift L + 8*L + 4) * P.n :=
-  P.budget_bound _ _ (P.flag_bound f)
+    |P.credit f| ≤ (L+1) * P.n :=
+  P.budget_bound _ _
 theorem flag_gap {f g : Flag F} (he : label f = label g) (hx : P.abscissa f ≤ P.abscissa g) :
     gap (P.flagRank f) (P.flagRank g) ≤ P.credit g - P.credit f := by
   rw [← P.flag_track f, ← P.flag_track g, credit, credit, he]
-  exact P.track_variation (P.flag_label g) (P.flag_bound _) (P.flag_bound _) hx
+  exact P.track_variation _ hx
 theorem flag_distance {f g : Flag F} (he : label f = label g) :
-    gap (P.flagRank f) (P.flagRank g) ≤ 2 * (drift L + 8*L + 4) * P.n := by
+    gap (P.flagRank f) (P.flagRank g) ≤ 2 * (L+1) * P.n := by
   rcases le_total (P.abscissa f) (P.abscissa g) with h | h
   · have hb := (P.flag_gap he h).trans (le_abs_self _)
     linarith only [hb, abs_sub (P.credit g) (P.credit f), P.credit_bound g, P.credit_bound f]
@@ -13658,7 +13343,7 @@ theorem flag_distance {f g : Flag F} (he : label f = label g) :
 def linkCost (f : Flag F) : ℝ := gap (P.flagRank f) (P.flagRank (P.succFlag f))
 theorem link_charge (f : Flag F) : P.linkCost f ≤
     P.credit (P.succFlag f) - P.credit f +
-      if f ∈ P.closing then 4 * (drift L + 8*L + 4) * P.n else 0 := by
+      if f ∈ P.closing then 4 * (L+1) * P.n else 0 := by
   unfold linkCost
   split
   next =>
@@ -13668,13 +13353,12 @@ theorem link_charge (f : Flag F) : P.linkCost f ≤
     rw [add_zero]
     exact P.flag_gap (P.succ_label f).symm (P.next_lt h).le
 theorem sum_linkCost :
-    ∑ f : Flag F, P.linkCost f ≤ 4 * (drift L + 8*L + 4) * P.n^2 := by
+    ∑ f : Flag F, P.linkCost f ≤ 4 * (L+1) * P.n^2 := by
   apply (sum_le_sum (s := univ) (fun f _ => P.link_charge f)).trans
   rw [sum_add_distrib, sum_sub_distrib, Equiv.sum_comp P.succFlag P.credit, sub_self, zero_add,
     ← sum_filter]
   simp only [filter_mem_eq_inter, univ_inter, sum_const, nsmul_eq_mul]
   have hl := P.L_pos
-  have hd : 0 ≤ drift L := by unfold drift; positivity
   have hn := P.n_nonneg
   have hc : (P.closing.card : ℝ) ≤ P.n := Nat.cast_le.mpr P.closing_bound
   apply (mul_le_mul_of_nonneg_right hc (by positivity)).trans
@@ -13685,7 +13369,7 @@ theorem projected_step {f : Flag F} (h : f ∉ P.closing) :
   have he := P.flag_hit (P.succFlag f)
   rw [P.succ_label] at he
   rw [projected, projected, P.succ_label]
-  exact P.along_step _ (P.flag_label f) f.1.2 (P.succFlag f).1.2 (P.flag_hit f) he (P.next_lt h)
+  exact P.along_step _ f.1.2 (P.flag_hit f) he (P.next_lt h)
 theorem walk (f : Flag F) (k : ℕ) (hk : P.ordinal f + k < (P.xs (label f)).card) :
     let g := (P.succFlag ^ k) f
     label g = label f ∧ P.ordinal g = P.ordinal f + k ∧
@@ -13718,48 +13402,23 @@ theorem walk_to {f g : Flag F} (he : label f = label g) (ho : P.ordinal f ≤ P.
   exact ⟨he', hstep⟩
 theorem ordinal_bound {f g : Flag F} (he : label f = label g) :
     ((P.ordinal g - P.ordinal f : ℕ) : ℝ) * sep L a ≤
-    (L + 2 * L * (L+1)) * gap (P.flagRank f) (P.flagRank g) := by
+    L * gap (P.flagRank f) (P.flagRank g) := by
   rcases le_total (P.ordinal f) (P.ordinal g) with ho | ho
   · apply (P.walk_to he ho).2.trans
     apply (le_abs_self _).trans
     rw [projected, projected, he]
-    exact P.along_lip _ (P.flag_label g) _ _ (P.horiz _ f.1.2)
-      (P.horiz _ g.1.2) (P.loc_height g.1.2)
+    exact P.along_lip _ (P.flag_label g) _ _
   · rw [Nat.sub_eq_zero_of_le ho, Nat.cast_zero, zero_mul]
     have := P.L_pos
     exact mul_nonneg (by positivity) (gap_nonneg _ _)
-theorem flag_taylor {f g : Flag F} (he : label f = label g) :
-    |(P.loc g.1).2 - (P.loc f.1).2 - P.slope (label f) (P.abscissa f) *
-      (P.abscissa g - P.abscissa f)| ≤ L * (P.abscissa g - P.abscissa f)^2 := by
-  have hh := P.flag_hit g
-  rw [← he] at hh
-  have hb := P.taylor _ (P.flag_label f) _ _ (P.flag_bound f) (P.flag_bound g)
-  rwa [P.flag_hit f, hh] at hb
 theorem directed_step {f g : Flag F} (he : label f = label g)
     (hx : P.abscissa f < P.abscissa g) :
     sep L a ≤ (P.flagRank g).1 - (P.flagRank f).1 +
-      P.slope (label f) (P.abscissa f) * ((P.flagRank g).2 - (P.flagRank f).2) := by
-  have hl := P.L_pos
-  have hm := P.marked_strong f.1.2 _ (P.horiz _ g.1.2)
-  have h₀ : |(P.flagRank g).2 - (P.flagRank f).2| ≤ 2 * ((L+1)*P.n) :=
-    (abs_sub _ _).trans (by
-      have h₁ := P.rank_y_bound (p := P.loc f.1) (P.loc_height f.1.2)
-      have h₂ := P.rank_y_bound (p := P.loc g.1) (P.loc_height g.1.2)
-      unfold flagRank
-      linarith only [h₁, h₂])
-  have ht := P.flag_taylor he
-  have hp := mul_le_mul h₀ ht (abs_nonneg _) (by have := P.n_nonneg; positivity)
-  rw [← abs_mul] at hp
-  have hd : 0 ≤ drift L - 3 * L - 2 * (L+1)*L := by
-    unfold drift
-    nlinarith [sq_nonneg L]
-  have hg := mul_le_mul_of_nonneg_left ((le_abs_self _).trans
-    (gap_fst (P.loc f.1) (P.loc g.1))) P.sep_pos.le
-  have he' := mul_nonneg (mul_nonneg hd P.n_nonneg) (sq_nonneg (P.abscissa g - P.abscissa f))
-  apply le_of_mul_le_mul_right _ (sub_pos.mpr hx)
-  unfold chord at hm
-  unfold flagRank abscissa at hp he' ⊢
-  linarith only [hm, (abs_le.mp hp).2, hg, he']
+      P.slope (label f) * ((P.flagRank g).2 - (P.flagRank f).2) := by
+  have hh := P.flag_hit g
+  rw [← he] at hh
+  have hs := P.along_step _ f.1.2 (P.flag_hit f) hh hx
+  rwa [along, along, add_sub_add_comm, ← mul_sub] at hs
 end GraphPatch
 end OrchardTriple.FiniteRank
 end
@@ -14762,9 +14421,9 @@ instance flagsNonempty (n : ℕ) : Nonempty (S.Flags n) :=
 def shift : Perms S.Flags := fun n => (S.patch n).succFlag
 def first : Values S.Flags := fun n f => ((S.patch n).flagRank f).1
 def second : Values S.Flags := fun n f => ((S.patch n).flagRank f).2
-def slope : Values S.Flags := fun n f => (S.patch n).slope (label f) ((S.patch n).abscissa f)
+def slope : Values S.Flags := fun n f => (S.patch n).slope (label f)
 def length : Values S.Flags := fun n f => (S.patch n).linkCost f
-def budget (L δ : ℝ) := 4 * (drift L + 8*L + 4) / δ
+def budget (L δ : ℝ) := 4 * (L+1) / δ
 theorem size_one (n : ℕ) : 1 ≤ (S.patch n).n := by
   obtain ⟨x, hx⟩ := S.nonempty n
   exact (S.patch n).n_one hx
@@ -14782,12 +14441,11 @@ theorem length_nonneg (n : ℕ) (f : S.Flags n) : 0 ≤ S.length n f := gap_nonn
 theorem cost_bound (n : ℕ) : mean S.length n ≤ budget L δ := by
   have hL := (S.patch n).L_pos
   have hδ := S.positive
-  have hd : 0 ≤ drift L := by unfold drift; positivity
   rw [mean, expect_eq_sum_div_card, card_univ, budget,
     div_le_div_iff₀ (S.flags_positive n) hδ]
   apply (mul_le_mul_of_nonneg_right (S.patch n).sum_linkCost hδ.le).trans
   have h := mul_le_mul_of_nonneg_left (S.flags_dense n)
-    (show 0 ≤ 4 * (drift L + 8*L + 4) by positivity)
+    (show 0 ≤ 4 * (L+1) by positivity)
   exact le_trans (le_of_eq (by ring)) h
 theorem first_bound (n : ℕ) :
     mass (increment S.shift S.first) n ≤ budget L δ := by
@@ -14800,7 +14458,7 @@ theorem second_bound (n : ℕ) :
   exact expect_le_expect fun f _ => gap_snd ((S.patch n).flagRank f)
     ((S.patch n).flagRank ((S.patch n).succFlag f))
 theorem slope_bound : Bounded S.slope L :=
-  fun n f => (S.patch n).slope_bound _ ((S.patch n).flag_label f) _ ((S.patch n).flag_bound f)
+  fun n f => (S.patch n).slope_bound _ ((S.patch n).flag_label f)
 theorem closing_rare :
     Tendsto (fun n => freq (fun f : S.Flags n => f ∈ (S.patch n).closing)) U (𝓝 0) := by
   have ht := S.sizes.const_div_atTop (1/δ)
@@ -15311,10 +14969,7 @@ structure Blowup (S : Patches L a δ) (atRole : Site → Fin 3 → Label)
     (X : Site → ℝ × ℝ) (m : Label → ℝ) where
   scale : ℕ → ℝ
   positive : ∀ n, 0 < scale n
-  shrink : Tendsto scale U (𝓝 0)
   origin : ℕ → ℝ × ℝ
-  horiz : ∀ n, |(origin n).1| ≤ 1
-  vert : ∀ n, |(origin n).2| ≤ L
   z : Site → ℕ → ℝ²
   i : Label → ℕ → ℝ²
   site : ∀ s, ∀ᶠ n in U, z s n ∈ (S.fam n).centers
@@ -15323,8 +14978,8 @@ structure Blowup (S : Patches L a δ) (atRole : Site → Fin 3 → Label)
   sepLabel : ∀ l k, l ≠ k → ∀ᶠ n in U, i l n ≠ i k n
   through : ∀ s r, ∀ᶠ n in U, port (S.fam n) r (z s n) = i (atRole s r) n
   loc : ∀ s, Tendsto (fun n => magnify (origin n) (scale n) ((S.patch n).loc (z s n))) U (𝓝 (X s))
-  slope : ∀ s r, Tendsto (fun n => (S.patch n).slope (i (atRole s r) n)
-    ((S.patch n).loc (z s n)).1) U (𝓝 (m (atRole s r)))
+  slope : ∀ s r, Tendsto (fun n => (S.patch n).slope (i (atRole s r) n)) U
+    (𝓝 (m (atRole s r)))
 
 namespace Blowup
 variable {S : Patches L a δ} {atRole : Site → Fin 3 → Label}
@@ -15346,7 +15001,7 @@ theorem incidence (B : Blowup S atRole X m) {s t : Site} {r q : Fin 3}
     (X t).2 - (X s).2 = m (atRole s r) * ((X t).1 - (X s).1) := by
   let U₁ := fun s n => ((S.patch n).loc (B.z s n)).1
   let U₂ := fun s n => ((S.patch n).loc (B.z s n)).2
-  let a := fun n => (S.patch n).slope (B.i (atRole s r) n) (U₁ s n)
+  let a := fun n => (S.patch n).slope (B.i (atRole s r) n)
   let dx := fun n => (U₁ t n - U₁ s n)/B.scale n
   let dy := fun n => (U₂ t n - U₂ s n)/B.scale n
   have hx : Tendsto dx U (𝓝 ((X t).1 - (X s).1)) := by
@@ -15354,37 +15009,25 @@ theorem incidence (B : Blowup S atRole X m) {s t : Site} {r q : Fin 3}
   have hy : Tendsto dy U (𝓝 ((X t).2 - (X s).2)) := by
     simpa only [← sub_div, sub_sub_sub_cancel_right] using (B.locY t).sub (B.locY s)
   have ha : Tendsto a U (𝓝 (m (atRole s r))) := B.slope _ _
-  have hb := (B.shrink.const_mul L).mul (hx.pow 2)
-  rw [mul_zero, zero_mul] at hb
-  apply sub_eq_zero.mp
-  apply abs_eq_zero.mp
-  apply le_antisymm _ (abs_nonneg _)
-  apply le_of_tendsto_of_tendsto (hy.sub (ha.mul hx)).abs hb
-  filter_upwards [B.site s, B.site t, B.through s r, B.through t q, B.label (atRole s r)]
-    with n hs ht hs' ht' hl
+  apply tendsto_nhds_unique_of_eventuallyEq hy (ha.mul hx)
+  filter_upwards [B.site s, B.site t, B.through s r, B.through t q] with n hs ht hs' ht'
   have ht'' : (S.patch n).graph (B.i (atRole s r) n) (U₁ t n) = U₂ t n := by
     rw [h, ← ht']
     exact ((S.patch n).through _ ht q).2
   have hs'' : (S.patch n).graph (B.i (atRole s r) n) (U₁ s n) = U₂ s n := by
     rw [← hs']
     exact ((S.patch n).through _ hs r).2
-  have he := (S.patch n).taylor _ hl (U₁ s n) (U₁ t n)
-    ((S.patch n).horiz _ hs) ((S.patch n).horiz _ ht)
-  rw [ht'', hs''] at he
-  have hn := B.positive n
+  change dy n = a n * dx n
   unfold dy dx a
-  rw [← mul_div_assoc, ← sub_div, abs_div, abs_of_pos hn]
-  exact (div_le_div_of_nonneg_right he hn.le).trans (le_of_eq (by field_simp))
+  rw [← ht'', ← hs'', GraphPatch.graph, GraphPatch.graph]
+  ring
 def restrict (B : Blowup S atRole X m) {Site' Label' : Type*}
     (u : Site' ↪ Site) (v : Label' ↪ Label) (atRole' : Site' → Fin 3 → Label')
     (huv : ∀ s r, atRole (u s) r = v (atRole' s r)) :
     Blowup S atRole' (X ∘ u) (m ∘ v) where
   scale := B.scale
   positive := B.positive
-  shrink := B.shrink
   origin := B.origin
-  horiz := B.horiz
-  vert := B.vert
   z := B.z ∘ u
   i := B.i ∘ v
   site s := B.site (u s)
@@ -15482,14 +15125,6 @@ theorem separated {p q : B.Node} (h : p ≠ q) : sep L a ≤ gap (B.u p) (B.u q)
   apply ge_of_tendsto (B.distance p q)
   filter_upwards [B.distinct h] with n hn
   exact (S.patch n).separated (B.z_mem p n) (B.z_mem q n) hn
-theorem raw_close (p q : B.Node) :
-    Tendsto (fun n => gap (B.raw p n) (B.raw q n)) U (𝓝 0) := by
-  apply squeeze_zero (fun _ => gap_nonneg _ _) _
-    (((B.distance p q).const_mul 2).div_atTop S.sizes)
-  intro n
-  rw [le_div_iff₀ (S.size_pos n), mul_comm]
-  exact (S.patch n).inverse_lip _ _ ((S.patch n).horiz _ (B.z_mem p n))
-    ((S.patch n).horiz _ (B.z_mem q n))
 theorem unique {p q : B.Node} (h : ∀ᶠ n in U, B.site p n = B.site q n) : p = q := by
   by_contra hp
   obtain ⟨n, hn, hn'⟩ := (h.and (B.distinct hp)).exists
@@ -15582,26 +15217,9 @@ theorem label_mem (l : B.Carrier) (n) : B.labelSeq l n ∈ (S.patch n).labels :=
 theorem slope_limit (i : B.Incident) :
     Tendsto (sample (B.flag i) S.slope) U (𝓝 (B.slope (B.carrier i))) := by
   let j := B.rep (B.carrier i)
-  have he : B.same i j := B.label_realized i
-  have hlim : Tendsto (fun n => |S.slope n (B.flag i n) - S.slope n (B.flag j n)|)
-      U (𝓝 0) := by
-    have hh := (B.raw_close j.1 i.1).const_mul L
-    rw [mul_zero] at hh
-    apply squeeze_zero' (.of_forall fun _ => abs_nonneg _) _ hh
-    filter_upwards [he] with n hn
-    let P := S.patch n
-    change B.labelAt i n = B.labelAt j n at hn
-    change |P.slope (B.labelAt i n) _ - P.slope (B.labelAt j n) _| ≤ _
-    rw [hn]
-    apply (P.slope_lip _ (P.flag_label (B.flag j n)) _ _
-      (P.flag_bound (B.flag j n)) (P.flag_bound (B.flag i n))).trans
-    exact mul_le_mul_of_nonneg_left (gap_fst (B.raw j.1 n) (B.raw i.1 n)) P.L_pos.le
-  have h₁ := tendsto_nhds_unique
-    ((S.slope_bound.sample_limit (B.flag i)).sub (S.slope_bound.sample_limit (B.flag j))).abs hlim
-  have hh := sub_eq_zero.mp (abs_eq_zero.mp h₁)
-  change Tendsto _ _ (𝓝 (here (B.flag j) S.slope))
-  rw [← hh]
-  exact S.slope_bound.sample_limit (B.flag i)
+  apply (S.slope_bound.sample_limit (B.flag j)).congr'
+  filter_upwards [B.label_realized i] with n hn
+  exact congrArg (S.patch n).slope hn.symm
 theorem slope_bound (l : B.Carrier) : |B.slope l| ≤ L :=
   S.slope_bound.here_le _
 theorem cross {i j : B.Incident} (h : i.2 ≠ j.2) :
@@ -15621,11 +15239,11 @@ theorem role_inj (p : B.Node) : Function.Injective (B.atRole p) := by
   intro r s h
   exact B.same_role (i := (p,r)) (j := (p,s)) h
 theorem label_slope (p : B.Node) (r : Fin 3) :
-    Tendsto (fun n => (S.patch n).slope (B.labelSeq (B.atRole p r) n) (B.raw p n).1)
+    Tendsto (fun n => (S.patch n).slope (B.labelSeq (B.atRole p r) n))
       U (𝓝 (B.slope (B.atRole p r))) := by
   apply (B.slope_limit (p,r)).congr'
   filter_upwards [B.label_realized (p,r)] with n hn
-  exact congrArg (fun l => (S.patch n).slope l (B.raw p n).1) hn
+  exact congrArg (S.patch n).slope hn
 def incident (l : B.Carrier) (p : B.Node) : Prop := ∃ i : Fin 3, B.atRole p i = l
 theorem incident_at (p : B.Node) (i : Fin 3) : B.incident (B.atRole p i) p := ⟨i, rfl⟩
 theorem incident_rep (l : B.Carrier) : B.incident l (B.rep l).1 :=
@@ -15641,36 +15259,19 @@ theorem finite_incident {l : B.Carrier} {p : B.Node} (h : B.incident l p) :
   change B.labelAt (p,i) n = B.labelSeq (B.atRole p i) n at hn
   rw [← hn]
   exact ((S.patch n).through _ (B.z_mem p n) i).2
-theorem finite_distinct (T : Finset B.Node) :
-    ∀ᶠ n in U, Set.InjOn (fun p => B.z p n) ↑T := by
-  have he : ∀ᶠ n in U, ∀ p ∈ (T : Set B.Node), ∀ q ∈ (T : Set B.Node),
-      p ≠ q → B.z p n ≠ B.z q n := by
-    refine (eventually_all_finite T.finite_toSet).mpr fun p _ =>
-      (eventually_all_finite T.finite_toSet).mpr fun q _ => ?_
-    by_cases h : p = q
-    · exact .of_forall fun _ h' => (h' h).elim
-    · exact (B.distinct h).mono fun _ hn _ => hn
-  exact he.mono fun _ hn p hp q hq h => by_contra (fun he' => hn p hp q hq he' h)
 theorem pair_cap {l k : B.Carrier} (hne : l ≠ k) (T : Finset B.Node)
     (hT : ∀ p ∈ T, B.incident l p ∧ B.incident k p) : T.card ≤ 2 := by
-  have h : ∀ᶠ n in U, ∀ p ∈ (T : Set B.Node),
-      (S.patch n).graph (B.labelSeq l n) (B.raw p n).1 = (B.raw p n).2 ∧
-      (S.patch n).graph (B.labelSeq k n) (B.raw p n).1 = (B.raw p n).2 := by
-    exact (eventually_all_finite T.finite_toSet).mpr fun p hp =>
-      (B.finite_incident (hT p hp).1).and (B.finite_incident (hT p hp).2)
-  obtain ⟨n, hn, hd, he⟩ := (h.and ((B.label_distinct hne).and (B.finite_distinct T))).exists
-  let x := fun p => (B.raw p n).1
-  have hx : Set.InjOn x ↑T := by
-    intro p hp q hq h'
-    have hh := (hn p hp).1
-    change (B.raw p n).1 = (B.raw q n).1 at h'
-    rw [h', (hn q hq).1] at hh
-    exact he hp hq ((S.patch n).inj (B.z_mem p n) (B.z_mem q n) (Prod.ext h' hh.symm))
-  rw [← card_image_of_injOn hx]
-  apply (S.patch n).pair _ (B.label_mem l n) _ (B.label_mem k n) hd
-  intro y hy
-  obtain ⟨p, hp, rfl⟩ := mem_image.mp hy
-  exact ⟨(S.patch n).horiz _ (B.z_mem p n), (hn p hp).1.trans (hn p hp).2.symm⟩
+  refine le_trans (card_le_one.mpr ?_) (by decide)
+  intro p hp q hq
+  have he (z) (hz : z ∈ T) := And.intro
+    (B.incident_role (hT z hz).1) (B.incident_role (hT z hz).2)
+  have hn : B.role l ≠ B.role k :=
+    fun h => hne (by rw [← (he p hp).1, h, (he p hp).2])
+  apply B.unique
+  have h₁ := B.same_iff.mpr ((he p hp).1.trans (he q hq).1.symm)
+  have h₂ := B.same_iff.mpr ((he p hp).2.trans (he q hq).2.symm)
+  filter_upwards [h₁,h₂] with n hu hv
+  exact Subtype.ext ((S.patch n).unique_pair (B.z_mem _ n) (B.z_mem _ n) hn hu hv)
 end Rooted
 section
 variable {L a δ : ℝ} {S : Patches L a δ}
@@ -15772,7 +15373,7 @@ theorem forward_reaches {i j : B.Incident} (he : B.carrier i = B.carrier j)
     (ho : ∀ᶠ n in U, (S.patch n).ordinal (B.flag i n) ≤ (S.patch n).ordinal (B.flag j n)) :
     ∃ k : ℕ, (R.next ^ k) i = j := by
   let d := fun n => (S.patch n).ordinal (B.flag j n) - (S.patch n).ordinal (B.flag i n)
-  let c := L + 2 * L * (L+1)
+  let c := L
   have hc : 0 ≤ c := by unfold c; have := (S.patch 0).L_pos; positivity
   let r := gap (B.u i.1) (B.u j.1)+1
   let K := ⌈c*r / sep L a⌉₊
@@ -15831,7 +15432,9 @@ theorem directed (i : B.Incident) :
   have hx : P.abscissa f < P.abscissa (B.flag j n) := by
     rw [show B.flag j n = P.succFlag f from hn]
     exact P.next_lt hn'
-  exact P.directed_step hl hx
+  have h := P.directed_step hl hx
+  rw [← Prod.fst_sub, ← Prod.snd_sub] at h
+  exact h
 def phase (B : Rooted S) (i : B.Incident) : ℝ :=
   (B.u i.1).1 + B.slope (B.carrier i) * (B.u i.1).2
 theorem phase_step (i : B.Incident) : phase B i + sep L a ≤ phase B (R.next i) := by
@@ -23341,10 +22944,7 @@ def zoom (P : B.Physical D) (w : View) (h : 0 < P.scale w.q w.R)
     (ho : P.origin w.q = 0) : Blowup S B.atRole (w.site P) B.slope where
   scale n := P.blowup.scale n * P.scale w.q w.R
   positive n := mul_pos (P.blowup.positive n) h
-  shrink := by simpa only [zero_mul] using P.blowup.shrink.mul_const (P.scale w.q w.R)
   origin := P.blowup.origin
-  horiz := P.blowup.horiz
-  vert := P.blowup.vert
   z := P.blowup.z
   i := P.blowup.i
   site := P.blowup.site
@@ -26073,7 +25673,6 @@ variable {L a δ : ℝ} {S : Patches L a δ} (B : Rooted S)
 def rawSize (p : B.Node) (n : ℕ) : ℝ := l1 (B.raw p n - B.raw B.center n)
 def rawView (s : ℕ → ℝ) (p : B.Node) (n : ℕ) : Vec :=
   magnify (B.raw B.center n) (s n) (B.raw p n)
-theorem raw_size (p : B.Node) : Tendsto (B.rawSize p) U (𝓝 0) := B.raw_close _ _
 theorem raw_nonneg (p : B.Node) (n : ℕ) : 0 ≤ B.rawSize p n := l1_nonneg _
 theorem raw_pos {p : B.Node} (h : p ≠ B.center) : ∀ᶠ n in U, 0 < B.rawSize p n := by
   filter_upwards [B.distinct h] with n hn
@@ -26099,19 +25698,14 @@ theorem raw_monotone {s : ℕ → ℝ} (hs : ∀ᶠ n in U, 0 < s n)
   filter_upwards [hs] with n hn
   rw [raw_scaled,raw_scaled,← smul_sub,sub_sub_sub_cancel_right,dot_right_scale]
   apply mul_nonneg (inv_pos.mpr hn).le
-  exact le_trans (mul_nonneg (S.patch n).n_nonneg
-    (add_nonneg (sq_nonneg _) (sq_nonneg _))) ((S.patch n).strong _ _
-    ((S.patch n).horiz _ (B.z_mem p n)) ((S.patch n).horiz _ (B.z_mem q n)))
+  exact (S.patch n).monotone (B.raw p n) (B.raw q n)
 def at_scale {α : Type*} (p : α → B.Node) (hp : Function.Injective p)
-    (s : ℕ → ℝ) (hs : ∀ n, 0 < s n) (ht : Tendsto s U (𝓝 0)) (X : α → Vec)
+    (s : ℕ → ℝ) (hs : ∀ n, 0 < s n) (X : α → Vec)
     (hX : ∀ i, Tendsto (B.rawView s (p i)) U (𝓝 (X i))) :
     Blowup S (B.atRole ∘ p) X B.slope where
   scale := s
   positive := hs
-  shrink := ht
   origin := B.raw B.center
-  horiz n := (S.patch n).horiz _ (B.z_mem _ n)
-  vert n := (S.patch n).loc_height (B.z_mem _ n)
   z := B.z ∘ p
   i := B.labelSeq
   site i := .of_forall fun _ => B.z_mem (p i) _
@@ -26121,7 +25715,7 @@ def at_scale {α : Type*} (p : α → B.Node) (hp : Function.Injective p)
   through i r := B.label_realized (p i,r)
   loc i := hX i
   slope i r := B.label_slope (p i) r
-theorem raw_incidence {s : ℕ → ℝ} (hs : ∀ n, 0 < s n) (ht : Tendsto s U (𝓝 0))
+theorem raw_incidence {s : ℕ → ℝ} (hs : ∀ n, 0 < s n)
     {p q : B.Node} {u v : Vec}
     (hu : Tendsto (B.rawView s p) U (𝓝 u)) (hv : Tendsto (B.rawView s q) U (𝓝 v))
     {i j : Fin 3} (hij : B.atRole p i = B.atRole q j) :
@@ -26137,7 +25731,7 @@ theorem raw_incidence {s : ℕ → ℝ} (hs : ∀ n, 0 < s n) (ht : Tendsto s U 
     · rw [hx,he hv]
       exact hv
   let Y := B.at_scale (@Subtype.val _ (fun x => x = p ∨ x = q))
-    Subtype.val_injective s hs ht (X ∘ Subtype.val) hh
+    Subtype.val_injective s hs (X ∘ Subtype.val) hh
   rw [← he hu, ← he hv]
   exact Y.incidence (s := ⟨p,.inl rfl⟩) (t := ⟨q,.inr rfl⟩) (r := i) (q := j) hij
 def rawScale (p : B.Node) (n : ℕ) : ℝ :=
@@ -26148,9 +25742,6 @@ theorem rawScale_pos (p : B.Node) (n : ℕ) : 0 < B.rawScale p n := by
 theorem rawScale_eq {p : B.Node} (h : p ≠ B.center) :
     ∀ᶠ n in U, B.rawScale p n = B.rawSize p n :=
   (B.raw_pos h).mono fun _ hn => if_pos hn
-theorem rawScale_zero {p : B.Node} (h : p ≠ B.center) :
-    Tendsto (B.rawScale p) U (𝓝 0) :=
-  (B.raw_size p).congr' ((B.rawScale_eq h).mono fun _ hn => hn.symm)
 def direction (p : B.Node) : Vec := limit (B.rawView (B.rawScale p) p)
 theorem direction_unit {p : B.Node} (hp : p ≠ B.center) :
     ∀ᶠ n in U, l1 (B.rawView (B.rawScale p) p n) = 1 := by
@@ -26191,8 +25782,8 @@ theorem controlled_intersection {q u v p : B.Node} {i j : Fin 3} (hij : i ≠ j)
   by_contra hp
   have hne : p ≠ B.center := by rintro rfl; exact hp (B.center_controlled q)
   have he := B.direction_limit hne
-  have hx := B.raw_incidence (B.rawScale_pos p) (B.rawScale_zero hne) (B.negligible hp hu) he hi
-  have hy := B.raw_incidence (B.rawScale_pos p) (B.rawScale_zero hne) (B.negligible hp hv) he hj
+  have hx := B.raw_incidence (B.rawScale_pos p) (B.negligible hp hu) he hi
+  have hy := B.raw_incidence (B.rawScale_pos p) (B.negligible hp hv) he hj
   simp only [Prod.fst_zero,Prod.snd_zero,sub_zero] at hx hy
   have hs : B.slope (B.atRole u i) ≠ B.slope (B.atRole v j) := by
     have hh : a ≤ |B.slope (B.atRole u i) - B.slope (B.atRole v j)| :=
@@ -26281,7 +25872,7 @@ structure Drawing (B : Rooted S) where
   center_zero : X B.center = 0
   nonzero : ∃ p, X p ≠ 0
   monotone : ∀ p q, 0 ≤ dot (B.cellPoint q - B.cellPoint p) (X q - X p)
-  source : ∃ s : ℕ → ℝ, (∀ n, 0 < s n) ∧ Tendsto s U (𝓝 0) ∧
+  source : ∃ s : ℕ → ℝ, (∀ n, 0 < s n) ∧
     ∀ p, Tendsto (B.rawView s p) U (𝓝 (X p))
 theorem drawing (A : Anchor B G) : Nonempty B.Drawing := by
   obtain ⟨q,hq,h⟩ := B.global_control A
@@ -26294,9 +25885,9 @@ theorem drawing (A : Anchor B G) : Nonempty B.Drawing := by
     rw [B.raw_norm _ (B.rawScale_pos q n), div_le_iff₀ (B.rawScale_pos q n),hm]
     exact hn
   refine ⟨X,B.at_scale id Function.injective_id s (B.rawScale_pos q)
-    (B.rawScale_zero hq) X he,?_,⟨q,B.direction_ne hq⟩,
+    X he,?_,⟨q,B.direction_ne hq⟩,
     fun p u => B.raw_monotone (.of_forall (B.rawScale_pos q)) (he p) (he u),
-    ⟨s,B.rawScale_pos q,B.rawScale_zero hq,he⟩⟩
+    ⟨s,B.rawScale_pos q,he⟩⟩
   apply tendsto_nhds_unique_of_eventuallyEq (he B.center) tendsto_const_nhds
   exact .of_forall fun n => by rw [B.raw_scaled, sub_self, smul_zero]
 
@@ -27560,18 +27151,16 @@ theorem eval_mono {s : ℕ → ℝ} (hs : ∀ n, 0 < s n) (l : B.Carrier) (p z :
   rw [raw_scaled,eval_scaled,← smul_sub,sub_sub_sub_cancel_right,dot_left_scale]
   apply mul_nonneg (inv_pos.mpr (hs n)).le
   rw [show ∀ x y, dot x y = dot y x from fun x y => by simp only [dot, mul_comm]]
-  exact le_trans (mul_nonneg (S.patch n).n_nonneg
-    (add_nonneg (sq_nonneg _) (sq_nonneg _))) ((S.patch n).strong (B.evalPoint l p n) _
-    ((S.patch n).horiz _ (B.z_mem p n)) ((S.patch n).horiz _ (B.z_mem z n)))
+  exact (S.patch n).monotone (B.evalPoint l p n) (B.raw z n)
 
 namespace Drawing
 variable {B} (Y : B.Drawing)
-theorem eval_limit {s : ℕ → ℝ} (hs : ∀ n, 0 < s n) (ht : Tendsto s U (𝓝 0))
+theorem eval_limit {s : ℕ → ℝ}
     (hX : ∀ p, Tendsto (B.rawView s p) U (𝓝 (Y.X p)))
     {p : B.Node} {l : B.Carrier} (h : (Y.X p).2 = B.slope l * (Y.X p).1 + Y.offset l) :
     Tendsto (B.evalView s l p) U (𝓝 (Y.X p)) := by
   let z := (B.rep l).1
-  let m := fun n => (S.patch n).slope (B.labelSeq l n) (B.raw z n).1
+  let m := fun n => (S.patch n).slope (B.labelSeq l n)
   have hm : Tendsto m U (𝓝 (B.slope l)) := by
     have hh := B.label_slope (B.rep l).1 (B.rep l).2
     have he : B.atRole (B.rep l).1 (B.rep l).2 = l := B.carrier_rep l
@@ -27582,21 +27171,13 @@ theorem eval_limit {s : ℕ → ℝ} (hs : ∀ n, 0 < s n) (ht : Tendsto s U (�
   have hx : Tendsto dx U (𝓝 ((Y.X p).1 - (Y.X z).1)) := by
     simpa only [rawView,magnify,← sub_div,sub_sub_sub_cancel_right] using
       (hX p).fst_nhds.sub (hX z).fst_nhds
-  have hb := (ht.const_mul L).mul (hx.pow 2)
-  rw [mul_zero,zero_mul] at hb
   have hy : Tendsto dy U (𝓝 (B.slope l * ((Y.X p).1 - (Y.X z).1))) := by
-    apply Anchor.close_real (hm.mul hx) hb
+    apply (hm.mul hx).congr'
     filter_upwards [B.finite_incident (B.incident_rep l)] with n hn
-    have hh := (S.patch n).taylor _ (B.label_mem l n)
-      (B.raw z n).1 (B.raw p n).1 ((S.patch n).horiz _ (B.z_mem z n))
-      ((S.patch n).horiz _ (B.z_mem p n))
     change (S.patch n).graph (B.labelSeq l n) (B.raw z n).1 = (B.raw z n).2 at hn
-    rw [hn] at hh
     dsimp only [dy,dx,m,evalPoint,GraphPatch.site]
-    rw [← mul_div_assoc,← sub_div,abs_div,abs_of_pos (hs n)]
-    exact (div_le_div_of_nonneg_right hh (hs n).le).trans (le_of_eq (by
-      have hh := hs n
-      field_simp))
+    rw [← hn,GraphPatch.graph,GraphPatch.graph]
+    ring
   have hv := hy.add (hX z).snd_nhds
   have he : B.slope l * ((Y.X p).1 - (Y.X z).1) + (Y.X z).2 = (Y.X p).2 := by
     rw [h,offset]
@@ -27627,7 +27208,7 @@ variable {B} {D : S.Data} {G : Schedule D.tests} {A : Anchor B G}
 theorem Fence.visible (hf : Y.Fence A p T) (ht : 0 < (T : ℝ)) (hs : 0 < Y.scale A p T)
     {l : B.Carrier} (h : (Y.X p).2 = B.slope l * (Y.X p).1 + Y.offset l) :
     ∀ᶠ n in U, (S.patch n).near (mesh L a) (mesh L a*T) (B.labelSeq l n) (B.base n + p) := by
-  obtain ⟨s,hpos,hlim,hX⟩ := Y.source
+  obtain ⟨s,hpos,hX⟩ := Y.source
   let t := mesh L a * (T:ℝ)
   let d := fun n => B.evalRank l p n - B.rawAt p n
   let c := fun n => (l1 (d n))⁻¹
@@ -27637,7 +27218,7 @@ theorem Fence.visible (hf : Y.Fence A p T) (ht : 0 < (T : ℝ)) (hs : 0 < Y.scal
   by_contra he
   have hd : ∀ᶠ n in U, t < l1 (d n) := by
     filter_upwards [Ultrafilter.eventually_not.mpr he] with n hn
-    exact lt_of_not_ge fun hk => hn ⟨_,(S.patch n).horiz _ (B.z_mem p n),hk⟩
+    exact lt_of_not_ge fun hk => hn ⟨_,hk⟩
   have hc : ∀ᶠ n in U, 0 < c n := hd.mono fun _ hn => inv_pos.mpr (hp.trans hn)
   have heq : ∀ᶠ n in U, l1 (u n) = 1 := by
     filter_upwards [hc,hd] with n hn hk
@@ -27657,7 +27238,7 @@ theorem Fence.visible (hf : Y.Fence A p T) (ht : 0 < (T : ℝ)) (hs : 0 < Y.scal
     (tendsto_nhds_unique_of_eventuallyEq (tendsto_l1 hu) tendsto_const_nhds heq)
     (le_of_tendsto hv.abs hb)
   intro z
-  have hw := (hX z).sub (Y.eval_limit hpos hlim hX h)
+  have hw := (hX z).sub (Y.eval_limit hX h)
   have hx := hw.const_smul (Y.scale A p T)⁻¹
   have hr := (hv.smul (B.rank_scaled p ht z)).sub hu
   have hl := tendsto_dot hx hr
@@ -30762,9 +30343,6 @@ open scoped Classical
 namespace OrchardTriple.FiniteRank
 open Arrays
 variable {F : Family} {L a δ : ℝ} {S : Patches L a δ}
-def GraphPatch.Straight (P : GraphPatch F L a) : Prop :=
-  ∀ i ∈ P.labels, ∀ x : ℝ, |x| ≤ 1 →
-    P.slope i x = P.slope i 0 ∧ P.graph i x = P.slope i 0 * x + P.graph i 0
 variable {Site Label : Type*} [Fintype Site] [Fintype Label]
     {atRole : Site → Fin 3 → Label} {X : Site → ℝ × ℝ} {m h : Label → ℝ}
 
@@ -30773,38 +30351,35 @@ variable (B : Blowup S atRole X m)
 def newX (B : Blowup S atRole X m) (n : ℕ) (e : Site) :=
   magnify (B.origin n) (B.scale n) ((S.patch n).loc (B.z e n))
 def newM (B : Blowup S atRole X m) (n : ℕ) (i : Label) :=
-  (S.patch n).slope (B.i i n) 0
+  (S.patch n).slope (B.i i n)
 def newH (B : Blowup S atRole X m) (n : ℕ) (i : Label) :=
-  ((S.patch n).graph (B.i i n) 0 + B.newM n i * (B.origin n).1 - (B.origin n).2) / B.scale n
+  ((S.patch n).offset (B.i i n) + B.newM n i * (B.origin n).1 - (B.origin n).2) / B.scale n
 omit [Fintype Label] in
-theorem realized (hs : ∀ n, (S.patch n).Straight) :
+theorem realized :
     ∀ᶠ n in U, Incident atRole (B.newX n) (B.newM n) (B.newH n) := by
   apply eventually_all.mpr
   intro e
   apply eventually_all.mpr
   intro r
   filter_upwards [B.site e,B.through e r] with n he ht
-  obtain ⟨hl,hh⟩ := (S.patch n).through _ he r
-  rw [ht] at hl hh
-  rw [(hs n _ hl _ ((S.patch n).horiz _ he)).2] at hh
+  have hh := ((S.patch n).through _ he r).2
+  rw [ht] at hh
   simp only [newX,magnify,newH,newM,← hh]
   ring
 omit [Fintype Label] [Fintype Site] in
-theorem newM_limit (hs : ∀ n, (S.patch n).Straight)
+theorem newM_limit
     (hu : ∀ i, ∃ e r, atRole e r = i) (i : Label) :
     Tendsto (fun n => B.newM n i) U (𝓝 (m i)) := by
   obtain ⟨e,r,rfl⟩ := hu i
-  apply (B.slope e r).congr'
-  filter_upwards [B.site e,B.label (atRole e r)] with n he hl
-  exact (hs n _ hl _ ((S.patch n).horiz _ he)).1
+  exact B.slope e r
 omit [Fintype Label] in
-theorem newH_limit (hs : ∀ n, (S.patch n).Straight)
+theorem newH_limit
     (hu : ∀ i, ∃ e r, atRole e r = i) (hi : Incident atRole X m h) (i : Label) :
     Tendsto (fun n => B.newH n i) U (𝓝 (h i)) := by
   obtain ⟨e,r,rfl⟩ := hu i
   rw [show h (atRole e r) = (X e).2 - m (atRole e r) * (X e).1 by linarith only [hi e r]]
-  apply ((B.locY e).sub ((B.newM_limit hs hu _).mul (B.locX e))).congr'
-  filter_upwards [B.realized hs] with n hn
+  apply ((B.locY e).sub ((B.newM_limit hu _).mul (B.locX e))).congr'
+  filter_upwards [B.realized] with n hn
   change (B.newX n e).2 - _ * (B.newX n e).1 = _
   rw [hn e r,add_sub_cancel_left]
 end Blowup
@@ -30872,331 +30447,12 @@ theorem le_maxCollinear_iff (P : Finset ℝ²) (m : ℕ) :
 end OrchardTriple.Count
 end
 section
-open Finset Filter
-open scoped Classical Pointwise
-
-namespace OrchardTriple.Additive
-variable {G : Type*} [AddCommGroup G] [DecidableEq G]
-variable {X Y Z A B : Finset G} {n k : ℕ} {ε γ δ K : ℝ}
-def links (X Y Z : Finset G) := (X ×ˢ Y).filter fun z => z.1 + z.2 ∈ Z
-def near (X Z : Finset G) (y : G) := X.filter fun x => x+y ∈ Z
-def common (Y Z : Finset G) (x u : G) := Y.filter fun y => x+y ∈ Z ∧ u+y ∈ Z
-def poor (Y Z : Finset G) (γ : ℝ) (x u : G) : Prop :=
-  ((common Y Z x u).card : ℝ) < γ
-def badPairs (Y Z : Finset G) (γ : ℝ) (B : Finset G) :=
-  (B ×ˢ B).filter fun z => poor Y Z γ z.1 z.2
-theorem links_sum (X Y Z : Finset G) :
-    ∑ y ∈ Y, ((near X Z y).card : ℝ) = (links X Y Z).card := by
-  have he : ∑ y ∈ Y, (near X Z y).card = (links X Y Z).card := by
-    unfold near links
-    simp only [card_filter,sum_product]
-    exact sum_comm
-  exact_mod_cast he
-theorem poor_sum (X Y Z : Finset G) (hγ : 0 ≤ γ) :
-    ∑ y ∈ Y, ((badPairs Y Z γ (near X Z y)).card : ℝ) ≤ γ * (X.card:ℝ)^2 := by
-  let W (y : G) := (X ×ˢ X).filter fun z =>
-    y ∈ common Y Z z.1 z.2 ∧ poor Y Z γ z.1 z.2
-  have hw (y) (hy : y ∈ Y) : badPairs Y Z γ (near X Z y) = W y := by
-    ext z
-    simp only [badPairs,near,W,mem_filter,mem_product,common,hy]
-    tauto
-  have hs : ∑ y ∈ Y, (W y).card = ∑ z ∈ X ×ˢ X,
-      (Y.filter fun y => y ∈ common Y Z z.1 z.2 ∧ poor Y Z γ z.1 z.2).card := by
-    unfold W
-    simp only [card_filter]
-    exact sum_comm
-  have he : ∑ y ∈ Y, ((badPairs Y Z γ (near X Z y)).card : ℝ) =
-      ∑ z ∈ X ×ˢ X, ((Y.filter fun y => y ∈ common Y Z z.1 z.2 ∧ poor Y Z γ z.1 z.2).card : ℝ) := by
-    simp_rw [← Nat.cast_sum]
-    rw [← hs]
-    congr 1
-    exact sum_congr rfl fun y hy => congrArg card (hw y hy)
-  rw [he]
-  refine le_trans (sum_le_sum (g := fun _ => γ) ?_) ?_
-  · intro z _
-    by_cases h : poor Y Z γ z.1 z.2
-    · exact le_trans (Nat.cast_le.mpr (card_le_card (fun i hi => (mem_filter.mp hi).2.1)))
-        (le_of_lt h)
-    · simpa [h] using hγ
-  · rw [sum_const,nsmul_eq_mul,card_product,Nat.cast_mul]
-    exact le_of_eq (by ring)
-theorem good_near {η : ℝ} (hε : 0 < ε) (hη : 0 < η) (hγ : 0 < γ) (ht : γ < ε*η)
-    (hn : 0 < n) (hx : X.card ≤ n) (hy : Y.card ≤ n)
-    (hd : 2*ε*(n:ℝ)^2 ≤ (links X Y Z).card) :
-    ∃ B ⊆ X, ε*n ≤ B.card ∧ ((badPairs Y Z (γ*n) B).card:ℝ) ≤ η*(n:ℝ)^2 := by
-  by_contra! h
-  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
-  have hn2 : (X.card:ℝ)^2 ≤ (n:ℝ)^2 := by gcongr
-  have hb (y : G) (_ : y ∈ Y) :
-      η*n*((near X Z y).card:ℝ) ≤ η*ε*(n:ℝ)^2 +
-        ((badPairs Y Z (γ*n) (near X Z y)).card:ℝ) := by
-    have hs : near X Z y ⊆ X := filter_subset _ _
-    rcases lt_or_ge ((near X Z y).card:ℝ) (ε*n) with hl | hl
-    · have h' := mul_le_mul_of_nonneg_left hl.le (show 0 ≤ η*(n:ℝ) by positivity)
-      nlinarith
-    · have h' := mul_le_mul_of_nonneg_left
-        (show ((near X Z y).card:ℝ) ≤ n by exact_mod_cast (card_le_card hs).trans hx)
-        (show 0 ≤ η*(n:ℝ) by positivity)
-      linarith [h (near X Z y) hs hl,show 0 ≤ η*ε*(n:ℝ)^2 by positivity]
-  have hs := sum_le_sum hb
-  rw [← mul_sum,links_sum,sum_add_distrib,sum_const,nsmul_eq_mul] at hs
-  have ha := mul_le_mul_of_nonneg_left hd (show 0 ≤ η*(n:ℝ) by positivity)
-  have hc := (poor_sum X Y Z (show 0 ≤ γ*n by positivity)).trans
-    (mul_le_mul_of_nonneg_left hn2 (by positivity))
-  have he := mul_le_mul_of_nonneg_right (show (Y.card:ℝ) ≤ n by exact_mod_cast hy)
-    (show 0 ≤ η*ε*(n:ℝ)^2 by positivity)
-  have hf := mul_lt_mul_of_pos_right ht (show 0 < (n:ℝ)^3 by positivity)
-  linarith
-def partners (Y Z : Finset G) (γ : ℝ) (B : Finset G) (x : G) :=
-  B.filter (poor Y Z γ x)
-def clean (Y Z : Finset G) (γ : ℝ) (B : Finset G) :=
-  B.filter fun x => ((partners Y Z γ B x).card:ℝ) ≤ B.card/4
-theorem clean_card (hc : ((badPairs Y Z γ B).card:ℝ) ≤ (B.card:ℝ)^2 / 16) :
-    (B.card:ℝ)/2 ≤ (clean Y Z γ B).card := by
-  have he : ∑ x ∈ B, (partners Y Z γ B x).card = (badPairs Y Z γ B).card := by
-    simp only [partners,badPairs,card_filter,sum_product]
-  have hh (x : G) (hx : x ∈ B) :
-      (B.card:ℝ) / 4 ≤ (partners Y Z γ B x).card +
-        (if x ∈ clean Y Z γ B then (B.card:ℝ)/4 else 0) := by
-    split_ifs with h
-    · linarith
-    · simp [clean,hx] at h
-      linarith
-  have hs := sum_le_sum hh
-  have ht : B.filter (· ∈ clean Y Z γ B) = clean Y Z γ B := by ext; simp [clean]
-  rw [sum_const,nsmul_eq_mul,sum_add_distrib,← Nat.cast_sum,he,
-    ← sum_filter,ht,sum_const,nsmul_eq_mul] at hs
-  by_contra! h
-  have hb : (0:ℝ) < B.card := by linarith
-  nlinarith
-def bridges (Y Z : Finset G) (γ : ℝ) (B : Finset G) (x u : G) :=
-  B \ (partners Y Z γ B x ∪ partners Y Z γ B u)
-theorem bridges_card {x u : G} (hx : x ∈ clean Y Z γ B) (hu : u ∈ clean Y Z γ B) :
-    (B.card:ℝ)/2 ≤ (bridges Y Z γ B x u).card := by
-  let S := partners Y Z γ B x
-  let T := partners Y Z γ B u
-  have hs : B.card ≤ (B \ (S ∪ T)).card + (S.card + T.card) := by
-    calc
-      _ ≤ ((B \ (S ∪ T)) ∪ (S ∪ T)).card :=
-        card_le_card (by intro a ha; simp [ha])
-      _ ≤ _ := (card_union_le _ _).trans (Nat.add_le_add_left (card_union_le _ _) _)
-  have ht : (B.card:ℝ) ≤ (bridges Y Z γ B x u).card +
-      (((partners Y Z γ B x).card:ℝ) + (partners Y Z γ B u).card) := by exact_mod_cast hs
-  linarith [(mem_filter.mp hx).2,(mem_filter.mp hu).2]
-theorem popular (hδ : 0 < δ) (hn : 0 < n) (hx : X.card ≤ n) (hy : Y.card ≤ n)
-    (hd : δ*(n:ℝ)^2 ≤ (links X Y Z).card) :
-    ∃ B ⊆ X, (δ/4)*n ≤ (clean Y Z (((δ/4)^3/4)*n) B).card ∧ (δ/4)*n ≤ (B.card:ℝ)/2 := by
-  let r := δ/4
-  have hr : 0 < r := by unfold r; positivity
-  obtain ⟨B,hB,hb,hc⟩ := good_near (ε := 2*r) (η := r^2/4) (γ := r^3/4)
-    (by positivity) (by positivity) (by positivity) (by nlinarith [show 0 < r^3 by positivity])
-    hn hx hy (by unfold r; linarith :
-      2*(2*r)*(n:ℝ)^2 ≤ (links X Y Z).card)
-  have he : r^2/4*(n:ℝ)^2 ≤ (B.card:ℝ)^2/16 := by
-    have := pow_le_pow_left₀ (by positivity) hb 2
-    linarith
-  have hl : r*n ≤ (B.card:ℝ)/2 := by linarith
-  exact ⟨B,hB,hl.trans (clean_card (hc.trans he)),hl⟩
-def paths (Y Z : Finset G) (γ : ℝ) (B : Finset G) (x u : G) :=
-  (bridges Y Z γ B x u).sigma
-    (fun z => common Y Z x z ×ˢ common Y Z u z)
-theorem paths_card (hγ : 0 ≤ γ) {x u : G} (hx : x ∈ clean Y Z γ B)
-    (hu : u ∈ clean Y Z γ B) :
-    (B.card:ℝ)/2*γ^2 ≤ (paths Y Z γ B x u).card := by
-  rw [paths,card_sigma,Nat.cast_sum]
-  refine le_trans (mul_le_mul_of_nonneg_right (bridges_card hx hu) (sq_nonneg γ)) ?_
-  rw [← nsmul_eq_mul,← sum_const]
-  refine sum_le_sum fun z hz => ?_
-  obtain ⟨hb,hp⟩ := mem_sdiff.mp hz
-  have ht : γ ≤ ((common Y Z x z).card:ℝ) := le_of_not_gt (fun h =>
-    hp (mem_union.mpr (Or.inl (mem_filter.mpr ⟨hb,h⟩))))
-  have ht' : γ ≤ ((common Y Z u z).card:ℝ) := le_of_not_gt (fun h =>
-    hp (mem_union.mpr (Or.inr (mem_filter.mpr ⟨hb,h⟩))))
-  rw [card_product,Nat.cast_mul,sq]
-  exact mul_le_mul ht ht' hγ (by positivity)
-def delta (t : G × G × G × G) := t.1 - t.2.1 + t.2.2.1 - t.2.2.2
-def pack (x u : G) (q : Σ _ : G, G × G) : G × G × G × G :=
-  (x + q.2.1, q.1 + q.2.1, q.1 + q.2.2, u + q.2.2)
-omit [DecidableEq G] in
-theorem pack_inj (x u : G) : Function.Injective (pack x u) := by
-  rintro ⟨z,y,v⟩ ⟨z',y',v'⟩ h
-  simp only [pack,Prod.mk.injEq,add_right_inj] at h
-  obtain ⟨rfl,hz,_,rfl⟩ := h
-  rw [add_right_cancel hz]
-theorem pack_into {x u : G} :
-    (paths Y Z γ B x u).card ≤
-      ((Z ×ˢ Z ×ˢ Z ×ˢ Z).filter fun t => delta t = x-u).card := by
-  refine card_le_card_of_injOn (pack x u) ?_ (pack_inj x u).injOn
-  rintro ⟨z,y,v⟩ h
-  obtain ⟨_,hp⟩ := mem_sigma.mp h
-  obtain ⟨hy,hv⟩ := mem_product.mp hp
-  obtain ⟨ha,hb⟩ := (mem_filter.mp hy).2
-  obtain ⟨hc,hd⟩ := (mem_filter.mp hv).2
-  exact mem_filter.mpr ⟨mem_product.mpr ⟨ha,mem_product.mpr ⟨hb,mem_product.mpr ⟨hd,hc⟩⟩⟩,
-    by simp only [delta,pack]; abel⟩
-theorem differences_card (hγ : 0 ≤ γ) (he : A = clean Y Z γ B) :
-    ((A-A).card:ℝ) * ((B.card:ℝ)/2*γ^2) ≤ (Z.card:ℝ)^4 := by
-  let T := Z ×ˢ Z ×ˢ Z ×ˢ Z
-  have hs : ∑ d ∈ A-A, (T.filter fun t => delta t = d).card ≤ T.card := by
-    rw [sum_card_fiberwise_eq_card_filter]
-    exact card_filter_le _ _
-  rw [← nsmul_eq_mul,← sum_const]
-  refine le_trans (sum_le_sum (g := fun d => ((T.filter fun t => delta t = d).card:ℝ)) ?_) ?_
-  · intro d hd
-    obtain ⟨x,hx,u,hu,rfl⟩ := mem_sub.mp hd
-    rw [he] at hx hu
-    exact (paths_card hγ hx hu).trans (Nat.cast_le.mpr pack_into)
-  · rw [← Nat.cast_sum]
-    refine le_trans (Nat.cast_le.mpr hs) ?_
-    unfold T
-    simp only [card_product,Nat.cast_mul]
-    exact le_of_eq (by ring)
-theorem difference_growth (r s : ℝ) (hr : 0 < r) (hs : 0 < s) (hn : 0 < n)
-    (hz : Z.card ≤ n) (ha : r*n ≤ (A.card:ℝ)) (hb : r*n ≤ (B.card:ℝ)/2)
-    (he : A = clean Y Z (s*n) B) :
-    ((A-A).card:ℝ) ≤ (1/(r^2*s^2))*(A.card:ℝ) := by
-  have hn' : 0 < (n:ℝ) := by exact_mod_cast hn
-  have hj : (Z.card:ℝ)^4 ≤ (n:ℝ)^4 := by gcongr
-  have hg := differences_card (by positivity) he
-  have hu : ((A-A).card:ℝ)*(r*n*(s*n)^2) ≤ (n:ℝ)^4 :=
-    le_trans (by gcongr) (hg.trans hj)
-  apply le_of_mul_le_mul_right _ (show 0 < r*n*(s*n)^2 by positivity)
-  refine hu.trans ?_
-  calc
-    _ = (1/(r^2*s^2)*(r*n))*(r*n*(s*n)^2) := by field_simp
-    _ ≤ _ := by gcongr
-def growth (δ : ℝ) := max 1 (1/((δ/4)^2*((δ/4)^3/4)^2))
-theorem small_growth (hδ : 0 < δ) (hn : 0 < n) (hx : X.card ≤ n) (hy : Y.card ≤ n)
-    (hz : Z.card ≤ n) (hd : δ*(n:ℝ)^2 ≤ (links X Y Z).card) :
-    ∃ A ⊆ X, (δ/4)*n ≤ (A.card:ℝ) ∧ ((A-A).card:ℝ) ≤ growth δ*A.card := by
-  obtain ⟨B,hB,ha,hb⟩ := popular hδ hn hx hy hd
-  refine ⟨_,(filter_subset _ _).trans hB,ha,?_⟩
-  exact (difference_growth (δ/4) ((δ/4)^3/4) (by positivity) (by positivity) hn hz ha hb rfl).trans
-    (mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity))
-theorem difference_cover (ha : A.Nonempty) (hK : 1 ≤ K) (h : ((A-A).card:ℝ) ≤ K*A.card)
-    (l : ℕ) (j : Fin l) :
-    ∃ F : Finset G, F.card ≤ ⌈K^l⌉₊ ∧ ∀ x : A, ∃ t : F, j.val • x.val - t.val ∈ A-A := by
-  have hn : (0:ℝ) < A.card := by exact_mod_cast card_pos.mpr ha
-  have hr := (div_le_iff₀ hn).mpr h
-  have hp := NNRat.cast_mono (K := ℝ) (pluennecke_ruzsa_inequality_nsmul_sub ha A (j.val+1))
-  push_cast at hp
-  have he : (((j.val • A)+A).card:ℝ) ≤ K^l*A.card := by
-    rw [← succ_nsmul]
-    exact hp.trans (mul_le_mul_of_nonneg_right
-      ((pow_le_pow_left₀ (by positivity) hr _).trans (pow_le_pow_right₀ hK j.isLt))
-        hn.le)
-  obtain ⟨F,_,hf,hs⟩ := ruzsa_covering_add ha he
-  refine ⟨F,Nat.cast_le.mp (hf.trans (Nat.le_ceil _)),?_⟩
-  intro x
-  obtain ⟨t,ht,u,hu,hu'⟩ := mem_add.mp (hs (nsmul_mem_nsmul x.property))
-  exact ⟨⟨t,ht⟩,by simp only [← hu',add_sub_cancel_left]; exact hu⟩
-theorem pair_diff {x y t : G} (hx : x-t ∈ A-A) (hy : y-t ∈ A-A) :
-    x-y ∈ (2:ℕ) • A - (2:ℕ) • A := by
-  obtain ⟨a,ha,b,hb,hx⟩ := mem_sub.mp hx
-  obtain ⟨c,hc,d,hd,hy⟩ := mem_sub.mp hy
-  rw [two_nsmul]
-  refine mem_sub.mpr ⟨_,mem_add.mpr ⟨_,ha,_,hd,rfl⟩,_,mem_add.mpr ⟨_,hc,_,hb,rfl⟩,?_⟩
-  calc
-    _ = (a-b) - (c-d) := by abel
-    _ = x-y := by rw [hx,hy]; abel
-theorem progression (ha : A.Nonempty) (hK : 1 ≤ K) (h : ((A-A).card:ℝ) ≤ K*A.card)
-    (l : ℕ) (hl : ⌈K^l⌉₊ ^ l < A.card) :
-    ∃ d : G, d ≠ 0 ∧ ∀ j < l, j • d ∈ (2:ℕ) • A - (2:ℕ) • A := by
-  choose F hf ht using difference_cover ha hK h l
-  choose f hmem using ht
-  have hc : Fintype.card ((j : Fin l) → ↥(F j)) < Fintype.card A := by
-    rw [Fintype.card_pi,Fintype.card_coe]
-    simp_rw [Fintype.card_coe]
-    refine lt_of_le_of_lt ?_ hl
-    have := prod_le_prod' (s := (univ : Finset (Fin l))) (fun j _ => hf j)
-    simpa using this
-  obtain ⟨x,y,hne,he⟩ := Fintype.exists_ne_map_eq_of_card_lt
-    (fun x : A => fun j => f j x) hc
-  refine ⟨x.val-y.val,sub_ne_zero.mpr (fun h => hne (Subtype.ext h)),?_⟩
-  intro i hi
-  let j : Fin l := ⟨i,hi⟩
-  have hxy : f j x = f j y := congrFun he j
-  have hy := hmem j y
-  rw [← hxy] at hy
-  rw [smul_sub]
-  exact pair_diff (hmem j x) hy
-def Thin (A : Finset G) (k : ℕ) :=
-  ∀ x d : G, d ≠ 0 → ∀ S : Finset ℕ, (∀ j ∈ S, x - j • d ∈ A) → S.card ≤ k
-omit [DecidableEq G] in
-theorem Thin.mono (h : Thin X k) (ha : A ⊆ X) : Thin A k :=
-  fun x d hd S hs => h x d hd S (fun j hj => ha (hs j hj))
-theorem fibre_card (ha : Thin A k) (l : ℕ) {d : G} (hd : d ≠ 0) (x : G) :
-    ((A ×ˢ range l).filter (fun t => t.1 + t.2 • d = x)).card ≤ k := by
-  let T := (A ×ˢ range l).filter (fun t => t.1 + t.2 • d = x)
-  have he : Set.InjOn Prod.snd (T : Set (G × ℕ)) := by
-    rintro ⟨a,j⟩ h ⟨b,i⟩ h' (hij : j = i)
-    subst i
-    have hu : a + j • d = x := (mem_filter.mp h).2
-    have hv : b + j • d = x := (mem_filter.mp h').2
-    exact Prod.ext (add_right_cancel (hu.trans hv.symm)) rfl
-  change T.card ≤ k
-  rw [← card_image_of_injOn he]
-  refine ha x d hd _ ?_
-  intro j hj
-  obtain ⟨⟨a,i⟩,ht,rfl⟩ := mem_image.mp hj
-  have hx : a + i • d = x := (mem_filter.mp ht).2
-  rw [← hx,add_sub_cancel_right]
-  exact (mem_product.mp (mem_filter.mp ht).1).1
-theorem add_progression (ha : Thin A k) {d : G} (hd : d ≠ 0) {l : ℕ}
-    (hp : ∀ j < l, j • d ∈ (2:ℕ) • A - (2:ℕ) • A) :
-    A.card * l ≤ k * ((3:ℕ) • A - (2:ℕ) • A).card := by
-  have ht (t : G × ℕ) (ht : t ∈ A ×ˢ range l) :
-      t.1 + t.2 • d ∈ (3:ℕ) • A - (2:ℕ) • A := by
-    obtain ⟨ha,hj⟩ := mem_product.mp ht
-    obtain ⟨u,hu,v,hv,he⟩ := mem_sub.mp (hp _ (mem_range.mp hj))
-    rw [show (3:ℕ) • A = (2:ℕ) • A + A from succ_nsmul A 2]
-    exact mem_sub.mpr ⟨_,mem_add.mpr ⟨_,hu,_,ha,rfl⟩,_,hv,by rw [← he]; abel⟩
-  have hh := card_le_mul_card_image_of_maps_to ht k (fun x _ => fibre_card ha l hd x)
-  simpa only [card_product,card_range] using hh
-theorem bounded (ha : A.Nonempty) (hK : 1 ≤ K) (h : ((A-A).card:ℝ) ≤ K*A.card)
-    (ht : Thin A k) {l : ℕ} (hl : (k:ℝ)*K^5 < l) :
-    A.card ≤ ⌈K^l⌉₊ ^ l := by
-  by_contra! hsize
-  obtain ⟨d,hd,hp⟩ := progression ha hK h l hsize
-  have hn : (0:ℝ) < A.card := by exact_mod_cast card_pos.mpr ha
-  have hh : (A.card:ℝ)*l ≤ (k:ℝ)*((3:ℕ) • A - (2:ℕ) • A).card :=
-    by exact_mod_cast add_progression ht hd hp
-  have hg := NNRat.cast_mono (K := ℝ)
-    (pluennecke_ruzsa_inequality_nsmul_sub_nsmul_sub ha A 3 2)
-  push_cast at hg
-  have hu : (((3:ℕ) • A - (2:ℕ) • A).card:ℝ) ≤ K^5 * A.card :=
-    hg.trans (mul_le_mul_of_nonneg_right
-      (pow_le_pow_left₀ (by positivity) ((div_le_iff₀ hn).mpr h) 5) hn.le)
-  linarith [hh.trans (mul_le_mul_of_nonneg_left hu (by positivity)),
-    mul_lt_mul_of_pos_left hl hn]
-theorem restriction (k : ℕ) (hδ : 0 < δ) :
-    ∀ᶠ n : ℕ in atTop, ∀ {G : Type*} [AddCommGroup G] [DecidableEq G] (X Y Z : Finset G),
-      X.card ≤ n → Y.card ≤ n → Z.card ≤ n → Thin X k →
-      ((links X Y Z).card:ℝ) < δ*(n:ℝ)^2 := by
-  obtain ⟨l,hl⟩ := exists_nat_gt ((k:ℝ)*(growth δ)^5)
-  let b := ⌈(growth δ)^l⌉₊ ^ l
-  obtain ⟨N,hN⟩ := exists_nat_gt ((b:ℝ)/(δ/4))
-  refine eventually_atTop.mpr ⟨N+1,?_⟩
-  intro n hn G _ _ X Y Z hx hy hz ht
-  by_contra! h
-  have hn' : 0 < n := by omega
-  obtain ⟨A,hA,hlo,hhi⟩ := small_growth hδ hn' hx hy hz h
-  have hn'' : (0:ℝ) < n := by exact_mod_cast hn'
-  have ha : A.Nonempty :=
-    card_pos.mp (Nat.cast_pos.mp ((show 0 < δ/4*n by positivity).trans_le hlo))
-  have hs : A.card ≤ b := bounded ha (le_max_left _ _) hhi (ht.mono hA) hl
-  have hn0 : (N:ℝ) ≤ n := by exact_mod_cast (show N ≤ n by omega)
-  have hc := (div_lt_iff₀ (by positivity)).mp (hN.trans_le hn0)
-  linarith [show (A.card:ℝ) ≤ b by exact_mod_cast hs]
-end OrchardTriple.Additive
-end
-section
 open Finset Filter EuclideanGeometry OrchardTriple.Count
 section
 open scoped Classical Pointwise
 
 namespace OrchardTriple.Homogeneous
-open OrchardTriple.Additive
+open OrchardRoots
 abbrev V := ℝ × ℝ²
 def point (x : V) : ℝ² := x.1⁻¹ • x.2
 def represent (w : ℝ) (p : ℝ²) : V := (w,w • p)
@@ -31213,44 +30469,34 @@ theorem point_mem (ha : a.1 ≠ 0) (hb : b.1 ≠ 0) (hc : c.1 ≠ 0)
   have h₂ : (t*b.1/c.1)*b.1⁻¹ = c.1⁻¹*t := by field_simp
   rw [AffineMap.lineMap_apply_module,point,point,point,he₂,smul_add]
   simp only [smul_smul,h₁,h₂]
-theorem same_progression (x d : V) {i j : ℕ} (hne : i ≠ j) (l : ℕ) :
-    ∃ s t : ℝ, x-l • d = s • (x-i • d) + t • (x-j • d) := by
-  let t := ((l:ℝ)-i)/((j:ℝ)-i)
-  have he : t*((j:ℝ)-i) = (l:ℝ)-i :=
-    div_mul_cancel₀ _ (sub_ne_zero.mpr (by exact_mod_cast hne.symm))
-  refine ⟨1-t,t,?_⟩
-  have ht : (l:ℝ) = (1-t)*i + t*j := by linarith
-  simp only [← Nat.cast_smul_eq_nsmul ℝ]
-  rw [ht]
-  module
 structure Represents (P : Finset ℝ²) (X : Finset V) : Prop where
   regular : ∀ x ∈ X, x.1 ≠ 0
   hit : ∀ x ∈ X, point x ∈ P
   inj : Set.InjOn point ↑X
-theorem Represents.thin (h : Represents P X) (hk : maxCollinear P ≤ k) :
-    Thin X (k+1) := by
-  intro x d hd S hs
-  rcases le_or_gt S.card 1 with hm | hm
+theorem Represents.capped (h : Represents P X) (hk : maxCollinear P ≤ k) :
+    Capped X (k+1) := by
+  intro T ht p v hl
+  rcases le_or_gt T.card 1 with hm | hm
   · omega
   obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp hm
-  let f (l : ℕ) : V := x-l • d
-  let g (l : ℕ) := point (f l)
-  have hinj : Set.InjOn g ↑S := by
-    intro i hi j hj he
-    have hu := sub_right_inj.mp (h.inj (hs i hi) (hs j hj) he)
-    simp only [← Nat.cast_smul_eq_nsmul ℝ, smul_left_inj hd] at hu
-    exact_mod_cast hu
-  let L := line[ℝ,g i,g j]
-  have hl : IsLine L :=
-    Plane.isLine_join (fun he => hij (hinj hi hj he))
-  have hm : S.card ≤ pointsOn P L := by
-    unfold pointsOn
-    refine card_le_card_of_injOn g ?_ hinj
-    intro l hl
-    obtain ⟨s,t,he⟩ := same_progression x d hij l
-    exact mem_filter.mpr ⟨h.hit _ (hs _ hl),point_mem (h.regular _ (hs _ hi))
-      (h.regular _ (hs _ hj)) (h.regular _ (hs _ hl)) he⟩
-  exact ((le_maxCollinear_iff _ _).mpr ⟨L,hl,hm⟩).trans (hk.trans (Nat.le_succ _))
+  have inj := h.inj.mono (show (↑T : Set V) ⊆ ↑X from ht)
+  let L := line[ℝ, point i, point j]
+  have lineL : IsLine L := Plane.isLine_join (fun he => hij (inj hi hj he))
+  have hm : T.card ≤ pointsOn P L := by
+    refine card_le_card_of_injOn point ?_ inj
+    intro l hx
+    obtain ⟨a,ha⟩ := hl i hi
+    obtain ⟨b,hb⟩ := hl j hj
+    obtain ⟨c,hc⟩ := hl l hx
+    have ne : b ≠ a := fun e => hij (by rw [ha,hb,e])
+    let r := (c-a)/(b-a)
+    have hr : r*(b-a) = c-a := div_mul_cancel₀ _ (sub_ne_zero.mpr ne)
+    have he : l = (1-r) • i + r • j := by
+      rw [ha,hb,hc,show c = (1-r)*a+r*b by linarith]
+      module
+    exact mem_filter.mpr ⟨h.hit _ (ht hx),point_mem (h.regular _ (ht hi))
+      (h.regular _ (ht hj)) (h.regular _ (ht hx)) he⟩
+  exact ((le_maxCollinear_iff _ _).mpr ⟨L,lineL,hm⟩).trans (hk.trans (Nat.le_succ _))
 theorem rep_smul (t : ℝ) (s : ℝ) (p : ℝ²) :
     t • represent s p = represent (t*s) p := by
   simp [represent,Prod.smul_mk,smul_smul]
@@ -31258,51 +30504,68 @@ end
 variable {ι : Type*} {x y z : ι → V} {E : Finset ι} {t u : ℝ} {k n : ℕ} {δ : ℝ}
 def compatible (x y z : ι → V) (e : ι) (q : ℝ × ℝ) :=
   q.1 ≠ 0 ∧ x e + q.1 • y e = q.2 • z e
-theorem count_subset {D : Finset ι} {q : ℝ × ℝ} (hd : D ⊆ E)
-    (hi : Set.InjOn (fun e => (x e,y e)) ↑E)
-    (he : ∀ e ∈ D, compatible x y z e q) :
-    D.card ≤ (links (E.image x) ((E.image y).image (q.1 • ·))
-      ((E.image z).image (q.2 • ·))).card := by
-  refine card_le_card_of_injOn (fun e => (x e,q.1 • y e)) ?_ ?_
-  · intro e hu
-    have hh := hd hu
-    exact mem_filter.mpr ⟨mem_product.mpr ⟨mem_image_of_mem x hh,
-      mem_image_of_mem _ (mem_image_of_mem y hh)⟩,
-      (he e hu).2.symm ▸ (mem_image_of_mem _ (mem_image_of_mem z hh))⟩
-  · intro e hu e' hu' heq
-    have hh : q.1 • y e = q.1 • y e' := congrArg Prod.snd heq
-    have hx : x e = x e' := congrArg Prod.fst heq
-    exact hi (hd hu) (hd hu') (Prod.ext hx
-      (smul_right_injective V (he _ hu).1 hh))
 theorem finite_coefficients (k : ℕ) (hδ : 0 < δ) (F : Finset (ℝ × ℝ)) :
     ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset ℝ²)
       (x y z : ι → V), (E.image x).card ≤ n → (E.image y).card ≤ n →
-      (E.image z).card ≤ n → Represents P (E.image x) → maxCollinear P ≤ k →
+      (E.image z).card ≤ n → Represents P (E.image x) → Represents P (E.image y) →
+      maxCollinear P ≤ k →
       Set.InjOn (fun e => (x e,y e)) ↑E → (∀ e ∈ E, ∃ q ∈ F, compatible x y z e q) →
       (E.card:ℝ) < δ*(n:ℝ)^2 := by
-  let η := δ / (F.card+1:ℝ)
-  have hη : 0 < η := by unfold η; positivity
-  filter_upwards [restriction (k+1) hη,eventually_gt_atTop 0] with n hn hn'
-  intro ι E P x y z hx hy hz hp hk hi hh
+  -- For each right-hand side, solve for x as one homothety of y.
+  obtain ⟨C,hC⟩ := exists_nat_gt ((F.card:ℝ) / δ)
+  have hc : 0 < C := Nat.cast_pos.mp ((div_nonneg (Nat.cast_nonneg _) hδ.le).trans_lt hC)
+  filter_upwards [eventually_ge_atTop (Homot.Speed.incidenceLimit (k+1) 1 C),
+    eventually_gt_atTop 0] with n hn hn'
+  intro ι E P x y z hx hy hz hp hp' hk hi hh
   let D (q : ℝ × ℝ) := E.filter (fun e => compatible x y z e q)
-  have hD (q : ℝ × ℝ) (_ : q ∈ F) : ((D q).card:ℝ) ≤ η*(n:ℝ)^2 := by
-    have h' := count_subset (D := D q) (q := q) (z := z) (filter_subset _ _) hi
-      (fun e he => (mem_filter.mp he).2)
-    exact (Nat.cast_le.mpr h').trans ((hn (E.image x) _ _ hx
-      (card_image_le.trans hy) (card_image_le.trans hz) (hp.thin hk)).le)
+  have hD (q : ℝ × ℝ) (_ : q ∈ F) : C * (D q).card ≤ n^2 := by
+    by_cases hq : q.1 = 0
+    · simp [D,compatible,hq]
+    let f : ι → Homot V := fun e => ⟨-q.1,q.2 • z e,neg_ne_zero.mpr hq⟩
+    let S := (D q).image f
+    have hs : S.card ≤ 1*n := by
+      rw [one_mul]
+      have sub : S ⊆ (E.image z).image (fun u => (⟨-q.1,q.2 • u,neg_ne_zero.mpr hq⟩ : Homot V)) := by
+        intro g hg
+        obtain ⟨e,he,rfl⟩ := mem_image.mp hg
+        exact mem_image.mpr ⟨_,mem_image_of_mem _ (mem_filter.mp he).1,rfl⟩
+      exact (card_le_card sub).trans (card_image_le.trans hz)
+    have bound := Homot.Speed.incidences (k+1) 1 C hc n hn _ _ hy hx
+      (hp'.capped hk) (hp.capped hk) S hs
+    apply le_trans _ bound.le
+    apply Nat.mul_le_mul_left
+    have maps : Set.MapsTo f ↑(D q) ↑S := fun _ h => mem_image_of_mem _ h
+    rw [card_eq_sum_card_fiberwise maps]
+    apply sum_le_sum
+    intro g _
+    have hit (e : ι) (he : e ∈ (D q).filter fun e => f e = g) :
+        e ∈ E ∧ g.atPoint (y e) = x e := by
+      obtain ⟨hd,hf⟩ := mem_filter.mp he
+      obtain ⟨he,_,eq⟩ := mem_filter.mp hd
+      refine ⟨he,?_⟩
+      rw [← hf]
+      change q.2 • z e + (-q.1) • y e = x e
+      rw [← eq,neg_smul,add_neg_cancel_right]
+    refine card_le_card_of_injOn y ?_ ?_
+    · intro e he
+      simp only [Homot.hits, Finset.mem_coe, mem_filter]
+      rw [(hit e he).2]
+      exact ⟨mem_image_of_mem _ (hit e he).1, mem_image_of_mem _ (hit e he).1⟩
+    intro e he i h' h
+    have eq : x e = x i := by rw [← (hit e he).2,h,(hit i h').2]
+    exact hi (hit e he).1 (hit i h').1 (Prod.ext eq h)
   have he : E ⊆ F.biUnion D := by
     intro e he
     obtain ⟨q,hq,hu⟩ := hh _ he
     exact mem_biUnion.mpr ⟨q,hq,mem_filter.mpr ⟨he,hu⟩⟩
-  have hc : (E.card:ℝ) ≤ ∑ q ∈ F, ((D q).card:ℝ) := by
-    rw [← Nat.cast_sum]
-    exact Nat.cast_le.mpr ((card_le_card he).trans card_biUnion_le)
-  have hb := hc.trans (sum_le_sum hD)
-  rw [sum_const,nsmul_eq_mul] at hb
-  have hh' : η * (F.card+1:ℝ) = δ := div_mul_cancel₀ _ (by positivity)
-  have hl := congrArg (fun r : ℝ => r*(n:ℝ)^2) hh'
-  have hn0 : 0 < (n:ℝ) := by exact_mod_cast hn'
-  linarith [show 0 < η*(n:ℝ)^2 by positivity]
+  have hb : C * E.card ≤ F.card * n^2 := by
+    apply (Nat.mul_le_mul_left C ((card_le_card he).trans card_biUnion_le)).trans
+    rw [mul_sum]
+    simpa only [sum_const,Nat.nsmul_eq_mul] using sum_le_sum hD
+  have h : (C:ℝ) * E.card ≤ F.card * (n:ℝ)^2 := by exact_mod_cast hb
+  apply lt_of_mul_lt_mul_left _ (Nat.cast_nonneg C)
+  exact h.trans_lt ((mul_lt_mul_of_pos_right ((div_lt_iff₀ hδ).mp hC)
+    (by positivity : 0 < (n:ℝ)^2)).trans_eq (mul_assoc _ _ _))
 end OrchardTriple.Homogeneous
 end
 open scoped Classical
@@ -31314,9 +30577,8 @@ def RepresentsLabels (L : Finset ℝ²) (m h : ℝ² → ℝ) :=
 section
 variable {F : Family} {k : ℕ} {a L δ : ℝ}
 structure FiniteRank.GraphPatch.Real (P : GraphPatch F L a) (k : ℕ) : Prop where
-  straight : P.Straight
   cap : maxCollinear F.points ≤ k
-  projects : RepresentsLabels P.labels (fun i => P.slope i 0) (fun i => P.graph i 0)
+  projects : RepresentsLabels P.labels P.slope P.offset
 def FiniteRank.Patches.Real (S : Patches L a δ) (k : ℕ) :=
   ∀ n : ℕ, (S.patch n).Real k
 end
@@ -31333,26 +30595,7 @@ structure Model (A : Site → Fin 3 → Label) (m : Label → ℝ) (k : ℕ) (R 
   pairs : ∀ i j : Fin 3, i ≠ j → Function.Injective fun e => (A e i,A e j)
   linear : ∀ e r, R (A e r) =
     (1-weight A m e r) • R (A e 0) + weight A m e r • R (A e 1)
-theorem GraphPatch.unique_pair {P : GraphPatch F L a} (hp : P.Straight)
-    {e f : ℝ²} (he : e ∈ F.centers) (hf : f ∈ F.centers)
-    {i j : Fin 3} (hi : i ≠ j) (hu : port F i e = port F i f) (hv : port F j e = port F j f) :
-    e = f := by
-  have hh (z) (hz : z ∈ F.centers) (i : Fin 3) :
-      (P.loc z).2 = P.slope (port F i z) 0 * (P.loc z).1 + P.graph (port F i z) 0 := by
-    obtain ⟨hl,ht⟩ := P.through z hz i
-    exact ht.symm.trans (hp _ hl _ (P.horiz _ hz)).2
-  have h₁ := hh e he i
-  have h₂ := hh e he j
-  rw [hu] at h₁
-  rw [hv] at h₂
-  have ht := P.pos.trans_le (P.transverse f hf f hf i j hi)
-  rw [(hp _ (P.through f hf i).1 _ (P.horiz _ hf)).1,
-      (hp _ (P.through f hf j).1 _ (P.horiz _ hf)).1] at ht
-  have hx : (P.loc e).1 = (P.loc f).1 := by
-    apply mul_left_cancel₀ (abs_pos.mp ht)
-    linear_combination -h₁ + h₂ + hh f hf i - hh f hf j
-  exact P.inj he hf (Prod.ext hx (by rw [h₁,hx,hh f hf i]))
-theorem Blowup.unique_pair (B : Blowup S A X m) (hs : ∀ n, (S.patch n).Straight)
+theorem Blowup.unique_pair (B : Blowup S A X m)
     {i j : Fin 3} (hi : i ≠ j) : Function.Injective fun e => (A e i,A e j) := by
   intro e f heq
   by_contra hn
@@ -31360,7 +30603,7 @@ theorem Blowup.unique_pair (B : Blowup S A X m) (hs : ∀ n, (S.patch n).Straigh
     ((B.sepSite e f hn).and ((B.site e).and ((B.site f).and ((B.through e i).and
       ((B.through e j).and ((B.through f i).and (B.through f j))))))).exists
   apply h₀
-  exact GraphPatch.unique_pair (hs n) h₁ h₂ hi
+  exact (S.patch n).unique_pair h₁ h₂ hi
     (by rw [h₃,h₅,show A e i = A f i from congrArg Prod.fst heq])
     (by rw [h₄,h₆,show A e j = A f j from congrArg Prod.snd heq])
 theorem combo (ht : ∀ e, Function.Injective (m ∘ A e)) (x y z : V)
@@ -31373,8 +30616,8 @@ theorem combo (ht : ∀ e, Function.Injective (m ∘ A e)) (x y z : V)
 theorem Blowup.frame_coefs (B : Blowup S A X m) (n : ℕ)
     (hb : Liftable A m (B.newM n) (B.newH n)) (x y z : V)
     (f : Label → V)
-    (hf : ∀ l, f l = x + (S.patch n).slope (B.i l n) 0 • y +
-      (S.patch n).graph (B.i l n) 0 • z) :
+    (hf : ∀ l, f l = x + (S.patch n).slope (B.i l n) • y +
+      (S.patch n).offset (B.i l n) • z) :
     ∃ b ∈ redrawings A m, (∀ l, b l ≠ 0) ∧
       B.newM n*b ∈ redrawings A m ∧ B.newH n*b ∈ redrawings A m ∧ ∀ l, b l • f l =
       b l • (x + (B.origin n).2 • z) +
@@ -31383,19 +30626,18 @@ theorem Blowup.frame_coefs (B : Blowup S A X m) (n : ℕ)
   obtain ⟨u,hu,hn,hm,hh⟩ := hb
   refine ⟨u,hu,hn,hm,hh,?_⟩
   intro l
-  have he : (S.patch n).graph (B.i l n) 0 =
+  have he : (S.patch n).offset (B.i l n) =
       B.newH n l * B.scale n - B.newM n l * (B.origin n).1 + (B.origin n).2 := by
     rw [newH,div_mul_cancel₀ _ (B.positive _).ne',newM]
     ring
-  rw [hf,he,Pi.mul_apply,Pi.mul_apply,show (S.patch n).slope (B.i l n) 0 = B.newM n l from rfl]
+  rw [hf,he,Pi.mul_apply,Pi.mul_apply,show (S.patch n).slope (B.i l n) = B.newM n l from rfl]
   module
 theorem Blowup.model [Fintype Site] [Fintype Label] (B : Blowup S A X m)
     (hr : S.Real k) (hu : ∀ i, ∃ e r, A e r = i) (hi : Incident A X m h)
     (hg : GeneratedOne A X m h) (ht : ∀ e, Function.Injective (m ∘ A e)) :
     ∃ R : Label → V, Model A m k R := by
-  have hs : ∀ n, (S.patch n).Straight := fun n => (hr n).straight
   have hl := exact_projection hi hg B.newX B.newM B.newH B.loc
-    (B.newM_limit hs hu) (B.newH_limit hs hu hi) (B.realized hs)
+    (B.newM_limit hu) (B.newH_limit hu hi) B.realized
   have he : ∀ᶠ n in U, Function.Injective (fun i => B.i i n) := by
     have hh (i j) : ∀ᶠ n in U, B.i i n = B.i j n → i = j := by
       by_cases h : i = j
@@ -31414,7 +30656,7 @@ theorem Blowup.model [Fintype Site] [Fintype Label] (B : Blowup S A X m)
     rw [rep_smul,
       point_rep (mul_ne_zero (hb' _) (hn _))]
   refine ⟨R,fun i => mul_ne_zero (hb' _) (hn _),?_,⟨(S.fam n).points,(hr n).cap,?_⟩,
-    fun _ _ he => B.unique_pair hs he,combo ht _ _ _ hb hm hh' hb''⟩
+    fun _ _ he => B.unique_pair he,combo ht _ _ _ hb hm hh' hb''⟩
   · intro i j h
     apply hj
     exact (hp i).symm.trans (h.trans (hp j))
@@ -33050,7 +32292,7 @@ def bands (m : ℕ) : Finset ℤ :=
 def breadth (L a : ℝ) := ⌈1/(sep L a/2)⌉₊ + 4
 theorem band_mem (mp : 0 < m) (f : Flag F) : R.band m f ∈ R.bands m := by
   rw [bands,mem_Icc,band,Int.floor_div_natCast]
-  obtain ⟨lo,hi⟩ := mem_Icc.mp (R.budget_mem (label f) (R.flag_bound f))
+  obtain ⟨lo,hi⟩ := mem_Icc.mp (R.budget_mem (label f) (R.abscissa f))
   exact Tiling.limit mp lo hi
 lemma bands_card (mn : m ≤ R.labels.card) :
     m*(R.bands m).card ≤ (2*cap L+3)*R.labels.card := by
@@ -33192,21 +32434,21 @@ theorem recast {X : Type} {u v : DecidableEq X} {A B : Finset X} {M : ℕ}
     (h : letI := u; (A ∩ B).card ≤ M) : (letI := v; (A ∩ B).card ≤ M) := by
   rw [Subsingleton.elim v u]
   exact h
-theorem palette (h : R.Straight) :
+theorem palette :
     Rank.Palette (ends F) F.centers R.eligible (covered F) id 9 := by
   refine ⟨?_,fun V _ z _ hz => mem_product.mpr ⟨hz 0,hz 1⟩,?_⟩
   · intro z hz w hw eq
-    exact GraphPatch.unique_pair h hz hw (by decide : (0 : Fin 3) ≠ 1)
+    exact R.unique_pair hz hw (by decide : (0 : Fin 3) ≠ 1)
       (xy.injective (congrArg Prod.fst eq)) (xy.injective (congrArg Prod.snd eq))
   rintro V ⟨q,hq,dq,rfl⟩ W ⟨u,hu,du,rfl⟩ ne
   exact recast (trace_bound hq hu dq du ne)
 def Clear (U : Finset ℝ²) (t : ℕ) :=
   Rank.Thin U R.stamp R.eligible (covered F) 9 t
-theorem trim (h : R.Straight) (t l : ℕ) (tp : 0 < t)
+theorem trim (t l : ℕ) (tp : 0 < t)
     (large : Rank.width 9 (2^l*t) ≤ R.labels.card) (few : R.dispersed ((2^l*t)^2)) :
     ∃ U ⊆ F.centers, t*F.centers.card ≤ t*U.card+34*charge L a*R.labels.card^2 ∧
       ∀ i ≤ l, R.Clear U (2^i*t) := by
-  apply Rank.several R.tree (R.palette h) (by decide) t l tp large
+  apply Rank.several R.tree R.palette (by decide) t l tp large
   rintro _ ⟨q,hq,dq,rfl⟩
   exact few q hq dq
 lemma through_trace {z : ℝ²} (hz : z ∈ F.centers) {q : Curve} (h : hits F q z) :
@@ -33228,18 +32470,13 @@ def selectSites (h : U ⊆ F.centers) : GraphPatch (subFamily F U) L a where
   subset := R.subset
   loc := R.loc
   inj := R.inj.mono h
-  horiz _ hz := R.horiz _ (h hz)
-  graph := R.graph
   slope := R.slope
-  height_bound := R.height_bound
+  offset := R.offset
   slope_bound := R.slope_bound
-  slope_lip := R.slope_lip
-  taylor := R.taylor
   through _ hz := R.through _ (h hz)
   transverse _ hz _ hw := R.transverse _ (h hz) _ (h hw)
-  pair := R.pair
 theorem original (hr : R.Real k) (h : U ⊆ F.centers) : (R.selectSites h).Real k :=
-  ⟨hr.straight,hr.cap,hr.projects⟩
+  ⟨hr.cap,hr.projects⟩
 theorem recorded (hl : Nonempty (Ledger F)) (h : U ⊆ F.centers) :
     Nonempty (Ledger (subFamily F U)) := by
   obtain ⟨q⟩ := hl
@@ -33377,7 +32614,7 @@ theorem Counter.level (h : Counter L a k C) (tp : 0 < t) (ht : 68*C*GraphPatch.c
       n+1 ≤ R.labels.card ∧ R.labels.card^2 ≤ 2*C*F.centers.card ∧ Kept R t n := by
   obtain ⟨F,R,hR,hl,hn,hd,hf⟩ :=
     h (max (n+1) (Rank.width 9 (2^n*t))) ((2^n*t)^2) (by positivity)
-  obtain ⟨U,hu,loss,all⟩ := R.trim hR.straight t n tp ((le_max_right _ _).trans hn) hf
+  obtain ⟨U,hu,loss,all⟩ := R.trim t n tp ((le_max_right _ _).trans hn) hf
   refine ⟨subFamily F U,R.selectSites hu,R.original hR hu,GraphPatch.recorded hl hu,
     (le_max_left _ _).trans hn,retention tp ht hd loss,?_⟩
   intro i hi K r c small q hq dq
@@ -37454,7 +36691,6 @@ open Finset Filter EuclideanGeometry OrchardTriple.Count
 open scoped Classical Pointwise
 
 namespace OrchardTriple.Homogeneous
-open OrchardTriple.Additive
 section
 variable {ι J L : Type*} [DecidableEq J] [DecidableEq L]
     {a : ι → J} {b : ι → L} {E : Finset ι} {n : ℕ} {δ : ℝ}
@@ -37661,7 +36897,7 @@ theorem short_cycles (k : ℕ) (hδ : 0 < δ) (F : Finset ℝ) :
   obtain ⟨i,D,hd,hm,hD⟩ := common_star hδ hn' ha hb hi h
   obtain ⟨r,s,t,hr,hs,ht,hr',hs',hh⟩ := fix_gauges hd i hD hi hp hq he hF
   exact hm.not_gt (hn D P _ _ _ ((stable_card hr hd).trans ha) ((stable_card hs hd).trans hb)
-    ((stable_card ht hd).trans hc) (hA.rescaled hd hr' hr) hk
+    ((stable_card ht hd).trans hc) (hA.rescaled hd hr' hr) (hB.rescaled hd hs' hs) hk
     (rescale_inj hA hB hi hd hr' hs') hh)
 end
 section
@@ -38761,7 +37997,6 @@ structure Arrangement (F : Family) where
   m : ℝ² → ℝ
   h : ℝ² → ℝ
   X : ℝ² → ℝ × ℝ
-  lines : Set.InjOn (fun i => (m i,h i)) ↑F.points
   sites : Set.InjOn X ↑F.centers
   present : ∀ e ∈ F.centers, ∀ r, F.mark e r ∈ F.points
   through : ∀ e ∈ F.centers, ∀ r, (X e).2 = m (F.mark e r) * (X e).1 + h (F.mark e r)
@@ -38772,20 +38007,6 @@ def Transverse (L a : ℝ) : Prop :=
   (∀ i ∈ F.points, |A.m i| ≤ L) ∧
   ∀ e ∈ F.centers, ∀ e' ∈ F.centers, ∀ r s, r ≠ s →
     a ≤ |A.m (F.mark e r) - A.m (F.mark e' s)|
-def radius : ℝ := 1 + (∑ e ∈ F.centers, |(A.X e).1|) + ∑ i ∈ F.points, |A.h i|
-theorem radius_pos : 0 < A.radius := by
-  unfold radius
-  positivity
-theorem radius_x {e} (he : e ∈ F.centers) : |(A.X e).1 / A.radius| ≤ 1 := by
-  rw [abs_div,abs_of_pos A.radius_pos,div_le_one A.radius_pos]
-  unfold radius
-  exact (single_le_sum (f := fun z => |(A.X z).1|) (fun _ _ => abs_nonneg _) he).trans
-    ((le_add_of_nonneg_left zero_le_one).trans (le_add_of_nonneg_right (by positivity)))
-theorem radius_h {i} (hi : i ∈ F.points) : |A.h i / A.radius| ≤ 1 := by
-  rw [abs_div,abs_of_pos A.radius_pos,div_le_one A.radius_pos]
-  unfold radius
-  exact (single_le_sum (f := fun z => |A.h z|) (fun _ _ => abs_nonneg _) hi).trans
-    (le_add_of_nonneg_left (by positivity))
 def patch (hL : 0 ≤ L) (ha : 0 < a) (ht : A.Transverse L a) :
     GraphPatch F (L+1) (min a 1) where
   one_le := le_add_of_nonneg_left hL
@@ -38793,63 +38014,17 @@ def patch (hL : 0 ≤ L) (ha : 0 < a) (ht : A.Transverse L a) :
   small := min_le_right _ _
   labels := F.points
   subset := Subset.rfl
-  loc e := ((A.X e).1 / A.radius,(A.X e).2 / A.radius)
-  inj := by
-    intro e he z hz heq
-    refine A.sites he hz (Prod.ext ?_ ?_)
-    · exact (div_left_inj' A.radius_pos.ne').mp (congrArg Prod.fst heq)
-    · exact (div_left_inj' A.radius_pos.ne').mp (congrArg Prod.snd heq)
-  horiz _ := A.radius_x
-  graph i x := A.m i * x + A.h i / A.radius
-  slope i _ := A.m i
-  height_bound i hi x hx := (abs_add_le _ _).trans (add_le_add (by
-    rw [abs_mul]
-    exact (mul_le_of_le_one_right (abs_nonneg _) hx).trans (ht.1 i hi)) (A.radius_h hi))
-  slope_bound i hi _ _ := (ht.1 i hi).trans (le_add_of_nonneg_right zero_le_one)
-  slope_lip := by
-    intro i hi x y hx hy
-    rw [sub_self,abs_zero]
-    positivity
-  taylor := by
-    intro i hi x y hx hy
-    rw [show A.m i * y + A.h i / A.radius - (A.m i * x + A.h i / A.radius) -
-      A.m i * (y-x) = 0 by ring,abs_zero]
-    positivity
-  through := by
-    intro e he r
-    refine ⟨A.present e he r,?_⟩
-    rw [port,A.through e he,add_div,mul_div_assoc]
+  loc := A.X
+  inj := A.sites
+  slope := A.m
+  offset := A.h
+  slope_bound i hi := (ht.1 i hi).trans (le_add_of_nonneg_right zero_le_one)
+  through e he r := ⟨A.present e he r,(A.through e he r).symm⟩
   transverse e he z hz r s hn := (min_le_left _ _).trans (ht.2 e he z hz r s hn)
-  pair := by
-    intro i hi j hj hn T hT
-    refine le_trans (card_le_one.mpr ?_) (by decide)
-    intro x hx y hy
-    have hh := (hT x hx).2
-    have hk := (hT y hy).2
-    by_contra he
-    have hm : A.m i = A.m j := by
-      apply mul_right_cancel₀ (sub_ne_zero.mpr he)
-      linear_combination hh - hk
-    have hb : A.h i = A.h j := by
-      rw [hm] at hh
-      exact (div_left_inj' A.radius_pos.ne').mp (add_left_cancel hh)
-    exact hn (A.lines hi hj (Prod.ext hm hb))
-theorem straight (hL : 0 ≤ L) (ha : 0 < a) (ht : A.Transverse L a) :
-    (A.patch hL ha ht).Straight := by
-  intro i hi x hx
-  refine ⟨rfl,?_⟩
-  simp [patch]
 open OrchardTriple.Count
 theorem actual (hL : 0 ≤ L) (ha : 0 < a) (ht : A.Transverse L a)
     {k : ℕ} (hk : maxCollinear F.points ≤ k) (hr : RepresentsLabels F.points A.m A.h) :
-    (A.patch hL ha ht).Real k := by
-  obtain ⟨x,y,z,hh⟩ := hr
-  refine ⟨A.straight hL ha ht,hk,x,y,A.radius • z,?_⟩
-  intro i hi
-  obtain ⟨w,hw,he⟩ := hh _ hi
-  refine ⟨w,hw,?_⟩
-  change _ = x + A.m i • y + (A.m i * 0 + A.h i/A.radius) • A.radius • z
-  rw [mul_zero,zero_add,smul_smul,div_mul_cancel₀ _ A.radius_pos.ne',he]
+    (A.patch hL ha ht).Real k := ⟨hk,hr⟩
 end Arrangement
 end OrchardTriple
 end
@@ -38981,14 +38156,6 @@ def up : Three →ₗ[ℝ] OrchardTriple.Homogeneous.V where
   map_smul' t x := Prod.ext rfl (xy.symm.map_smul t x.2)
 def slope (f : Proj) (i : ℝ²) := (pt f (xy i)).1
 def intercept (f : Proj) (i : ℝ²) := (pt f (xy i)).2
-theorem slope_inj (hf : valid f A) :
-    Set.InjOn (fun i => (slope f i,intercept f i)) ↑(A.image xy.symm) := by
-  intro i hi j hj h
-  obtain ⟨x,hx,rfl⟩ := mem_image.mp hi
-  obtain ⟨y,hy,rfl⟩ := mem_image.mp hj
-  change pt f (xy (xy.symm x)) = pt f (xy (xy.symm y)) at h
-  rw [LinearEquiv.apply_symm_apply,LinearEquiv.apply_symm_apply] at h
-  exact congrArg xy.symm (injective hf hx hy h)
 theorem columns (hf : valid f A) :
     RepresentsLabels (A.image xy.symm) (slope f) (intercept f) := by
   let D := up.comp f.symm.toLinearMap
@@ -39058,7 +38225,7 @@ theorem realize :
         intercept f (xy.symm (p (read (loc l)) i))
     rw [lookup _ hl,slope,intercept,LinearEquiv.apply_symm_apply,LinearEquiv.apply_symm_apply]
     exact (hf.graph o hl ((o _ hl).2.1 i).1).mp ((o _ hl).2.1 i).2
-  let Y : Arrangement F := ⟨slope f,intercept f,xy,slope_inj hf.clear,xy.injective.injOn,orig,cross⟩
+  let Y : Arrangement F := ⟨slope f,intercept f,xy,xy.injective.injOn,orig,cross⟩
   refine ⟨F,Y,rfl,card_image_of_injOn inj,leg,⟨?_,?_⟩,columns hf.clear⟩
   · intro z hz
     obtain ⟨x,hx,rfl⟩ := mem_image.mp hz

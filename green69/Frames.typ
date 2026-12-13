@@ -79,7 +79,7 @@ Consider a planar set with many collinear triples and a fixed bound on the numbe
 == Why another proof
 The companion paper _Polynomial partitions for finite correspondences_ reaches the same orchard application through a geometric partition theorem. Here we give a direct argument using a weighted determinant, correlation matrices and triangular interpolation. It avoids counting connected components. Each main step through the algebraic label theorem has been verified in Lean.
 
-The question of finding the requisite structure in every dense table remains open. The matrix criterion in §3 allows more general witnesses than polynomial labels.
+For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights]. The matrix criterion in §3 allows more general witnesses than polynomial labels.
 #pagebreak()
 = 1. The test on the labels
 Let $A subset.eq RR^2$ have $n$ elements with at most $k$ on any line. Let $T$ consist of at least $delta n^2$ ordered triples $(x,y,z)$ of distinct collinear marks. Give the two terminal roles arbitrary injective labelings

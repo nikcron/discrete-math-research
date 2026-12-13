@@ -86,7 +86,7 @@ The arithmetic part works in a number field of varying degree. Outside a control
 
 The geometric part compares sums of roots on lines through different pivots. A count of incidences with translated curves makes it applicable to sets with small doubling.
 
-This is a written theorem about a class of instances of #web(green,[Green’s problem 69]). The general question remains open.
+This is a written theorem about a class of instances of #web(green,[Green’s problem 69]). For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 #pagebreak()
 = 1. The theorem
 A *mark* is a point in the real affine plane. A *record* is an ordered triple of distinct collinear marks. We count sets of records, so there are no repetitions. Different records may have the same carrier line. Write $T[B]$ for the records of $T$ with all three marks in $B$.

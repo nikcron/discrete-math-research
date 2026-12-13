@@ -78,7 +78,7 @@ Fix a bound on the number of marks on a line. If a sufficiently small constant f
 == The two main steps
 First we prove an angular test at arbitrary positive density. It combines the square-root estimate for sampled cells with a count at the ends of rows. Next we verify the test at high density, once by a short argument using the work of Green and Tao and once by a finite count with an additive grid. Only the latter route to a linear cubic is used for the Lean verification.
 
-The final step to a finite group coset uses two further results of Green and Tao. The case of general positive density in #web(green)[Green’s Problem 69] is open.
+The final step to a finite group coset uses two further results of Green and Tao. For the general theorem see #web("Revision.md")[the later Lean proof by CongressionalInsights].
 #pagebreak()
 = 1. Quantitative statements
 Let $A$ be a set of $n$ real planar marks. A line through exactly two of them is _ordinary_. Write $b_2$ for the number of ordinary lines. An ordered pair of distinct marks is _rich_ if there is another mark on its line. Thus the number of rich pairs is
