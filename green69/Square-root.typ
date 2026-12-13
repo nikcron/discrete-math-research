@@ -364,7 +364,7 @@ for every $X subset.eq W$, where $I_V (X)$ denotes the records touching $X$.
 From the Latin property and $abs(W)<=16m$ we have
 $ m^2 <=192 C abs(W)^2 <=3072 C m abs(W) . $
 Thus $m<=3072 C abs(W)$. Conversely $abs(W)^2<=16^2 m^2<=49152 C abs(V)$. Also
-$ abs(W) abs(X)<=16 dot 3072 C abs(I_V(X))=49152 C abs(I_V(X)), $
+$ abs(W) abs(X)<=16 dot 3072 C abs(I_(V) (X))=49152 C abs(I_(V) (X)), $
 which proves the stated core property.
 
 Finally a record lying on a cubic with at least $B_C sqrt(abs(W))$ marks of $W$ would have at least

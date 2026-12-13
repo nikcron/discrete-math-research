@@ -300,10 +300,10 @@ $ u(x)+v(p)+w(z)=0 #eqn(9) $
 where $u,v,w$ now denote scalar analytic functions of one variable with nonzero derivatives. We use both independent parameters of the family in the next step.
 #pagebreak()
 = 13. An inverse Abel calculation
-We give the local cubic argument directly. Along nearby lines $y=t x+l$ denote the three first coordinates of intersection with the chosen arcs by $x_i(t,l)$, for $i=1,2,3$. Choose a starting record with nonvertical carrier, possible on the open family by transversality. The three abscissae are distinct. All three arcs are graphs locally. If their equations are $y=g_i(x)$ then
+We give the local cubic argument directly. Along nearby lines $y=t x+l$ denote the three first coordinates of intersection with the chosen arcs by $x_(i) (t,l)$, for $i=1,2,3$. Choose a starting record with nonvertical carrier, possible on the open family by transversality. The three abscissae are distinct. All three arcs are graphs locally. If their equations are $y=g_(i) (x)$ then
 $ partial_l x_i=1/(g_i'(x_i)-t), quad partial_t x_i=x_i partial_l x_i. $
 For all nearby lines the three intersections satisfy (9). Write $f_i$ for the three functions there and put
-$ H_j(t,l)=sum_(i=1)^3 x_i^j f_i'(x_i) partial_l x_i. $
+$ H_(j) (t,l)=sum_(i=1)^3 x_i^j f_i'(x_i) partial_l x_i. $
 Differentiating (9) in $l,t$ respectively gives $H_0=H_1=0$. Moreover
 $ partial_t H_j=partial_l H_(j+1) . #eqn(10) $
 Indeed each summand is the $l$ derivative of a primitive of $x^j f_i'(x)$ evaluated at $x_i$. Commute the two derivatives and use the velocity formula for $x_i$.
@@ -325,7 +325,7 @@ $ H_5=e_1 H_4-e_2 H_3+e_3 H_2. $
 Since $H_2$ is independent of $l$ and nonzero, these identities make $e_j$ polynomials of degree at most $j$ in $l$.
 
 Fix $t$ and put $l=Y-t X$. Then
-$ X^3-e_1(t,l)X^2+e_2(t,l)X-e_3(t,l) #eqn(11) $
+$ X^3-e_(1) (t,l)X^2+e_(2) (t,l)X-e_(3) (t,l) #eqn(11) $
 has total degree at most three in $X,Y$. It is nonzero, since in the independent coordinates $X,l$ it is monic in $X$. It vanishes on all three arcs as $l$ varies. Each arc contains infinitely many points since $partial_l x_i!=0$. By Bézout its irreducible equation divides (11).
 
 Two distinct nonlinear factors cannot divide a cubic. Thus all three curves coincide. A line cannot contain three distinct points of an irreducible conic, so the common degree is three.
@@ -424,7 +424,7 @@ The common-function alternative is impossible for every pair of nonlinear irredu
 #pagebreak()
 = 19. What finite span would imply
 Suppose the total span of $U_P$ on an open box is finite-dimensional. Fix the velocity $u=(0,1)$ and write
-$ V(P,X(P,z),Z(z);u)= sum_(i=1)^r a_i(P)b_i(z). #eqn(19) $
+$ V(P,X(P,z),Z(z);u)= sum_(i=1)^r a_(i) (P)b_(i) (z). #eqn(19) $
 As a basis take functions $b_i$ obtained at fixed pivot points and fixed velocity vectors. They are algebraic functions of $z$. Indeed $Z$ is on $G$, and the corresponding $X$ is cut out on $F$ by the line through $P,Z$. The formula (4) uses only rational operations, including the implicit derivative on $G$.
 
 The $a_i$ are algebraic functions of $P$. To see this choose $r$ arguments $z_j$ giving an invertible evaluation matrix, as in §16. At each fixed $z_j$, the left side is algebraic in $P$ by the same intersection argument. Solve the resulting constant linear system.
@@ -444,8 +444,8 @@ on this open product, with nonnegative integer exponents.
 The key feature of (20) is its separated form. The actual denominator of (4) vanishes along a family of tangents which cannot be removed by those two factors.
 
 Use independent points $X in F,Z in G$ and a free scalar $t$. Write $P=X+t(Z-X)$, and denote the first coordinate of $Z$ by $z$. For the chosen vertical velocity, (4) is the quotient $N/D_*$ with
-$ N=G_y(Z)[(0,1),Z-X], quad
-  D_*=t [(G_y(Z),-G_x(Z)),Z-X]. #eqn(21) $
+$ N=G_(y) (Z)[(0,1),Z-X], quad
+  D_*=t [(G_(y) (Z),-G_(x) (Z)),Z-X]. #eqn(21) $
 Insert this quotient in the identity from §19 and multiply by the corresponding power of $D_*$. We obtain a polynomial in $X,Z,t$ of the form
 $ A(P)^r' B(z)^s' N^h + D_* J(X,Z,t)=0, #eqn(22) $
 where $h>=1$.
@@ -468,7 +468,7 @@ Indeed one may vary $Z$ on our real arc. Its slope is nonconstant because the ar
 
 Unless $F=G$ is a conic, the tangent $ell_Z$ meets $F$ in some affine complex point $X!=Z$. For different curves this follows by intersecting with the line. For one common curve of degree at least three, the contact at $Z$ accounts for just two roots of the line restriction, counted with multiplicity. There is at least one other root.
 
-Choose $t$ so $A(X+t(Z-X))!=0$. In (21) the denominator vanishes while the numerator is nonzero, since $G_y(Z)!=0$ and the tangent is nonvertical. This contradicts (22).
+Choose $t$ so $A(X+t(Z-X))!=0$. In (21) the denominator vanishes while the numerator is nonzero, since $G_(y) (Z)!=0$ and the tangent is nonvertical. This contradicts (22).
 
 #lemma(11,[The free exception])[
 Unless $F=G$ is a conic, $E_4$ lies on a nonzero polynomial in the four pivot coordinates of degree $D^(O(1))$.

@@ -113,7 +113,7 @@ Here $a$ will be a sufficiently small positive constant. The notation $U^(O(1))$
 This suffices for (1). When $n>=M sqrt(rho)$ use the estimate $rho M^2<=sqrt(rho)n M$. For smaller sets use the trivial bound $k n^2<=k sqrt(rho)n M$.
 
 == Selecting a simple table
-Delete the $O_k(n)$ vertical records. If $d>=2$, delete all marks of degree below $d$. They number $O_(k,d)(H^d)$ and the number of records meeting them is $O_(k,d)(H^d n)=o(rho M^2)$ by the line cap.
+Delete the $O_(k) (n)$ vertical records. If $d>=2$, delete all marks of degree below $d$. They number $O_(k,d)(H^d)$ and the number of records meeting them is $O_(k,d)(H^d n)=o(rho M^2)$ by the line cap.
 
 Choose one record per remaining carrier line and then one mark uniformly and independently in each occupied column. The first step costs a factor of at most $k^3$, the second an expected factor at most $k^3$ since the three columns are distinct. Fix a choice with at least $c_(k,d) rho M^2$ records.
 
@@ -181,11 +181,11 @@ The parameter $A$ can be any fixed large constant. Later choices of the height a
 #pagebreak()
 = 5. Degree at least two
 Assume now $d>=2$ and $alpha=1/2$. For a coefficient vector $v=(a_0,dots,a_d)$ let
-$ f_v(X)=sum_(j=0)^d a_j X^j, quad
+$ f_(v) (X)=sum_(j=0)^d a_j X^j, quad
  B(v)=a_d^(d(d-1)+1) "disc"(f_v). #eqn(7) $
-The discriminant is taken as a polynomial of the coefficients in degree $d$. For each retained mark take $v_i$ to be its primitive irreducible coefficient vector with positive leading coefficient. In particular $B(v_i)!=0$ and $log abs(B(v_i))=O_d(L)$. Each vector serves at most $d$ different abscissae.
+The discriminant is taken as a polynomial of the coefficients in degree $d$. For each retained mark take $v_i$ to be its primitive irreducible coefficient vector with positive leading coefficient. In particular $B(v_i)!=0$ and $log abs(B(v_i))=O_(d) (L)$. Each vector serves at most $d$ different abscissae.
 
-The absolute discriminant $D_i$ of $QQ(x_i)$ divides $abs(B(v_i))$. Indeed multiplying $x_i$ by $a_d$ gives an algebraic integer with monic minimal polynomial $a_d^(d-1) f_v(X/a_d)$, taking $v=v_i$. The discriminant of the integral power basis is the field discriminant times an integer square. The change in the product of squared root differences gives the asserted divisibility.
+The absolute discriminant $D_i$ of $QQ(x_i)$ divides $abs(B(v_i))$. Indeed multiplying $x_i$ by $a_d$ gives an algebraic integer with monic minimal polynomial $a_d^(d-1) f_(v) (X/a_d)$, taking $v=v_i$. The discriminant of the integral power basis is the field discriminant times an integer square. The change in the product of squared root differences gives the asserted divisibility.
 
 #lemma(4,[Few primes])[
 If $S$ is the set of rational primes dividing at least one $D_i$, then $abs(S)<=U^(O(1))$.
@@ -209,7 +209,7 @@ The common normal closure could a priori have enormous degree. Only the number o
 ]
 #pagebreak()
 = 6. Smooth parts of discriminants
-Choose $A$ sufficiently large in terms of $k,d$ that $abs(S)<=U^(A/2)$ and $A>=12$. For each $p in S$ above $Y=U^A$, at most $O_d(M(1/p+1/H))$ integer vectors $v$ in $[-H,H]^(d+1)$ satisfy $p divides B(v)$. This follows by the grid zero bound for the fixed nonzero polynomial modulo $p$ with coordinate residue probabilities at most $1/p+1/H$. Only a fixed finite set of primes divides the content, all eventually below $Y$. The union costs $O_d(M U^(-A/2))$ vectors.
+Choose $A$ sufficiently large in terms of $k,d$ that $abs(S)<=U^(A/2)$ and $A>=12$. For each $p in S$ above $Y=U^A$, at most $O_(d) (M(1/p+1/H))$ integer vectors $v$ in $[-H,H]^(d+1)$ satisfy $p divides B(v)$. This follows by the grid zero bound for the fixed nonzero polynomial modulo $p$ with coordinate residue probabilities at most $1/p+1/H$. Only a fixed finite set of primes divides the content, all eventually below $Y$. The union costs $O_(d) (M U^(-A/2))$ vectors.
 
 To apply Lemma 3 to the other primes, take a uniform integer vector in this box. For every $h<=H$ we claim (5) for $abs(B(v))$. One can first remove the fixed content of $B$ and restore it at the cost of a constant. For a primitive polynomial, with a uniform input modulo $p^j$, the chance of vanishing modulo $p^j$ is
 $ <= C_d p^(-ceil(j/D)) #eqn(8) $
@@ -220,13 +220,13 @@ In one variable of degree at most $e$, more than $e$ distinct successful residue
 == Passing to the full modulus
 By the Chinese remainder theorem the bounds multiply for uniform vectors modulo $h$. Each coordinate residue of the original box has probability at most $2/h$, so the extra factor is at most $2^(d+1)$. Restoring fixed content $g$ replaces $h$ by $h/gcd(h,g)$ and changes the bound by at most another fixed factor. This proves (5).
 
-Lemma 3 with $K=4$ and $alpha=1/2$ bounds the number of vectors with nonzero discriminant product having $Y$-part above $Q=H^b$ by $O_d(M U^(-4))$. Together with the large primes estimate, all but $o(rho M)$ marks thus have $D_i<=H^b$.
+Lemma 3 with $K=4$ and $alpha=1/2$ bounds the number of vectors with nonzero discriminant product having $Y$-part above $Q=H^b$ by $O_(d) (M U^(-4))$. Together with the large primes estimate, all but $o(rho M)$ marks thus have $D_i<=H^b$.
 
 #lemma(5,[Field count])[
 For $b$ sufficiently small in terms of $d$, the total number of distinct real algebraic numbers of degree $d$, naive height at most $H$ and field discriminant of absolute value at most $H^b$ is $o(rho M)$.
 ]
 
-By #web(schl)[Schmidt’s theorem], the number of possible fields is $O_d(H^(b(d+2)/4))$. This includes the choice of embedding in $CC$ up to an extra factor of $d$. We show next that the contribution of any one such field is $O_d(H^2(1+log H)^(2d))$, uniformly in its discriminant. This will give Lemma 5 because $2<d+1$ and $rho=H^(-o(1))$.
+By #web(schl)[Schmidt’s theorem], the number of possible fields is $O_(d) (H^(b(d+2)/4))$. This includes the choice of embedding in $CC$ up to an extra factor of $d$. We show next that the contribution of any one such field is $O_(d) (H^(2) (1+log H)^(2d))$, uniformly in its discriminant. This will give Lemma 5 because $2<d+1$ and $rho=H^(-o(1))$.
 
 #boxnote[
 For this case the proof does not need any theorem about curves capturing records. Only the short linear representations, the movement argument and a count in an individual number field are used.
@@ -250,11 +250,11 @@ For one denominator ideal of norm $q$, distinct elements $x,y$ with that denomin
 $ abs("Norm"_(K/QQ)(x-y)) >= 1/q. #eqn(10) $
 Indeed the ideal generated by $x-y$ times the denominator ideal is integral and nonzero.
 
-Use real embedding coordinates and one complex coordinate from each conjugate pair. Take dyadic upper bounds $B_j>=1$ for each modulus, repeated with weight $w_j=1$ for real embeddings and two for complex pairs. By (9), $V=product_j B_j^(w_j)<=C'_d H/q$. There are $O_d((1+log H)^d)$ choices of bounds.
+Use real embedding coordinates and one complex coordinate from each conjugate pair. Take dyadic upper bounds $B_j>=1$ for each modulus, repeated with weight $w_j=1$ for real embeddings and two for complex pairs. By (9), $V=product_j B_j^(w_j)<=C'_d H/q$. There are $O_(d) ((1+log H)^d)$ choices of bounds.
 
 In the resulting product of intervals and discs, cut each real coordinate, and each real and imaginary component of a complex coordinate, into
 $ R=ceil(10(q V)^(1/d)) $
-equal intervals in its bounding box. Two points in one subbox would have absolute norm of their difference at most $3^d V/R^d<1/q$, contradicting (10). Thus at most $R^d=O_d(H)$ elements occur per choice of bounds. Combining with the ideal count proves the claimed bound per field and hence Lemma 5. #ending
+equal intervals in its bounding box. Two points in one subbox would have absolute norm of their difference at most $3^d V/R^d<1/q$, contradicting (10). Thus at most $R^d=O_(d) (H)$ elements occur per choice of bounds. Combining with the ideal count proves the claimed bound per field and hence Lemma 5. #ending
 
 == Finishing degree at least two
 Choose $b>0$ small enough for Lemma 5 and then choose $a$ in §2 small enough for Lemma 3. Section 6 and Lemma 5 imply only $o(rho M)$ distinct abscissae in the core. This contradicts $N>=c_0 rho M$ and proves (1) for $d>=2$.
@@ -348,10 +348,10 @@ For some fixed $gamma>0$, any nonzero polynomial of degree at most $M^gamma$ van
 ]
 
 #labelt[Proof.] By Theorem 1 of #marknote, among all records touching the polynomial at most
-$ O_k(M^(2-c+B gamma)) $
-do not lie entirely on one of its irreducible cubic factors. Here $B,c>0$ are absolute and we used $N=O_k(M)$. Each cubic factor accounts for $O(M^(2-1/200))$ of our selected records by Lemma 9, and there are at most $M^gamma$ factors.
+$ O_(k) (M^(2-c+B gamma)) $
+do not lie entirely on one of its irreducible cubic factors. Here $B,c>0$ are absolute and we used $N=O_(k) (M)$. Each cubic factor accounts for $O(M^(2-1/200))$ of our selected records by Lemma 9, and there are at most $M^gamma$ factors.
 
-Choose $gamma$ so that $c-B gamma>3gamma$ and $1/200>4gamma$. Thus at most $O_k(M^(2-3gamma))$ selected records touch the polynomial. Every mark is incident to at least $c_0 M/U$ such records if covered. Counting with multiplicity at most three and using $U=M^(o(1))$ gives the claim. #ending
+Choose $gamma$ so that $c-B gamma>3gamma$ and $1/200>4gamma$. Thus at most $O_(k) (M^(2-3gamma))$ selected records touch the polynomial. Every mark is incident to at least $c_0 M/U$ such records if covered. Counting with multiplicity at most three and using $U=M^(o(1))$ gives the claim. #ending
 
 == The sampling consequence
 For $t=ceil(U^b)$ with any fixed $b>0$, choose $m=t^2$ marks uniformly without replacement. The determinant of the rows
@@ -406,7 +406,7 @@ $ D_(i j)=[(a_i,b_i),(a_j,b_j)], quad
 The three nonzero integer coefficients satisfy
 $ c_i B_i + c_j B_j + c_l B_l=0. #eqn(14) $
 Write $V_i=e_i B_i$ with $e_i$ the denominator of $Y_i$. At every prime $p>Y$,
-$ v_p(c_i/c_j)=v_p(e_i)-v_p(e_j). #eqn(15) $
+$ v_(p) (c_i/c_j)=v_(p) (e_i)-v_(p) (e_j). #eqn(15) $
 Indeed the coefficients $c_i/e_i$ on the primitive vectors must all have the same valuation. If only one attained the minimum, reduction after dividing by that power of $p$ would make a primitive vector zero. If exactly two attained it, those two vectors would be proportional modulo $p$, contrary to the deletion.
 #pagebreak()
 = 15. Small divisors and short walks
@@ -443,11 +443,11 @@ For fixed nonzero scalars $u,v$ the number of triples of points of $W$ satisfyin
 
 Multiplying by the number of possibilities for the coefficient pair gives
 $ c_3 M^2/U^2 <= 4 Q^20 m_0^2 exp(-c_k/2 L^(1/4)). $
-Use $m_0=O_k(M)$. Take $b>0$ with $20b<c_k/4$ and $b<1/4$, then take $a$ small enough in Lemma 3. Since $log U=o(L^(1/4))$, this is impossible for large $H$. This proves Theorem 1 also in degree one. #ending
+Use $m_0=O_(k) (M)$. Take $b>0$ with $20b<c_k/4$ and $b<1/4$, then take $a$ small enough in Lemma 3. Since $log U=o(L^(1/4))$, this is impossible for large $H$. This proves Theorem 1 also in degree one. #ending
 
 == A version using the elementary energy proof
 The #wiki("6ecad115edbe537b397b")[checked energy estimate] in #lean("AlmostPeriods.lean") gives exponent $1/5$ in place of $1/4$ in (17). Substituting $alpha=1/10$ throughout the degree-one argument then yields
-$ O_k(n H^2 exp(-c'_k L^(1/10) sqrt(log L))). $
+$ O_(k) (n H^2 exp(-c'_k L^(1/10) sqrt(log L))). $
 This variant uses the elementary additive estimate in §§5–7 of the companion on height. The geometric and arithmetic parts here remain written proofs.
 
 #boxnote[

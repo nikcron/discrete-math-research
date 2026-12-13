@@ -278,7 +278,7 @@ For Rule A first specialize the small variables. In each color take the product 
 
 The retained polynomial has coefficients of bit length $O(L^(1/50)+u_- log L)=O(L^(3/100))$. To see the factor bound, substitute powers of one variable with exponents $1,d+1,(d+1)^2,dots$ in all variables. This preserves the coefficient lists without collisions. Univariate degrees are bounded in terms of $r,d$ alone. For integer factors their leading coefficients divide the original leading coefficient, and their roots satisfy the usual root bound. Expanding proves the stated estimate for the factors and their product.
 
-Discard colors with no remaining roots. Denote by $l(V)$ the leading coefficient in $T$ and by $D_f(V)$ the discriminant of the remaining polynomial. Both are nonzero polynomials by squarefreeness and Gauss’s lemma.
+Discard colors with no remaining roots. Denote by $l(V)$ the leading coefficient in $T$ and by $D_(f) (V)$ the discriminant of the remaining polynomial. Both are nonzero polynomials by squarefreeness and Gauss’s lemma.
 #pagebreak()
 == Removing exceptional specializations
 Remove the labels at which $l D_f$ vanishes. A nonzero polynomial of degree at most $b$ on a product of integer intervals of side lengths at least $Z$ vanishes at a fraction at most $b/Z$, by the elementary grid zero bound. Accounting for the multiplicity at most $d$ per label, the loss is $O(n L^(1/100)/Z)=o(n)$.
@@ -377,11 +377,11 @@ For Rule R a small number of colors suffices to cancel even very large systemati
 For the two colors choose their polynomials $f(V,T),g(W,T)$ from §11 in independent variable lists and let $R(V,W)$ be their resultant in $T$. This polynomial is nonzero. Otherwise an irreducible factor of positive $T$ degree over $QQ[V,W]$ would divide both polynomials by Gauss’s lemma. It would have to involve neither $V$ nor $W$, contrary to the removal of factors in $T$ alone.
 #pagebreak()
 The zero set of this resultant costs $O(n^2 L^(2/100)/Z)$ label pairs by the grid bound. Omit those pairs for now. Consider any other pair at a finite place. Write $a,b$ for the leading coefficients of the specialized univariate polynomials at that pair. Let
-$ M_p=v_p(a)+v_p(b)+v_p(R(V,W)) $
+$ M_p=v_(p) (a)+v_(p) (b)+v_(p) (R(V,W)) $
 with ordinary rational valuations. Then
 $ abs(v_(PP)(Delta_(i j))) <= C_d e_(PP) M_p. #eqn(13) $
 
-To check this, pass to a splitting field with valuation normalized to give $p$ value one. Each root of the first polynomial has valuation at least $-v_p(a)$, since multiplying it by $a$ makes it integral. Use the same observation for the other polynomial. Each difference of two roots thus has valuation at least $-v_p(a)-v_p(b)$. The resultant is, up to sign, the product of all such differences times powers of $a,b$. Isolate our difference and use the lower bounds on the other terms. This proves (13).
+To check this, pass to a splitting field with valuation normalized to give $p$ value one. Each root of the first polynomial has valuation at least $-v_(p) (a)$, since multiplying it by $a$ makes it integral. Use the same observation for the other polynomial. Each difference of two roots thus has valuation at least $-v_(p) (a)-v_(p) (b)$. The resultant is, up to sign, the product of all such differences times powers of $a,b$. Isolate our difference and use the lower bounds on the other terms. This proves (13).
 
 Use the error for Rule A given by
 $ 1/D sum_(p in S) sum_(PP divides p) abs(v_(PP)(Delta_(i j))) log q_(PP). $
@@ -432,8 +432,8 @@ For completeness, the ring of integers of $K_i$ is a saturated subgroup of the r
 At a retained label $V=v_i$ of a given color, write $b$ for the degree in $T$ of $f(V,T)$ and $a=l(V)$ for its nonzero leading coefficient. The polynomial
 $ a^(b-1) f(V,T/a) $
 is monic integral and separable, with root $a x_i$. The monic minimal polynomial of this root divides it in $ZZ[T]$. The discriminant of a monic factor divides the discriminant of the whole polynomial by the product formula for discriminants. The discriminant of the power basis of $a x_i$ is the field discriminant times an integer square. Consequently
-$ D_i divides abs(a)^(b(b-1)) abs(D_f(V)), #eqn(16) $
-where we have allowed extra powers of $a$. Indeed scaling the roots changes their squared difference product by $a^(b(b-1))$, while $D_f(V)$ already includes a factor $a^(2b-2)$ relative to the product of squared differences.
+$ D_i divides abs(a)^(b(b-1)) abs(D_(f) (V)), #eqn(16) $
+where we have allowed extra powers of $a$. Indeed scaling the roots changes their squared difference product by $a^(b(b-1))$, while $D_(f) (V)$ already includes a factor $a^(2b-2)$ relative to the product of squared differences.
 
 Only primes of $S_0$ on the right of (16) need be counted. We use (15) to apply the estimate of §13 with $S_0$ in place of $S$.
 #pagebreak()
@@ -449,7 +449,7 @@ In Rule A the abscissae in the surviving records belong individually to a list o
 $ exp(O(L^(1/10))) $
 number fields, each of degree at most $d$.
 ]
-#labelt[Proof.] For fixed degree $b>=2$ the number of fields up to isomorphism of discriminant of absolute value at most $X$ is $O_b(X^((b+2)/4))$ by #web(schl)[Schmidt, equation (1.1)]. Each has at most $b$ images in $CC$. Degree one contributes only $QQ$. Apply the estimate to (17) after the discards. #ending
+#labelt[Proof.] For fixed degree $b>=2$ the number of fields up to isomorphism of discriminant of absolute value at most $X$ is $O_(b) (X^((b+2)/4))$ by #web(schl)[Schmidt, equation (1.1)]. Each has at most $b$ images in $CC$. Degree one contributes only $QQ$. Apply the estimate to (17) after the discards. #ending
 
 #boxnote[
 A product involving a bounded number of these abscissae belongs to a field of bounded degree once we have specified the corresponding entries of the list. There is no need to bound the degree of the field generated by the entire list.
@@ -617,7 +617,7 @@ Group (28) by the ordered list of pairs of colors in the factors $Delta_(a b)$, 
 The original map coefficients are a list of bounded length. Here we use their specialized values. Each expression just obtained is a quotient of two polynomials of bounded degree in that list, with rational coefficients. Indeed an abscissa is a ratio of two linear forms in the coefficients, evaluated at an integer tuple. Subtracting two such ratios and taking a bounded number of products and quotients preserves the claimed degree bound. Thus both numerator and denominator belong to one rational vector space of bounded dimension.
 
 #lemma(13,[Ratios in a rational space])[
-For a vector space $V$ over $QQ$ of dimension $r>=1$ in a number field, there are at most $exp(O_r(1+H))$ distinct quotients of two members of $V$ having logarithmic height at most $H$. This bound is independent of the number field degree.
+For a vector space $V$ over $QQ$ of dimension $r>=1$ in a number field, there are at most $exp(O_(r) (1+H))$ distinct quotients of two members of $V$ having logarithmic height at most $H$. This bound is independent of the number field degree.
 ]
 We recall the proof from §8 of #small. Choose a positive integer $m$ depending on $r$ with
 $ (m+1)^r>binom(m r+r-1,r-1). $
@@ -628,7 +628,7 @@ These monomials have heights at most $m r H$. Take a minimally dependent subfami
 
 Use all embeddings of the number field as rows and the independent members of the subfamily as columns. The resulting matrix has full column rank. To see it extend the members to a rational basis and compare with the invertible Vandermonde matrix of a power basis. Select a nonsingular square minor. Cramer’s rule expresses the rational coordinates as quotients of determinants of bounded size, whose entries are conjugates of the original monomials. Compute heights in a common normal closure and use the determinant estimate in §6.
 
-Each rational coefficient thus has height $O_r(1+H)$. Clearing the bounded number of denominators gives a nonzero integer polynomial of bounded degree and coefficient bit length $O_r(1+H)$ vanishing at the chosen tuple. There are at most $exp(O_r(1+H))$ such polynomials, each with at most $m r abs(T)^(r-1)$ zeros in $T^r$. Summing and canceling $abs(T)^(r-1)$ when $T$ is nonempty proves Lemma 13. #ending
+Each rational coefficient thus has height $O_(r) (1+H)$. Clearing the bounded number of denominators gives a nonzero integer polynomial of bounded degree and coefficient bit length $O_(r) (1+H)$ vanishing at the chosen tuple. There are at most $exp(O_(r) (1+H))$ such polynomials, each with at most $m r abs(T)^(r-1)$ zeros in $T^r$. Summing and canceling $abs(T)^(r-1)$ when $T$ is nonempty proves Lemma 13. #ending
 
 Applying Lemma 13 with $H=O(L^(1/10))$ in each of the groups in §24 proves Lemma 12 for Rule R. #ending
 

@@ -152,10 +152,10 @@ $ Z_(lambda) (u)=s+lambda s^3+3lambda^2 s^5+O(lambda^3), $
 $ 1/(1-3lambda Z_(lambda) (u)^2)=1+3lambda s^2+15lambda^2 s^4+O(lambda^3). $
 The mean of the last expression is $1+3lambda/2+45lambda^2/8+O(lambda^3)$. Dividing by the mean and integrating gives
 $ a=u-lambda/4 sin(6u)
-  +lambda^2(-7/8 sin(6u)+5/32 sin(12u))+O(lambda^3). $
+  +lambda^(2) (-7/8 sin(6u)+5/32 sin(12u))+O(lambda^3). $
 Inverting this relation,
 $ u=a+lambda/4 sin(6a)
-  +lambda^2(7/8 sin(6a)+1/32 sin(12a))+O(lambda^3). #eq(8) $
+  +lambda^(2) (7/8 sin(6a)+1/32 sin(12a))+O(lambda^3). #eq(8) $
 
 All expansions are analytic near the inputs used below. In particular derivatives in the angular variables may be taken coefficient by coefficient.
 
@@ -189,7 +189,7 @@ For any of $t=tan a,tan c,tan(a plus.minus c)$ put
 $ r=3t-t^3, quad h=1-3t^2, quad
   S=(2r h)/(1+t^2)^3, quad K=(h^2-r^2)/(1+t^2)^3. $
 Then $S,K$ are sine and cosine of six times the angle. Work modulo $lambda^3$. By (8) and the tangent addition law,
-$ D=lambda S/4+lambda^2(7S/8+S K/16), quad
+$ D=lambda S/4+lambda^(2) (7S/8+S K/16), quad
   T=(t+D)/(1-t D). $
 The first vector coordinate is $-T$. For the second start with
 $ H_0=(3T-T^3)/(1+T^2), quad
@@ -258,7 +258,7 @@ Consequently over the algebraic closure of the function field the two curves are
 For an integer $N>=2$ put $D=(ZZ\/(N ZZ))^2$. On one smooth member consider its $N$-torsion and the two sets of solutions
 $ [N]P=A, quad [N]Q=C. $
 Choose oriented lattice coordinates and one starting solution for each equation. Continuation along loops in the family permutes these data. Its possible actions form a subgroup of
-$ (D times D) ⋊ sl_2(ZZ\/(N ZZ)). #eq(12) $
+$ (D times D) ⋊ sl_(2) (ZZ\/(N ZZ)). #eq(12) $
 The linear part acts simultaneously on both copies of $D$. The two translations record the two independent choices of lifts.
 
 #lemma(3,"Monodromy",[
@@ -274,7 +274,7 @@ Join a general marked lattice to the same one with one lift changed by a lattice
 #pagebreak()
 = 11. Restricting to one pencil
 
-Similarly join the initial marked lattice to a description of the same marked curve obtained by a change of oriented basis. The initial and final normalized curves are identified by the lattice isomorphism, since a projectivity taking $O,A,C$ and the inversion axis to their normalized positions is unique. Thus every integral change of oriented basis is obtained on homology. These changes map onto $sl_2(ZZ\/(N ZZ))$ by elementary row operations over the prime-power rings and the Chinese remainder theorem. Together with the translations this gives (12) in the full family.
+Similarly join the initial marked lattice to a description of the same marked curve obtained by a change of oriented basis. The initial and final normalized curves are identified by the lattice isomorphism, since a projectivity taking $O,A,C$ and the inversion axis to their normalized positions is unique. Thus every integral change of oriented basis is obtained on homology. These changes map onto $sl_(2) (ZZ\/(N ZZ))$ by elementary row operations over the prime-power rings and the Chinese remainder theorem. Together with the translations this gives (12) in the full family.
 
 Shrink the shape space so that the distinct singular pencil parameters vary locally as a fixed number of distinct branches. This is possible by taking the square-free part of the discriminant over the shape function field and avoiding its exceptional parameters. The smooth family of parameter lines is then a locally trivial topological bundle of punctured spheres over shape space, by moving the punctures in disjoint disks. Hence the image of the fundamental group of a fiber is normal in the full fundamental group. Let $J$ be its image in (12).
 

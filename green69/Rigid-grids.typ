@@ -280,7 +280,7 @@ The polynomial tests are necessary conditions. It causes no difficulty if squari
 For a point with finite abscissa $x$ on $E$, write the abscissa of its $n$th multiple as a homogeneous pair $[N_n:D_n]$, with $[1:0]$ for the flex. Compute all pairs modulo the residual polynomial $g$.
 
 Start with $[x:1]$. From the pair $[u:v]$ for $n$, form the pair
-$ (u^2-beta v^2)^2-4 gamma v^3(2u+alpha v), $
+$ (u^2-beta v^2)^2-4 gamma v^(3) (2u+alpha v), $
 $ 4v(u^3+alpha u^2 v+beta u v^2+gamma v^3) $
 for $2n$. This is the doubling formula. For $2n+1$ take also the pair $[w:z]$ for $n+1$. Then use
 $ D &=(u z-w v)^2 , \

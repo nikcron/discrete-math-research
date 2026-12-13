@@ -305,7 +305,7 @@ In both cases $p equiv 1 mod ell$ and $p+1-t$ is divisible by $ell$ just once. T
 #pagebreak()
 = 12. Separating large primes
 
-At a prime $ell>=5$ where the residual representation is irreducible, the individual action contains $sl_2(ZZ\/(ell^a))$ at each finite level. Indeed we have a transvection by §9, meaning a unit coefficient in (6). For $E$ use three. For $F$ use five, except that at $ell=5$ use the place over two, since $13$ times a power of two is prime to five. By irreducibility there is a conjugate direction independent modulo $ell$. In this basis powers give all elementary upper and lower unipotents, which generate the special linear group.
+At a prime $ell>=5$ where the residual representation is irreducible, the individual action contains $sl_(2) (ZZ\/(ell^a))$ at each finite level. Indeed we have a transvection by §9, meaning a unit coefficient in (6). For $E$ use three. For $F$ use five, except that at $ell=5$ use the place over two, since $13$ times a power of two is prime to five. By irreducibility there is a conjugate direction independent modulo $ell$. In this basis powers give all elementary upper and lower unipotents, which generate the special linear group.
 
 In fact the action of this special linear group can be taken separately on the factor in question, as in #web(up+"#page=9")[A universal pair, §§8–9]. We specify why the argument applies here.
 

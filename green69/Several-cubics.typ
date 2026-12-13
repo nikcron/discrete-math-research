@@ -180,8 +180,8 @@ In proving the two scalar inequalities it suffices to assume $sum a_i^2>=delta$ 
 $ b_i=(1-tau)a_i + tau bold(1)_(i=1). $
 The order is unchanged, and $sum b_i<=1$. Since $a_1>=sum a_i^2$,
 $ sum b_i^2>= (1-tau^2)sum a_i^2+tau^2
-  >= delta+tau^2(1-delta)-epsilon. $
-Choose $epsilon<=tau^2(1-delta)$. The sum of the first $r$ terms has increased by at most $tau$. Their sum of squares has increased by at most $2tau$, as only the first entry can increase and both its values are in $[0,1]$. Thus we can let $tau$ tend to zero in the guarantees for the original list.
+  >= delta+tau^(2) (1-delta)-epsilon. $
+Choose $epsilon<=tau^(2) (1-delta)$. The sum of the first $r$ terms has increased by at most $tau$. Their sum of squares has increased by at most $2tau$, as only the first entry can increase and both its values are in $[0,1]$. Thus we can let $tau$ tend to zero in the guarantees for the original list.
 
 #labelt[First scalar fact.] For any finite family $0<=u_i<=t$ of total at most $N$, and any integer $j>=0$,
 $ sum_i u_i^2 <= j t^2+(N-j t)^2 . #eq(4) $

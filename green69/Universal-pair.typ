@@ -237,15 +237,15 @@ For the individual representation with $ell=p$, use instead the place over two. 
 #pagebreak()
 = 8. Independence at distinct primes
 
-If the residual representation is irreducible, some Galois conjugate of (6) has direction independent of $v$ modulo $ell$. These two directions form a basis over $R$. Taking powers gives all upper and lower elementary unipotents in that basis. They generate $sl_2(R)$ by row reduction over the local ring. In particular the individual image contains this group.
+If the residual representation is irreducible, some Galois conjugate of (6) has direction independent of $v$ modulo $ell$. These two directions form a basis over $R$. Taking powers gives all upper and lower elementary unipotents in that basis. They generate $sl_(2) (R)$ by row reduction over the local ring. In particular the individual image contains this group.
 
 #lemma(5,"Independent linear action",[
-  For $ell>=5$ and an irreducible residual representation on one of the curves, the joint Galois action on any prescribed finite torsion levels contains $sl_2(ZZ\/(ell^a))$ on that primary factor acting trivially on every other factor, including that of the other curve at the same prime.
+  For $ell>=5$ and an irreducible residual representation on one of the curves, the joint Galois action on any prescribed finite torsion levels contains $sl_(2) (ZZ\/(ell^a))$ on that primary factor acting trivially on every other factor, including that of the other curve at the same prime.
 ])
 
-Enlarge the levels to a common multiple as needed, and let $G$ be the image on the full primary factors of both curves at those levels. Use its commutator subgroup $G'$. On each irreducible factor for $ell>=5$, $G'$ projects onto $sl_2(R)$. Indeed determinants of commutators are one, and this special linear group is perfect. Commuting $"diag"(2,1/2)$ with the upper unipotents multiplies the shear parameter by three, a unit, and likewise one can generate all lower unipotents.
+Enlarge the levels to a common multiple as needed, and let $G$ be the image on the full primary factors of both curves at those levels. Use its commutator subgroup $G'$. On each irreducible factor for $ell>=5$, $G'$ projects onto $sl_(2) (R)$. Indeed determinants of commutators are one, and this special linear group is perfect. Commuting $"diag"(2,1/2)$ with the upper unipotents multiplies the shear parameter by three, a unit, and likewise one can generate all lower unipotents.
 
-Suppose both factors at $ell$ are irreducible. At least one of the two bad primes (5) has residue characteristic different from $ell$. Its inertia produces a transvection on that side and the identity on the other at $ell$. Commuting with a lift of the diagonal matrix just used, in a basis adapted to the transvection, gives a transvection in the projection of $G'$ that still fixes the other side. Normality and conjugation give all of $sl_2(R)$ on that side alone in the two-factor projection. Since the projection onto the other side is full as well, the two-factor projection is their direct product.
+Suppose both factors at $ell$ are irreducible. At least one of the two bad primes (5) has residue characteristic different from $ell$. Its inertia produces a transvection on that side and the identity on the other at $ell$. Commuting with a lift of the diagonal matrix just used, in a basis adapted to the transvection, gives a transvection in the projection of $G'$ that still fixes the other side. Normality and conjugation give all of $sl_(2) (R)$ on that side alone in the two-factor projection. Since the projection onto the other side is full as well, the two-factor projection is their direct product.
 
 #pagebreak()
 = 9. Separating the factors
@@ -254,11 +254,11 @@ Group the irreducible factors of $G'$ at one prime $ell>=5$ as a block, with ful
 
 The images on the factors at two and three are solvable. Reduction modulo the prime has a prime-power kernel and the two linear groups over the prime fields are solvable. Images on the reducible factors are solvable by the same kernel argument, since the residual action is triangular.
 
-Each special linear group at a prime $p>=5$ has just one nonabelian simple composition factor, $psl_2(bb(F)_p)$. Indeed the congruence kernel is a $p$-group and the center modulo $p$ is abelian. See #web(simple)[Conrad on simplicity of the projective special linear groups]. These simple groups have different orders $p(p^2-1)/2$ for different primes.
+Each special linear group at a prime $p>=5$ has just one nonabelian simple composition factor, $psl_(2) (bb(F)_p)$. Indeed the congruence kernel is a $p$-group and the center modulo $p$ is abelian. See #web(simple)[Conrad on simplicity of the projective special linear groups]. These simple groups have different orders $p(p^2-1)/2$ for different primes.
 
-Every composition factor of $H$ occurs among those of the individual projections. To see this, project away one coordinate. The kernel embeds as a normal subgroup in that coordinate’s image, and induction applies to the remaining image. Hence $H$ has no composition factor $psl_2(bb(F)_ell)$.
+Every composition factor of $H$ occurs among those of the individual projections. To see this, project away one coordinate. The kernel embeds as a normal subgroup in that coordinate’s image, and induction applies to the remaining image. Hence $H$ has no composition factor $psl_(2) (bb(F)_ell)$.
 
-But $D$ is perfect, so any nontrivial quotient of $D$ has a nonabelian simple composition factor, necessarily $psl_2(bb(F)_ell)$. Thus $D,H$ have no common nontrivial quotient. A subgroup of $D times H$ surjecting to both must be the full product. Indeed the subgroups obtained from pairs with one coordinate trivial are normal in the corresponding factors, and the subgroup identifies the quotients by these two normal subgroups.
+But $D$ is perfect, so any nontrivial quotient of $D$ has a nonabelian simple composition factor, necessarily $psl_(2) (bb(F)_ell)$. Thus $D,H$ have no common nontrivial quotient. A subgroup of $D times H$ surjecting to both must be the full product. Indeed the subgroups obtained from pairs with one coordinate trivial are normal in the corresponding factors, and the subgroup identifies the quotients by these two normal subgroups.
 
 Applied to $G'$, this gives the separate action on $D$. Within the block we have the full product when there are two factors. This proves Lemma 5. #ending
 

@@ -92,7 +92,7 @@ $ P(x,y,z)=0 quad "for all" (x,y,z) in T, $
 then one irreducible real plane cubic of degree exactly three contains all three marks of at least $c n^2$ records of $T$.
 ]
 
-The implication applies to every subset selected by an additional equation. For example, it applies when the parameter $t$ is constrained by a nonzero polynomial in $x,z,t$ of bounded degree. Indeed on a nonvertical line we can substitute $t=(y_1-x_1)/(z_1-x_1)$ and clear denominators. Vertical carriers account for only $O_k(n)$ records. The same proof below also works directly with the parameter equation.
+The implication applies to every subset selected by an additional equation. For example, it applies when the parameter $t$ is constrained by a nonzero polynomial in $x,z,t$ of bounded degree. Indeed on a nonvertical line we can substitute $t=(y_1-x_1)/(z_1-x_1)$ and clear denominators. Vertical carriers account for only $O_(k) (n)$ records. The same proof below also works directly with the parameter equation.
 
 == Relation to Green 69
 #web(green)[Green’s problem] asks for a linear number of marks on a cubic when a positive fraction of ordered pairs have a third mark on their line. A positive fraction of selected records as in Theorem 1 is more than enough for that conclusion. In §20 we spell out the resulting equivalence and the remaining obstruction.
@@ -134,7 +134,7 @@ $ X_a=setof(x in A : f(x)=a) $
 has crossing bound $J$ relative to its own size. Then for sufficiently large $n$ one irreducible cubic contains all three marks of $Omega_(k,J,delta)(n^2)$ of those records.
 ]
 There is no restriction on the geometry of the classes of $g$ or $h$. In particular the hypothesis is automatic for injective $f$. The case $G=(RR,+)$ says that an equation
-$ F(x)+H(z)=G_0(y) $
+$ F(x)+H(z)=G_(0) (y) $
 suffices if the level sets of $F$ have the required crossing bound. The scalar functions can be arbitrary on the finite sets. They may take repeated values of very different multiplicities.
 
 #mapref("GreenLabels.group_labels  ·  scalar_labels")
@@ -370,7 +370,7 @@ First choose $p$ such that $c_2/p^2<c_1/2$, then take $n$ sufficiently large. Th
 #pagebreak()
 = 15. What the differential transports
 For $x in U,z in V$ define the invertible real matrix
-$ D(x,z)=- F_z(x,z)^(-1) F_x(x,z) . $
+$ D(x,z)=- F_(z) (x,z)^(-1) F_(x) (x,z) . $
 If the edge output stays fixed to first order, its two velocities satisfy $dot(z)=D(x,z)dot(x)$. Traversing the edge backward uses the inverse. Theorem 7 says that around *every* eight-cycle the product of transports has a nonzero fixed vector. Indeed a kernel vector of the full differential specifies these velocities at all the vertices. If any one velocity vanishes, invertibility forces all of them to vanish.
 
 The identity holds even when some input values coincide. In this calculation separate visits to the same point are still separate variables. This will let us concatenate two arbitrary four-cycles.
@@ -426,7 +426,7 @@ where the two derivative matrices are evaluated at the moving pair. The first eq
 == Preserving the hypotheses of the table
 Distinct marks remain distinct for a sufficiently short interval. Every originally noncollinear triple remains noncollinear, by continuity and finiteness. Thus no new line with more than $k$ points can occur, since among any $k+1$ original marks there is a noncollinear triple. We can assume $k>=3$ since the table contains records. Each active label follows one trajectory, so all pairwise determination conditions persist.
 
-At each first mark $x$, the velocity $u(x)$ is nonzero. Discard the records whose carrier at time zero is parallel to it. There are at most $k$ per first mark, by the cap and the pivot’s determining the record together with $x$. This costs $O_k(n)$ records.
+At each first mark $x$, the velocity $u(x)$ is nonzero. Discard the records whose carrier at time zero is parallel to it. There are at most $k$ per first mark, by the cap and the pivot’s determining the record together with $x$. This costs $O_(k) (n)$ records.
 
 For every remaining record the carrier at all sufficiently small nonzero times differs from its original one. Indeed
 $ [x(t)-y,x-y]=t [u(x),x-y]+o(t) $
@@ -452,8 +452,8 @@ Both forms are therefore closed. On the simply connected strips choose primitive
 $ dif (R(x)-S(phi(x)))=0 . $
 The difference is locally constant on each fiber of $F$ and hence constant on each connected component. Each such fiber has a bounded semialgebraic description, so the number of components is bounded uniformly, by §9.
 
-For each middle mark $y$ choose the most frequent of these values on the actual records at $y$, naming it $T_0(y)$. Keeping just those records leaves $Omega(n^2)$ satisfying
-$ R(x)-S(z)=T_0(y) . #eqn("18.2") $
+For each middle mark $y$ choose the most frequent of these values on the actual records at $y$, naming it $T_(0) (y)$. Keeping just those records leaves $Omega(n^2)$ satisfying
+$ R(x)-S(z)=T_(0) (y) . #eqn("18.2") $
 The primitives need not be semialgebraic. In the next step only their derivatives enter the complexity estimate.
 #pagebreak()
 = 19. Controlling the level sets
@@ -468,7 +468,7 @@ Write $(u,v)$ for coordinates on this strip. Each vertical fiber of a level $R=c
 Write the line as $v=L(u)=p u+q$. Divide the base interval into boundedly many points and intervals according as $L$ is above, below, on the boundary of, or strictly inside the vertical interval of the strip. This is possible by §9. On pieces outside the strip the comparison has fixed sign.
 
 On inside intervals use the function $u |-> R(u,L(u))$. Its derivative
-$ a_1(u,L(u))+p a_2(u,L(u)) $
+$ a_(1) (u,L(u))+p a_(2) (u,L(u)) $
 has bounded semialgebraic description. Subdivide into boundedly many points and intervals of constant derivative sign, including zero. The function itself is monotone on each interval. Its comparison with $c$ has boundedly many sign runs and, by vertical monotonicity, this controls precisely the side of every level mark there. A vertical line gives at most one strict change directly.
 
 Partition the ordered marks into consecutive blocks of at most $m$, filling all but the last. For $m$ up to the number of marks there are at most twice that number divided by $m$ blocks. A crossed block contains a mark on the line, costing at most $k$ such blocks, or contains a strict change. The latter blocks are uniformly bounded. #ending

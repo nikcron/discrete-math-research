@@ -243,7 +243,7 @@ Use a positively oriented basis $e_1,e_2$ of the integral homology of our first 
 
 #lemma(4,"Two transvections",[
   The action of loops in $B$ on the data in (3) includes the following two actions on the $E$-torsion, each fixing all the division points on $F$,
-  $ T_v(z)=z+det(z,v)v, quad v=e_1, e_1+9e_2. #eq(4) $
+  $ T_(v) (z)=z+det(z,v)v, quad v=e_1, e_1+9e_2. #eq(4) $
 ])
 
 Use the small punctured $lambda$ disk from §§4–5. The nine marks on the first curve extend analytically to the central nodal member. In particular this follows for $A$ by solving (2) at the fixed uniform angle $pi/9$, and for all the marks by the same construction at their respective angles. These analytic branches continue to satisfy the multiplication equations off zero by analytic continuation from the real interval. The normalization is regular at the limit.
@@ -257,7 +257,7 @@ On the first curve a circuit about zero has the monodromy of a simple irreducibl
 
 In §11 we used a fixed nearby parameter for $F$. From the chosen actual tuple we can first move $F$ to that parameter within the punctured sphere above our fixed $e$, and return along the reverse path. This leaves the action on the first curve unchanged and still gives the identity permutation on all second-curve division data. The punctured $lambda$ disk can be taken sufficiently small to avoid the finitely many base exclusions in §6, since the nonconstant parameter map extends to the normalized nodal limit in the projective parameter space.
 
-The monodromy on the first curve over the marked parameter curve $Y$ contains every matrix in $sl_2(ZZ)$ fixing the class of $e_1/9$. In the uniformization of §6, a basis change of this kind gives a second description of the same marked curve. Connect the two lattice descriptions by a path of marked lattices. The path can avoid all omitted parameters since their preimages in the upper half-plane are discrete. By uniqueness of the normalized marking the resulting path in $Y$ is a loop, and its action on homology realizes the basis change, up to reversing the path. This is the usual lattice description of the monodromy for a marked point. See #web(hain)[Hain on complex uniformization] for the lattice conventions.
+The monodromy on the first curve over the marked parameter curve $Y$ contains every matrix in $sl_(2) (ZZ)$ fixing the class of $e_1/9$. In the uniformization of §6, a basis change of this kind gives a second description of the same marked curve. Connect the two lattice descriptions by a path of marked lattices. The path can avoid all omitted parameters since their preimages in the upper half-plane are discrete. By uniqueness of the normalized marking the resulting path in $Y$ is a loop, and its action on homology realizes the basis change, up to reversing the path. This is the usual lattice description of the monodromy for a marked point. See #web(hain)[Hain on complex uniformization] for the lattice conventions.
 
 In particular we can use
 $ M=mat(1,0;9,1). $

@@ -228,7 +228,7 @@ Indeed, multiplication by $s l$ on the basis powers $s^i$ stays in their span wi
 == Counting independent values
 Let $a=(2d+1)j$. Enlarge the space of coefficients to polynomials of degree at most $a+d$ in each variable separately. Evaluation at the selected $z$ kills every multiple of $G$ by a polynomial of degree at most $a$ in each variable. Multiplication by $G$ is injective, so for each $(i,h)$ the evaluation dimension is at most
 $ (a+d+1)^2-(a+1)^2=d(2a+d+2). $
-The scale factor in (6.1) is invertible pointwise. As $e f<=d^2$, every degree-$j$ isolated subset of $H$ has size at most $K(j+1)$ for $K=d^3(2(2d+1)+d+2)$.
+The scale factor in (6.1) is invertible pointwise. As $e f<=d^2$, every degree-$j$ isolated subset of $H$ has size at most $K(j+1)$ for $K=d^(3) (2(2d+1)+d+2)$.
 
 #mapref("GreenBlocks.grid_rank, row_growth, stratum_growth")
 #pagebreak()

@@ -260,7 +260,7 @@ $ cal(P)_1 = setof(A+(y e_0-x e_1)c), $
 $ cal(P)_2 = setof(A+x B+y C+(y e_0-x e_1)(a x+b y)), #eqn(6) $
 where all displayed coefficients are constant. The sets are taken over all columns and scalars of the indicated kinds.
 
-#labelt[Approximate equations.] In a fixed finite-dimensional space the distance to the kernel of a linear map is bounded by a constant times the norm of its image, by compactness of the unit sphere in the orthogonal complement. Thus if the first- or second-order identity and its first derivatives tend uniformly to zero in $L^2(nu)$, then the next derivatives of $F$ tend uniformly to zero. Taylor expansion about the center, projecting the top coefficient onto (5) or (4), gives uniform approximation by the corresponding space in (6) on a fixed closed disk.
+#labelt[Approximate equations.] In a fixed finite-dimensional space the distance to the kernel of a linear map is bounded by a constant times the norm of its image, by compactness of the unit sphere in the orthogonal complement. Thus if the first- or second-order identity and its first derivatives tend uniformly to zero in $L^(2) (nu)$, then the next derivatives of $F$ tend uniformly to zero. Taylor expansion about the center, projecting the top coefficient onto (5) or (4), gives uniform approximation by the corresponding space in (6) on a fixed closed disk.
 
 #mapref("GreenChords.first_compat   ·   GreenChords.second_compat")
 
@@ -384,7 +384,7 @@ Expand $D_s^j$ by the binomial theorem. In each term use (8) for the correspondi
 $ integral D_(s_i)^j phi_(eta) (t-z) chi_(i) (z) v_(i) (z) dif z . $
 Each integral vanishes exactly. Along direction $(1,s_i)$ the strip indicator is constant and $v_i$ is a polynomial of degree less than $j$. Integrate by parts on that line with compact support. The same calculation works after a further derivative of the kernel.
 
-The function of $(s,w)$ paired in (12) lies in the span of the tests $q$. Hence its $L^2(nu)$ norm tends uniformly to zero by finite dimensionality, and the same holds for its first spatial derivatives.
+The function of $(s,w)$ paired in (12) lies in the span of the tests $q$. Hence its $L^(2) (nu)$ norm tends uniformly to zero by finite dimensionality, and the same holds for its first spatial derivatives.
 
 #pagebreak()
 = 19. From a field to coefficients on chords

@@ -330,7 +330,7 @@ $ g_1=gcd(9q,12p), quad g_2=gcd(9p,12q). $
 Their minimum is at most nine. Indeed on dividing both by three we get two coprime divisors of twelve. A prime different from two and three could not divide either by coprimality of $p,q$. For two, the exponent is at most two and positive for at most one divisor. For three the corresponding bound is one, also for at most one divisor. Their product is therefore at most twelve.
 
 Choose the orientation with smaller common divisor $g_0$ and write
-$ t d=9p+g_0(A u-B v) $
+$ t d=9p+g_(0) (A u-B v) $
 with $A,B$ coprime integers of the same sign. For the first orientation use $A=9q/g_0$, $B=12p/g_0$. For the other use $A=-9p/g_0$, $B=-12q/g_0$.
 
 Choose an integer $c$ with

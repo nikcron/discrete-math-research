@@ -125,9 +125,9 @@ Even without solving Green, we can control the rich lines of multiplicity at lea
 
 If such a line contains some but not all of its marks on the curve, select a triple entering and leaving it. Otherwise, suppose every triple on the line is carried by a cubic factor. The line meets a given cubic component in at most three points by Bézout. Two different triples from four fixed marks, sharing two of them, therefore lie on distinct components.
 
-A pair of distinct cubic components has at most nine common points. Thus there are only $O_d(1)$ possibilities for the two shared marks over all pairs of components. They determine the line. All other lines of this kind supply distinct exceptional triples, which are $o(n^2)$ by Theorem 1.
+A pair of distinct cubic components has at most nine common points. Thus there are only $O_(d) (1)$ possibilities for the two shared marks over all pairs of components. They determine the line. All other lines of this kind supply distinct exceptional triples, which are $o(n^2)$ by Theorem 1.
 
-This deduction is a written consequence of the Lean theorems. In particular, if the unrestricted assertion in Theorem 4 holds, there are $o_k(n^2)$ lines with four or more marks. For the latter conclusion use disjointness of the parts. With four marks, not all four triples can be internal unless all four marks belong to the same part.
+This deduction is a written consequence of the Lean theorems. In particular, if the unrestricted assertion in Theorem 4 holds, there are $o_(k) (n^2)$ lines with four or more marks. For the latter conclusion use disjointness of the parts. With four marks, not all four triples can be internal unless all four marks belong to the same part.
 
 == Earlier work used here
 The companion notes _Two endpoints_, _One endpoint_ and _Local pairs_ give the interpolation, fixed-pivot and sampling arguments used below. The proof of complete-record capture strengthens two steps of #web(repo+"pull/262804")[CongressionalInsights’ work on Green R5.H3]. We give the changes in detail, citing that work for the earlier inputs. All the Lean dependencies are reproduced with credits.
@@ -185,7 +185,7 @@ Suppose $F,H$ are nonzero of degree at most two and both vanish at more than $5k
 We use the elementary fact that a degree-$d$ polynomial vanishing identically on the rays from one point to more than $(d+1)k$ marks is zero. Indeed, for a nonzero polynomial each distinct full line of vanishing contributes a distinct linear factor. The Lean proof alternatively takes a transverse cut and counts roots, allowing an extra parallel direction.
 
 Take a common marked zero $b$ and form the quartic
-$ Q_b(x)=H(x) F(2x-b)-F(x) H(2x-b) . $
+$ Q_(b) (x)=H(x) F(2x-b)-F(x) H(2x-b) . $
 Along the line $x=b+t(c-b)$ for any common marked zero $c$, the two restrictions of $F,H$ vanish at $t=0,1$. Both are multiples of $t(t-1)$, allowing multiplier zero. Since $2x-b$ corresponds to $2t$, the quartic vanishes identically along all these lines and therefore everywhere.
 
 If $F(x)=0$ and $H(x)!=0$, then $F(2x-b)=0$ for every such $b$. We obtain three distinct zeros of $F$ at $b,x,2x-b$ on each of the lines through $x$ and $b$. This forces $F=0$, a contradiction. Interchange $F,H$ for the reverse implication. #ending
@@ -216,13 +216,13 @@ Either many pivots pass the vanishing test and the preceding argument finishes t
 After seven steps the space has dimension zero. The initial dimension was at most six. The extra step ensures a nonempty frame even if the dimension vanished early. The number of steps and all density losses depend only on the fixed parameters.
 #pagebreak()
 = 7. Why the extra point is free
-For each surviving row we have fixed columns $bold(z)$ and corresponding pivots $p$ on $G$. In a motion with the columns fixed, write $u_j$ for the velocity of $x_j$ and $w$ for the tangent velocity of a particular pivot $p$. With $p=x_j+s_j(z_j-x_j)$, where $s_j$ and $1-s_j$ are nonzero, differentiating collinearity gives
+For each surviving row we have fixed columns $bold(z)$ and corresponding pivots $p$ on $G$. In a motion with the columns fixed, write $u_j$ for the velocity of $x_j$ and $w$ for the tangent velocity of a particular pivot $p$. With $p=x_j+s_(j) (z_j-x_j)$, where $s_j$ and $1-s_j$ are nonzero, differentiating collinearity gives
 $ [x_j-p,w]=s_j [x_j-p,u_j] . $
 Here brackets denote the plane determinant.
 
 Take a second motion $v$ with pivot velocity $w'$. The two pivot velocities are parallel by regularity on $G$. Set
-$ R_j(y)=([x_j-y,u_j],[x_j-y,v_j]), quad
-  Q_(i j)(y)=[R_i(y),R_j(y)] . $
+$ R_(j) (y)=([x_j-y,u_j],[x_j-y,v_j]), quad
+  Q_(i j)(y)=[R_(i) (y),R_(j) (y)] . $
 After multiplying by $s_i s_j$, the preceding equations give
 $ s_i s_j Q_(i j)(p)=[x_i-p,x_j-p] [w,w']=0 . $
 The quadratic $Q_(i j)$ vanishes at every chosen pivot. It also vanishes at $x_i$, without requiring that point to be on $G$. Section 6 therefore forces the polynomial itself to be zero.
@@ -268,7 +268,7 @@ on eight fixed curves of uniformly bounded degrees in a family of $Omega(n^5)$ o
 #mapref("GreenRecords.first_free, free_collect")
 
 == Transversality
-A join with a vertical carrier or with a tangency to a marked curve at one of its three points costs only $O_k(n^4)$ diagrams on these regular faces. This is #web(webbase+"#L8121-L8151")[the flat-face count]. Fixing the relevant regular point determines a vertical or tangent line, with at most $k$ choices of another point. Each resulting base has at most $n^3$ completions. The four near-face triples can all be moved into the base position.
+A join with a vertical carrier or with a tangency to a marked curve at one of its three points costs only $O_(k) (n^4)$ diagrams on these regular faces. This is #web(webbase+"#L8121-L8151")[the flat-face count]. Fixing the relevant regular point determines a vertical or tangent line, with at most $k$ choices of another point. Each resulting base has at most $n^3$ completions. The four near-face triples can all be moved into the base position.
 #pagebreak()
 = 10. The shared coefficient vector
 Write $nu_p$ for the normal at a regular mark, and $P(p,q,r)=nu_p dot (r-q)$. Each surviving join is transverse at its three marks. A speed assignment along the cycle of near-face joins matches on $(p,q,r)$ if its endpoint speeds $s,t$ obey
@@ -356,7 +356,7 @@ occupied by a record $(x,p,z)$ is $O(n^2/m)$. This follows by charging angular o
 #mapref("GreenRecords.economical_active")
 
 == First scale
-Fix a sufficiently large constant $m$. The keys with fewer than $k(k+3)$ records together account for $O_k(n^2/m)$ records, with constants also depending on the crossing bound. In each remaining key, each record can be extended to $k+3$ slots with distinct carriers through its pivot. Label the points within each block injectively by integers at most $m$. Retain a common word of labels for all these slots on a dense subtable.
+Fix a sufficiently large constant $m$. The keys with fewer than $k(k+3)$ records together account for $O_(k) (n^2/m)$ records, with constants also depending on the crossing bound. In each remaining key, each record can be extended to $k+3$ slots with distinct carriers through its pivot. Label the points within each block injectively by integers at most $m$. Retain a common word of labels for all these slots on a dense subtable.
 
 The entry in a fixed slot recovers the block and then its whole array. The pivot and either array determine the original record. Apply Lemma 5 to the base slot on the first side, and again to the opposite side on the retained records. Now a dense subtable has both endpoint roles on fixed bounded-degree curves.
 
@@ -386,7 +386,7 @@ Specifically, #lean("GreenFreeze.pivot_concentration") gives a nonzero polynomia
 $ S=Y inter setof(F=0), quad abs(S)>=n/(4 dot (4 C J)). $
 The bound on the degree depends only on $k,C,J$. The proof freezes a block of pivots and uses the same polynomial across all short angular windows at that block.
 
-Now $I_V(S)$ has size $Omega(n^2)$ by the preceding incidence inequality. No element of $S$ can occur as pivot. At least half the counted records use the same outer role for a mark of $S$. In those records we have the two controlled roles $S$ and $M$. Indeed $S$ has bounded crossings by its polynomial equation. So $S union M$ has bounded crossings too.
+Now $I_(V) (S)$ has size $Omega(n^2)$ by the preceding incidence inequality. No element of $S$ can occur as pivot. At least half the counted records use the same outer role for a mark of $S$. In those records we have the two controlled roles $S$ and $M$. Indeed $S$ has bounded crossings by its polynomial equation. So $S union M$ has bounded crossings too.
 
 Choose the cyclic order of roles making these two roles the outer ones. Section 14 gives one polynomial of degree at most three carrying $Omega(n^2)$ entire records on that subtable. The cyclic permutation preserves the three simultaneous vanishing conditions. Inverting it and including the subtable back into $T$ gives the required complete-record assertion.
 

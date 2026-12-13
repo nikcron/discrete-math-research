@@ -532,7 +532,7 @@ Each translate visits at most $O(e h+e^2)$ occupied rectangles. Here we may coun
 In any further visited rectangle the curve has a point of maximal first coordinate in the interior. Its partial derivative with respect to the second coordinate must vanish there, by the implicit function theorem. This derivative polynomial is nonzero. A univariate nonlinear irreducible real polynomial has no real root. Bézout thus gives at most $e(e-1)$ further visited rectangles.
 
 Charge one incidence per visited rectangle and translate. Any additional incidence in that rectangle for the same translate can be charged to a pair of distinct grid points in the rectangle, one being the first point. Every pair costs at most $e^2$ over all translates. Hence
-$ m abs(X)^2 <= O(n^2(e h+e^2)+e^2 h^2 ceil(abs(Y)/h)^4)
+$ m abs(X)^2 <= O(n^(2) (e h+e^2)+e^2 h^2 ceil(abs(Y)/h)^4)
               =O(e^2 n^(8/3)). $
 This proves Lemma 13. #ending
 

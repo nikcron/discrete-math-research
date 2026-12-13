@@ -87,7 +87,7 @@ For a fixed density of rich pairs above one half, the largest cubic in an extrem
 
 There is also a distribution law. As the denominator bound tends to infinity, the proportion of reduced fractions requiring a change to the first integer tends to $25709/810810$, about $3.17%$. The distribution is the same in every fixed subinterval.
 
-The geometric proof uses the companion notes and an external preprint on uniform Mordell–Lang. The #web(src)[Lean development] proves the arithmetic formula and limit under explicit geometric hypotheses. The analytic passage to a distribution is a written proof with #web(calcfile)[two exact counts].
+One proof uses a preprint on uniform Mordell–Lang. The #web("Circle-grids.pdf#page=19")[new two-grid argument] avoids this input. The #web(src)[Lean development] proves the arithmetic formula and limit under explicit geometric hypotheses. The analytic passage to a distribution is a written proof with #web(calcfile)[two exact counts].
 
 #v(5pt)
 #text(size:10pt,fill:muted)[Prepared with #sys.inputs.agent (#sys.inputs.model). The results are proposed for verification and do not claim independent priority for the qualitative theorem.]
@@ -104,7 +104,7 @@ Use the conventions of #web(green)[Green’s problem 69]. A rich pair is an orde
 The family is nonempty for large $n$. An order-$n$ subgroup of a smooth real cubic with a flex as origin gives $n^2-3n+O(1)$ rich ordered pairs and has no four collinear. All points can be put in an affine chart. The values of the minimum at any exceptional small indices are immaterial.
 
 Our object is
-$ Li_3(x)=liminf_(n->infinity)(m_(3) (n)-x n). #eq(1) $
+$ Li_(3) (x)=liminf_(n->infinity)(m_(3) (n)-x n). #eq(1) $
 It is unchanged if we ask for $delta n^2$ selected ordered triples of distinct collinear points, because at cap three the rich pair determines the third point uniquely.
 
 The leading fraction $x$ is the upper root of $x^2+(1-x)^2=delta$. See #web("Several-cubics.pdf")[Several cubics] and #web("Second-order.pdf")[Second-order bounds] for the interpretation of this leading term and other density ranges. Here we will use the stronger lower bound $m_(3) (n)>=ceil(x n+D)$ from #web(cap)[The rational lower bound at cap three].
@@ -127,7 +127,7 @@ $ W=cases(
 
 #theorem(1,"Rational lower limit",[
   For each such fraction,
-  $ Li_3(x)=W/t . $
+  $ Li_(3) (x)=W/t . $
   In fact $t m_(3) (n)-p n>=W$ eventually, with equality infinitely often.
 ])
 
@@ -141,7 +141,7 @@ The lower bound also holds when the maximum ranges just over irreducible plane c
 = 3. Examples and proof structure
 
 #align(center)[#table(columns:5,align:center,inset:(x:9pt,y:5pt),stroke:0.4pt+slate,
-  table.header([$x$],[$D$],[$z_0$],[$W$],[$Li_3(x)$]),
+  table.header([$x$],[$D$],[$z_0$],[$W$],[$Li_(3) (x)$]),
   [$13/14$],[$1$],[14],[15],[$15/14$],
   [$286/287$],[$281/190$],[425],[425],[$425/287$],
   [$45/47$],[$105/86$],[58],[59],[$59/47$],
@@ -235,7 +235,7 @@ Suppose there is a sequence of sizes tending to infinity with $z=t m_(3) (n)-p n
 
 + The #web("Several-cubics.pdf#page=5")[qualitative inverse theorem] for selected triples uses the Lean proof of #web(repo+"pull/286368")[\@CongressionalInsights].
 + Stability on finitely many cubics is used in the form of #web("Second-order.pdf#page=4")[Second-order bounds, Theorem 2], building on #web(nt+"#page=48")[Nempnett Thrubwell, §14 and Appendix A].
-+ The uniform torsion cover uses #web(hly)[Han, Luo and Yu, Theorem 1.1], a preprint, as explained in #web("Nine-points.pdf#page=9")[Nine shared points, §8].
++ The uniform torsion cover uses #web(hly)[Han, Luo and Yu, Theorem 1.1], a preprint, as explained in #web("Nine-points.pdf#page=9")[Nine shared points, §8]. Alternatively use #web("Circle-grids.pdf#page=19")[Counting grids, §§18–21], which gives the needed estimates by a direct Wronskian argument.
 
 By #web(roundnote+"#page=5")[Integer rounding, §§4–7] and #web(cap+"#page=3")[Cap three, §§2–3], the extremal sets admit two distinct smooth or acnodal cubics $E,F$ with closed cosets. Let $m,l$ count the marks in those cosets and put
 $ a=m+h, quad b=l+j, quad n=m+l-s+r. $
@@ -335,7 +335,7 @@ These orders satisfy (3) with $z=W$. Use #web(one+"#page=2")[Nine intersections 
 Again $n=m+l-9$ and the largest cubic size is $m$ for large orders. By #web(one+"#page=17")[the exact count in that paper], we have
 $ R>=m^2+l^2-3n-l-74. $
 Using (13), we now obtain
-$ t^2(R-delta n^2) >= (err(W)-q t)n \
+$ t^(2) (R-delta n^2) >= (err(W)-q t)n \
    + W^2+(9t-W)^2-t(9t-W)-74t^2. $
 The coefficient of $n$ is 22. In fact for any integer $z$ on a line of this kind with $err(z)>q t$, the same argument gives the required count once $n>=75t^2$, since $v^2-t v>=-t^2/4$.
 
@@ -368,8 +368,8 @@ From these assumptions Lean proves the eventual lower bound and arbitrarily late
 = 14. Letting the fraction vary
 
 Define the integer shift $J=W-z_0$ and the scaled excess
-$ X=t(Li_3(x)-D)=J+U, quad U=ceil(t D)-t D in [0,1). $
-For $t>1200$, #web(flex+"#page=16")[the rational rounding theorem for line cap four] gives $Li_4(x)=z_0/t$. Indeed $p n$ ranges over every residue modulo $t$, and $m_(4) (n)=ceil(x n+D)$ eventually. Thus $J$ is $t$ times the difference of the two lower limits. The #web("Gap-law.pdf")[gap distribution at a single fixed fraction] concerns a different question, comparing the counts at the same size $n$.
+$ X=t(Li_(3) (x)-D)=J+U, quad U=ceil(t D)-t D in [0,1). $
+For $t>1200$, #web(flex+"#page=16")[the rational rounding theorem for line cap four] gives $Li_(4) (x)=z_0/t$. Indeed $p n$ ranges over every residue modulo $t$, and $m_(4) (n)=ceil(x n+D)$ eventually. Thus $J$ is $t$ times the difference of the two lower limits. The #web("Gap-law.pdf")[gap distribution at a single fixed fraction] concerns a different question, comparing the counts at the same size $n$.
 
 #theorem(5,"Distribution over rational fractions",[
   For reduced fractions in any interval $I subset.eq (1/2,1)$ of positive length, with denominator at most $N$, the limiting probabilities are
@@ -378,7 +378,7 @@ For $t>1200$, #web(flex+"#page=16")[the rational rounding theorem for line cap f
 ])
 
 More precisely, for $i=0,1,2$ and an interval $A subset.eq [0,1)$, the count of $x in I$ with $J=i,U in A$ equals the total number of fractions in $I$ times the corresponding probability in (14) times $abs(A)$, with error
-$ O_epsilon(N^(5/3+epsilon)) $
+$ O_(epsilon) (N^(5/3+epsilon)) $
 for every $epsilon>0$. The error is uniform over both intervals.
 
 The distribution proof uses just the arithmetic of (2). In particular that proof applies unconditionally to the explicit integer function defined there, before interpreting it in terms of planar point sets.
@@ -389,7 +389,7 @@ The distribution proof uses just the arithmetic of (2). In particular that proof
 There is a finer result when sampling reduced fractions with denominator exactly $t$. Write $d=gcd(t,1430)$.
 
 #theorem(6,"Denominator classes",[
-  Use the following two tail weights for $J$. The count of $x in I$ with either indicated event and $U in A$ equals the total number of reduced fractions in $I$ of denominator $t$, times the corresponding weight and $abs(A)$, up to $O_epsilon(t^(2/3+epsilon))$ uniformly.
+  Use the following two tail weights for $J$. The count of $x in I$ with either indicated event and $U in A$ equals the total number of reduced fractions in $I$ of denominator $t$, times the corresponding weight and $abs(A)$, up to $O_(epsilon) (t^(2/3+epsilon))$ uniformly.
 ])
 
 #align(center)[#table(columns:3,align:(left,center,center),inset:(x:11pt,y:5pt),stroke:0.4pt+slate,
@@ -419,7 +419,7 @@ $ F(q)=t D=3t/2-(6t q)/(t-2q) . $
 Fix $q$ modulo $M$. The event that $ceil(F(q)) equiv z mod M$ and $U in A$ is just the event that the fractional part of $F(q)/M$ belongs to the circular arc $(z-A)/M$ of length $abs(A)/M$. Include its endpoints according to the given interval convention.
 
 #lemma(7,"Uniformity of the phase",[
-  In any fixed residue class of $q mod M$, restrict $q$ by $x in I$ and $gcd(t,q)=1$. For any arc $B$ of the unit circle the count with $F(q)/M mod 1 in B$ differs from $abs(B)$ times the count without this condition by $O_epsilon(t^(2/3+epsilon))$, uniformly in both intervals and the residue class.
+  In any fixed residue class of $q mod M$, restrict $q$ by $x in I$ and $gcd(t,q)=1$. For any arc $B$ of the unit circle the count with $F(q)/M mod 1 in B$ differs from $abs(B)$ times the count without this condition by $O_(epsilon) (t^(2/3+epsilon))$, uniformly in both intervals and the residue class.
 ])
 
 It suffices first to count on an arithmetic progression $q=q_*+M b j$ for any positive integer $b$. We will impose coprimality at the end. Split into intervals
@@ -452,13 +452,13 @@ This follows by integrating the exponential over each interval. The convolutions
 $ eta (1+Y t/b)+sqrt(t/Y) sum_(h>=1) h^(-1/2) min(1,(eta h)^(-2)) $
 $ << t^(2/3)+sqrt(t/(Y eta)) << t^(2/3). $
 
-Finally use inclusion-exclusion over divisors $b$ of $t$ prime to $M$. A residue class of $q$ sharing a prime of $M$ with $t$ is empty under the coprimality condition. Otherwise $b divides q$ selects one progression of step $M b$. The number of divisors of $t$ is $O_epsilon(t^epsilon)$ for every $epsilon>0$. Indeed $a+1<=p^(epsilon a)$ for every $a>=0$ at all sufficiently large primes, and the finitely many remaining primes cost a bounded factor. Thus the divisors and the dyadic logarithm are absorbed in $t^epsilon$. This proves Lemma 7. #ending
+Finally use inclusion-exclusion over divisors $b$ of $t$ prime to $M$. A residue class of $q$ sharing a prime of $M$ with $t$ is empty under the coprimality condition. Otherwise $b divides q$ selects one progression of step $M b$. The number of divisors of $t$ is $O_(epsilon) (t^epsilon)$ for every $epsilon>0$. Indeed $a+1<=p^(epsilon a)$ for every $a>=0$ at all sufficiently large primes, and the finitely many remaining primes cost a bounded factor. Thus the divisors and the dyadic logarithm are absorbed in $t^epsilon$. This proves Lemma 7. #ending
 
 #pagebreak()
 = 19. The local probability spaces
 
 At fixed $t$ use the uniform distribution on residues of $q mod M$ such that $gcd(q,t,M)=1$, and put $p=t-q$. Indeed each allowed class contains
-$ (abs(I)t)/M product_(ell divides t, ell " prime", ell divides.not M) (1-1/ell)+O_epsilon(t^epsilon) $
+$ (abs(I)t)/M product_(ell divides t, ell " prime", ell divides.not M) (1-1/ell)+O_(epsilon) (t^epsilon) $
 terms before the phase restriction, by the same inclusion-exclusion. Lemma 7 makes $z_0 mod M$ an additional independent uniform residue, and $U$ independent uniform on $[0,1)$, up to the count errors of Theorem 6.
 
 For the cumulative count with $t<=N$, the base probability space instead consists of uniform pairs $p,q mod M$ with $gcd(p,q,M)=1$. To check this, count points $(p,q)$ in the triangle
@@ -467,7 +467,7 @@ It has area $abs(I) N^2/2$. In any primitive residue pair, inclusion-exclusion o
 $ 1/M^2 product_(ell " prime", ell divides.not M)(1-1/ell^2). $
 The error is $O(N log(2N))$, since counting on a grid of step $M b$ costs $O(N/b+1)$ boundary squares, and truncation of the absolutely convergent main series costs $O(N)$. This also proves positivity of the main density.
 
-Summing the error of Lemma 7 over the denominators gives $O_epsilon(N^(5/3+epsilon))$. Hence in this second probability space too we may adjoin a uniform $z_0$ and independent uniform $U$. The exceptions with $q=1$ contribute at most $N$ terms. For the assertion on $phi(t)$ in §15 use $t/phi(t)<=2^(omega(t))$, bounded by the number of divisors, where $omega$ counts distinct prime factors.
+Summing the error of Lemma 7 over the denominators gives $O_(epsilon) (N^(5/3+epsilon))$. Hence in this second probability space too we may adjoin a uniform $z_0$ and independent uniform $U$. The exceptions with $q=1$ contribute at most $N$ terms. For the assertion on $phi(t)$ in §15 use $t/phi(t)<=2^(omega(t))$, bounded by the number of divisors, where $omega$ counts distinct prime factors.
 
 #pagebreak()
 = 20. The finite count

@@ -211,7 +211,7 @@ The use of the group law and both cited results here is outside the Lean verific
 We give a second proof of a linear bound in the setting of Theorem 1. Its constants will be weaker. It uses neither the angular interval decomposition in Lemma 6 nor a theorem forcing a whole triangular grid to lie on a cubic.
 
 At a crossing $v$ of $r_v>=2$ lines put a _flag_ on each incident line pointing in each of the two directions of time. Let $D$ be the set of flags. Each pair of lines crosses once, so
-$ abs(D)=sum_v 2r_v, quad sum_v r_v(r_v-1)=n(n-1) . $
+$ abs(D)=sum_v 2r_v, quad sum_v r_(v) (r_v-1)=n(n-1) . $
 In particular $n^2<=k abs(D)+n$.
 
 #fig(140pt,{

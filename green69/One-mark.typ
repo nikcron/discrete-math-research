@@ -136,12 +136,12 @@ A *simple table* of records $(Y,P,Z)$ has at most one record on any given carrie
 
 #lemma(5,[Weighted pairs])[
 Suppose the first and last roles each have at most $M>=1$ available marks. For arbitrary nonzero real weights $s_Y,t_Z$ the number of records of a simple table with $P in F$ and
-$ s_Y(Y-P)=t_Z(Z-P) #eqn(6) $
+$ s_(Y) (Y-P)=t_(Z) (Z-P) #eqn(6) $
 is $≲_d M^(5/3)$. The pivot set may have any size.
 ]
 
 #labelt[Proof.] Let $H$ be the homogeneous equation of the cone over $F$ in three variables. Lift the two lists of ends to
-$ U_Y=s_Y(Y,1), quad V_Z=t_Z(Z,1). $
+$ U_Y=s_(Y) (Y,1), quad V_Z=t_(Z) (Z,1). $
 Each list still has distinct points. On any counted record $s_Y!=t_Z$, since $Y!=Z$. Equation (6) gives
 $ U_Y-V_Z=(s_Y-t_Z)(P,1), quad H(U_Y-V_Z)=0. #eqn(7) $
 
@@ -244,11 +244,11 @@ For each arc group take a closed subinterval of its arc containing the pivots, w
 Call a block crossed by a line if its subinterval meets the line. Count every point-cell block as crossed by every line. The crossing count for any given line is at most $J=(2d)^b$ for an absolute $b$, by Bézout, disjointness and the number of point cells. This convention handles the singularities without any regularity assumption on the actual records.
 #pagebreak()
 = 9. Controlling angular displacement
-For each block $B$ and mark $Y$, count the other marks $U$ such that at least one of the verticals at $Y,U$ and the joining line $Y U$ crosses $B$. Write $N_B(Y)$ for this set. Then
-$ sum_(B,Y) abs(N_B(Y)) <= 3 J n^2. $
+For each block $B$ and mark $Y$, count the other marks $U$ such that at least one of the verticals at $Y,U$ and the joining line $Y U$ crosses $B$. Write $N_(B) (Y)$ for this set. Then
+$ sum_(B,Y) abs(N_(B) (Y)) <= 3 J n^2. $
 Call the pair $(B,Y)$ crowded if the count is greater than $12J m/rho$. There are at most $rho n^2/(4m)$ crowded pairs. At each, $Y$ occurs as first end at most $m$ times and as last end at most $m$ times, since $Y$ and the pivot determine the record. Discard these records. At least $R/2$ remain.
 
-Order all marks in a block by the real slopes from its anchor. These slopes are distinct. For each surviving record $(Y,P,Z)$, any mark $U$ strictly between its ends in that order belongs to $N_B(Y) union N_B(Z)$.
+Order all marks in a block by the real slopes from its anchor. These slopes are distinct. For each surviving record $(Y,P,Z)$, any mark $U$ strictly between its ends in that order belongs to $N_(B) (Y) union N_(B) (Z)$.
 
 Indeed, suppose the opposite. Move the anchor continuously along its arc to $P$. The three slopes stay finite and each comparison with $U$ stays strict, because the two joining lines and all three verticals avoid the arc segment. Yet the slopes of $Y,Z$ become equal at $P$, an impossibility. For a point-cell block all marks other than the mark itself are counted in $N_B$ by convention.
 

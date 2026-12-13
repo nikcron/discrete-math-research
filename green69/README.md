@@ -10,6 +10,12 @@ For the sharp bounds start with [Several cubics](Several-cubics.pdf) and [Second
 
 The [revised qualitative proof](GreenCandidate.lean) is based on [@CongressionalInsights’ proof in PR 286368](https://github.com/lefttosolve2/open-math-agents/pull/286368). Start with [the revision guide](Revision.md) and [the verification instructions](../verification/README.md). The common verifier builds every result from the released sources. The topic-specific logs are historical records. The project size check is separate from Lean's kernel checks.
 
+### Counting on real cubic groups
+
+[Counting grids on real cubic groups](Circle-grids.pdf) gives a new route to the rational lower limits below. On an irreducible correspondence of bidegrees at most $d$, outside the case of a translated algebraic subgroup, the number of grid pairs is $O_d(\log^6(2N))$ for any two real subgroup cosets of sizes at most $N$. The offsets can be arbitrary. The proof uses derivatives of the angle coordinates and a common bound for Wronskian zeros. At cap three, §§18–21 use this to avoid the uniform Mordell–Lang preprint in the lower-limit argument.
+
+For three or more grids there is a separate argument via [Binyamini, Novikov and Zak](https://annals.math.princeton.edu/2024/199-2/p05) and [Peterzil and Starchenko](https://ems.press/journals/lem/articles/15704). For three pairwise distinct plane cubics it gives an upper bound of $198^2$ times the sum of the three pairwise gcds of the orders, plus a polylogarithmic remainder. Sections 22–24 specify which earlier results admit this alternative. Some sharper error terms still use the additional uniformity. These are **written proofs**, including the zero-counting and uniformity steps.
+
 ### Rational fractions at line cap three
 
 [Rational lower limits at line cap three](Rational-limit.pdf) gives a proposed exact formula for the lower limit of $m_3(n)-xn$ for **every rational** $1/2<x<1$ at density $x^2+(1-x)^2$. Write $x=p/(p+q)$ in lowest terms, $t=p+q$ and $D=3/2-6q/(p-q)$. Starting with $z_0=\lceil tD\rceil$, test at most three consecutive integers by the divisibilities on page 3. For $q\ge2$, the answer is the first passing integer divided by $t$. For $q=1$ the answer is $z_0/t$, except at $13/14$ where it is $15/14$.
