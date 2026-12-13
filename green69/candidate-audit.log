@@ -1,0 +1,30 @@
+OMA guard: ok
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardTriple.Complete.Cut.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardTriple.Complete.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OrchardRoots.Sections.Strong : ℕ → Prop :=
+fun k =>
+  ∀ (C : ℕ),
+    0 < C →
+      ∃ M N,
+        0 < M ∧
+          ∀ {A : Finset OrchardRoots.Motion.P} {T : Finset OrchardRoots.Motion.Line} {p : OrchardRoots.Motion.Marks},
+            N ≤ A.card →
+              Green69.AtMostOnLine k A →
+                OrchardRoots.Motion.Marked A T p → A.card ^ 2 ≤ C * T.card → OrchardRoots.Sections.Loaded A T M
+def OrchardRoots.Sections.Loaded : Finset OrchardRoots.Motion.P → Finset OrchardRoots.Motion.Line → ℕ → Prop :=
+fun A T M =>
+  ∃ G,
+    Irreducible G ∧
+      MvPolynomial.totalDegree G = 3 ∧ ∃ U ⊆ T, A.card ^ 2 ≤ M * U.card ∧ ∀ l ∈ U, OrchardRoots.Sections.Contains A G l
+def OrchardRoots.Sections.Contains : Finset OrchardRoots.Motion.P →
+  OrchardRoots.Motion.Curve → OrchardRoots.Motion.Line → Prop :=
+fun A F l => ∀ x ∈ A, x ∈ l → OrchardRoots.Motion.value F x = 0
+OMA.solution (k : ℕ) (δ : ℝ) :
+  0 < δ →
+    ∃ c,
+      0 < c ∧
+        ∀ (A : Finset (ℝ × ℝ)),
+          Green69.AtMostOnLine k A →
+            δ * ↑A.card ^ 2 ≤ ↑(Green69.numPairsWithThird A) → ∃ S ⊆ A, c * ↑A.card ≤ ↑S.card ∧ Green69.OnCubic S
+replaying GreenCandidate

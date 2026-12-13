@@ -1,0 +1,13 @@
+logs/1797102676497044864-FourthMomentAudit
+information {'column': 0, 'line': 769} 'GreenRatios.energy_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 770} 'GreenRatios.energy_slope' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 771} 'GreenRatios.total_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 772} 'GreenRatios.center_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 773} 'GreenRatios.joint_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 774} 'GreenRatios.label_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 775} 'GreenRatios.rectangles' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 776} 'GreenRatios.bound_excess' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 777} 'GreenRatios.divide_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 778} 'GreenRatios.fourth_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 779} 'GreenRatios.local_fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 780} 'GreenRatios.local_lists' depends on axioms: [propext, Classical.choice, Quot.sound]

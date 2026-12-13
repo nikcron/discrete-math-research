@@ -1,0 +1,7 @@
+The three root intervals have opposite endpoint signs.
+69 distinct affine points in increasing order of x+y.
+Cubic counts 54 24 shared 9
+Determinants tested 52394 zero 535 nonzero 51859
+No four collinear. Ordered rich pairs 3210
+Triple lines on first, second, both 460 85 10
+All triples agree with the two cyclic orders.

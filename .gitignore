@@ -1,0 +1,8 @@
+*.olean
+*.ilean
+.lake/
+__pycache__/
+.venv/
+permutations/lower
+permutations/moments
+permutations/upper

@@ -1,0 +1,212 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+SixLines.lean SHA256 e42908caebc4a1465451927ef5624d0ae7285ea044c09132aafa8856e9087785
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'OrchardSix.axes_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.axis_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.axis_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.higher_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.twelve' depends on axioms: [propext]
+'OrchardSix.Size.triple_pos' does not depend on any axioms
+'OrchardSix.Size.primitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.cube_root' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.cube_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.cube_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.cube_nz' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.h_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.t_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.mem_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.mem_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.t_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.from_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.from_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.circle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.axis_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.axis_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.not_short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.no_flex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.i_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.minus_fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.neg_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.rotate_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.complete_H' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.complete_T' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.square_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.opposite_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.coprime' depends on axioms: [propext, Quot.sound]
+'OrchardSix.Size.move_equation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.no_axis_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.has_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.ordinate_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.ordinate_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.ordinate_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.show_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.red_shows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.blue_shows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.white_shows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Shows.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Shows.equal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.on_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Shows.determinant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Shows.area_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Shows.line_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.chord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.chord_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.chord_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.against_axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.red_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.blue_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.white_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.a_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.b_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.w_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.red_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.blue_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.white_inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.red_coord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.size_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.size_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.size_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.red_blue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.white_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.white_blue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.AB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.AW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.BW' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.marks_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chords.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.red_chords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.blue_chords' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.one_blue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.one_white' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.white_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.cap_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.cap_six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Rich.symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.swap_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.split_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.partition_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.sum_edges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.small_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.through_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.through_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.through_red' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.through_blue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.card_three_of_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.power_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.first_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.second_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Size.square_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.section_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.section_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.long_rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.sections_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.long_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.partner_line' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.partner_not' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.flex_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.flex_pow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.flex_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.partner_nonflex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.three_rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.mixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.WB_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.WA_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.short_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.short_rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.AB_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.WW_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.AA_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.BB_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.total_rich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.den_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Shows.on_graph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.on_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.off_B' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.off_W' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.graph_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.small_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.eliminate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.den_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.along_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.along_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.along_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Ten.add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Ten.mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.ten' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.repr_cubic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.cubic_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.equation_deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.equation_eval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.equation_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.cubic_A' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.cubic_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.rich_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.Chart.line_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.six_lines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardSix.infinite_exception' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OrchardSix.axes : Finset ℂ :=
+Polynomial.nthRootsFinset 3 (-1)
+def OrchardSix.Size.H : OrchardSix.Size → Finset ℂ :=
+fun D => Polynomial.nthRootsFinset (3 * D.g) 1
+def OrchardSix.Size.T : OrchardSix.Size → Finset ℂ :=
+fun D => Polynomial.nthRootsFinset D.g D.ζ
+structure OrchardSix.Chart (D : OrchardSix.Size) : Type
+number of parameters: 1
+fields:
+  OrchardSix.Chart.a : ℝ
+  OrchardSix.Chart.ne : self.a ≠ 0
+  OrchardSix.Chart.good : ∀ t ∈ D.H, OrchardSix.form self.a t ≠ 0
+constructor:
+  OrchardSix.Chart.mk {D : OrchardSix.Size} (a : ℝ) (ne : a ≠ 0) (good : ∀ t ∈ D.H, OrchardSix.form a t ≠ 0) :
+    OrchardSix.Chart D
+def OrchardSix.draw : ℝ → ℂ → ℂ → OrchardSix.Pt :=
+fun a t z => (((1 - t) / OrchardSix.form a t).re, (z / OrchardSix.form a t).re)
+def OrchardSix.Chart.red : {D : OrchardSix.Size} → OrchardSix.Chart D → ℂ → OrchardSix.Pt :=
+fun {D} R t => OrchardSix.draw R.a t (OrchardSix.ordinate t)
+def OrchardSix.Chart.blue : {D : OrchardSix.Size} → OrchardSix.Chart D → ℂ → OrchardSix.Pt :=
+fun {D} R t => OrchardSix.draw R.a t (-OrchardSix.ordinate t)
+def OrchardSix.Chart.white : {D : OrchardSix.Size} → OrchardSix.Chart D → ℂ → OrchardSix.Pt :=
+fun {D} R t => OrchardSix.draw R.a t 0
+def OrchardSix.Chart.marks : {D : OrchardSix.Size} → OrchardSix.Chart D → Finset OrchardSix.Pt :=
+fun {D} R => R.A ∪ R.B ∪ R.W
+def OrchardSix.edges : Finset OrchardSix.Pt →
+  Finset OrchardSix.Pt → Finset OrchardSix.Pt → Finset (OrchardSix.Pt × OrchardSix.Pt) :=
+fun K A B => {p ∈ A ×ˢ B | OrchardSix.Rich K p.1 p.2}
+def OrchardSix.Rich : Finset OrchardSix.Pt → OrchardSix.Pt → OrchardSix.Pt → Prop :=
+fun K p q => p ≠ q ∧ ∃ r ∈ K, r ≠ p ∧ r ≠ q ∧ r ∈ line[ℝ, p, q]
+def OrchardSix.OnGraph : ℝ → OrchardSix.Pt → Prop :=
+fun k p => OrchardSix.num k p.1 - OrchardSix.den k p.1 * p.2 = 0
+OrchardSix.Size.no_axis_pair (D : OrchardSix.Size) {c t u : ℂ} (ht : t ∈ D.T) (hu : u ∈ D.T) (hc : c ∈ OrchardSix.axes)
+  (h : OrchardSix.pairEq t u c = 0) : t = u
+OrchardSix.Chart.cap_six {D : OrchardSix.Size} (R : OrchardSix.Chart D) {S : Finset OrchardSix.Pt} (sub : S ⊆ R.marks)
+  (col : Collinear ℝ ↑S) : S.card ≤ 6
+OrchardSix.Chart.long_size {D : OrchardSix.Size} (R : OrchardSix.Chart D) : 9 * D.g ≤ 2 * R.longPairs.card
+OrchardSix.Chart.AB_size {D : OrchardSix.Size} (R : OrchardSix.Chart D) :
+  15 * D.g ≤ 2 * (OrchardSix.edges R.marks R.A R.B).card
+OrchardSix.Chart.total_rich {D : OrchardSix.Size} (R : OrchardSix.Chart D) :
+  10 * D.g ^ 2 + 15 * D.g + 30 ≤ (OrchardSix.edges R.marks R.marks R.marks).card
+OrchardSix.cubic_rigidity {p : OrchardSix.PlanePoly} {k : ℝ} (hk : 0 < k) (pn : p ≠ 0)
+  (deg : MvPolynomial.totalDegree p ≤ 3) {S : Finset OrchardSix.Pt} (ne : 9 < S.card)
+  (onE : ∀ q ∈ S, OrchardSix.OnGraph k q) (onP : ∀ q ∈ S, OrchardSix.evP p q.1 q.2 = 0) (q : OrchardSix.Pt) :
+  OrchardSix.evP p q.1 q.2 = 0 → OrchardSix.OnGraph k q
+OrchardSix.Chart.cubic_cap {D : OrchardSix.Size} (R : OrchardSix.Chart D) {S : Finset OrchardSix.Pt} (hs : S ⊆ R.marks)
+  (hc : Green69.OnCubic S) : S.card ≤ 3 * D.g
+OrchardSix.six_lines (g : ℕ) (gp : 0 < g) (gd : 12 ∣ g) :
+  ∃ S,
+    S.card = 4 * g + 3 ∧
+      Green69.AtMostOnLine 6 S ∧
+        10 * g ^ 2 + 15 * g + 30 ≤ Green69.numPairsWithThird S ∧
+          (∃ A ⊆ S, A.card = 3 * g ∧ Green69.OnCubic A) ∧ ∀ A ⊆ S, Green69.OnCubic A → A.card ≤ 3 * g
+OrchardSix.infinite_exception (N : ℕ) :
+  ∃ S,
+    N < S.card ∧
+      Green69.AtMostOnLine 6 S ∧
+        5 / 8 * ↑S.card ^ 2 < ↑(Green69.numPairsWithThird S) ∧
+          ∀ A ⊆ S, Green69.OnCubic A → ↑A.card < ⌈3 / 4 * ↑S.card - 3 / 2⌉
+Checked 147 declarations
+replaying SixLines
+Kernel replay passed

@@ -1,0 +1,15 @@
+Orders 11, 10. Union 12, common 9.
+  Common triples 8, total 19, rich ordered pairs 114.
+  Shared indices [(0, 0), (1, 1), (2, 6), (3, 7), (4, 8), (7, 2), (8, 3), (9, 4), (10, 9)]
+Orders 10, 10. Union 11, common 9.
+  Common triples 8, total 16, rich ordered pairs 96.
+  Shared indices [(0, 0), (1, 1), (2, 6), (3, 7), (4, 8), (6, 2), (7, 3), (8, 4), (9, 9)]
+Orders 10, 13. Union 14, common 9.
+  Common triples 8, total 26, rich ordered pairs 156.
+  Shared indices [(0, 0), (1, 1), (2, 4), (3, 5), (4, 6), (6, 7), (7, 8), (8, 9), (9, 12)]
+All checks passed for both real embeddings of each quadratic field.
+Order 220. Verified [20]Q = -A with exact order by separation.
+Order 110. Verified [11]Q = -A with exact order by separation.
+Checked all 21311 joining lines between exclusive points.
+321 points. No mixed triples, hence no four collinear.
+Rich ordered pairs 59466

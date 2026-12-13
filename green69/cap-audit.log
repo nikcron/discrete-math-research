@@ -1,0 +1,133 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+CapThree.lean SHA256 9d5026ad138d69453019bd2f34240355fe956849b466adba8fe3b4c6dd0d1b0b
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'GreenThree.identity_one' depends on axioms: [propext, Quot.sound]
+'GreenThree.identity_two' depends on axioms: [propext, Quot.sound]
+'GreenThree.Edits.few_edits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.comparable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.large_q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.paid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.surplus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.no_extra' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.no_holes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.Edits.many_shared' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.last_cases' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.second_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.only_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.aligned_center' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.tangent_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.tangent_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.tangent_expands' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.ninth' depends on axioms: [propext]
+'GreenThree.nine_order' depends on axioms: [propext]
+'GreenThree.entire_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.opposite' depends on axioms: [propext]
+'GreenThree.Labels.exclude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenThree.cap_three_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+def GreenThree.need : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ :=
+fun p q s r h j =>
+  3 * (p + q) ^ 2 - 2 * (p ^ 2 + q ^ 2) * (s - r + j) + (3 * p * (p + q) - 2 * (p ^ 2 + q ^ 2)) * h +
+    3 * q * (p + q) * j
+def GreenThree.room : ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ → ℤ :=
+fun p q s r h j w => (3 * (p - q) - 12 * q) * (p + q) - 2 * (p - q) * (p * (s - r + j) - q * h + (p + q) * w)
+structure GreenThree.Edits (p q s r h j w : ℤ) : Prop
+number of parameters: 7
+fields:
+  GreenThree.Edits.qpos : 0 < q
+  GreenThree.Edits.gap : q < p
+  GreenThree.Edits.s0 : 0 ≤ s
+  GreenThree.Edits.s9 : s ≤ 9
+  GreenThree.Edits.r0 : 0 ≤ r
+  GreenThree.Edits.h0 : 0 ≤ h
+  GreenThree.Edits.j0 : 0 ≤ j
+  GreenThree.Edits.w0 : 0 ≤ w
+  GreenThree.Edits.fail : 0 < GreenThree.room p q s r h j w
+constructor:
+  GreenThree.Edits.mk {p q s r h j w : ℤ} (qpos : 0 < q) (gap : q < p) (s0 : 0 ≤ s) (s9 : s ≤ 9) (r0 : 0 ≤ r)
+    (h0 : 0 ≤ h) (j0 : 0 ≤ j) (w0 : 0 ≤ w) (fail : 0 < GreenThree.room p q s r h j w) : GreenThree.Edits p q s r h j w
+def GreenThree.catalogue : ℤ → ℤ → ℤ → ℤ → Prop :=
+fun o c z b =>
+  z = 0 ∧ b = 0 ∧ (o ≤ 4 ∧ c = 0 ∨ o ≤ 3 ∧ c ≤ 1 ∨ o = 0 ∧ c ≤ 2) ∨
+    z ≤ 1 ∧ b = 0 ∧ (o ≤ 3 ∧ c = 0 ∨ o ≤ 1 ∧ c ≤ 1) ∨ z ≤ 1 ∧ b ≤ 1 ∧ o = 0 ∧ c = 0
+structure GreenThree.Budgets (p q s r h j w o c z b : ℤ) (full both : Prop) : Prop
+number of parameters: 13
+fields:
+  GreenThree.Budgets.types : GreenThree.catalogue o c z b
+  GreenThree.Budgets.centers : o ≤ r
+  GreenThree.Budgets.general : GreenThree.need p q s r h j ≤ (p + q) * (6 * (o + 2 * c + z + b))
+  GreenThree.Budgets.single : q = 1 → GreenThree.need p q s r h j ≤ (p + q) * (6 * (o + c + z + b))
+  GreenThree.Budgets.tight : q = 1 → w = 0 → h = 0 → GreenThree.need p q s r h j ≤ (p + q) * (6 * o + 3 * c + 6 * b)
+  GreenThree.Budgets.half : q = 1 →
+      w = 0 → h = 0 → ¬full → GreenThree.need p q s r h j ≤ (p + q) * (3 * o + 3 * c + 6 * b)
+  GreenThree.Budgets.triple : ¬both → o ≤ 3 ∧ (o = 3 → c = 0)
+constructor:
+  GreenThree.Budgets.mk {p q s r h j w o c z b : ℤ} {full both : Prop} (types : GreenThree.catalogue o c z b)
+    (centers : o ≤ r) (general : GreenThree.need p q s r h j ≤ (p + q) * (6 * (o + 2 * c + z + b)))
+    (single : q = 1 → GreenThree.need p q s r h j ≤ (p + q) * (6 * (o + c + z + b)))
+    (tight : q = 1 → w = 0 → h = 0 → GreenThree.need p q s r h j ≤ (p + q) * (6 * o + 3 * c + 6 * b))
+    (half : q = 1 → w = 0 → h = 0 → ¬full → GreenThree.need p q s r h j ≤ (p + q) * (3 * o + 3 * c + 6 * b))
+    (triple : ¬both → o ≤ 3 ∧ (o = 3 → c = 0)) : GreenThree.Budgets p q s r h j w o c z b full both
+def GreenThree.compatible : {G : Type} → [AddCommGroup G] → G → G → Prop :=
+fun {G} [AddCommGroup G] s u => u = s ∨ u + 2 • s = 0 ∨ 2 • u + s = 0
+structure GreenThree.Labels (G : Type) [AddCommGroup G] (s : ℤ) (both : Prop) : Type
+number of parameters: 4
+fields:
+  GreenThree.Labels.z : G
+  GreenThree.Labels.H : AddSubgroup G
+  GreenThree.Labels.T : AddSubgroup G
+  GreenThree.Labels.nine : Nat.card ↥self.T = 9
+  GreenThree.Labels.tor : ∀ (t : G), 9 • t = 0 → t ∈ self.T
+  GreenThree.Labels.closed : 3 • self.z ∈ self.H
+  GreenThree.Labels.diff : ∀ (t : G), 3 • t = 0 → t ∈ self.H
+  GreenThree.Labels.missing : ∃ t, 3 • t = 0 ∧ t - self.z ∉ self.H
+  GreenThree.Labels.opp : both → ∃ u v, u - self.z ∈ self.H ∧ v - self.z ∈ self.H ∧ 3 • (u + v) = 0
+  GreenThree.Labels.S : Finset G
+  GreenThree.Labels.size : ↑self.S.card = s
+  GreenThree.Labels.inside : ∀ a ∈ self.S, a - self.z ∈ self.H
+  GreenThree.Labels.pairs : ∀ a ∈ self.S,
+      ∃ u v, u ≠ v ∧ 3 • u = 3 • v ∧ GreenThree.compatible a u ∧ GreenThree.compatible a v
+constructor:
+  GreenThree.Labels.mk {G : Type} [AddCommGroup G] {s : ℤ} {both : Prop} (z : G) (H T : AddSubgroup G)
+    (nine : Nat.card ↥T = 9) (tor : ∀ (t : G), 9 • t = 0 → t ∈ T) (closed : 3 • z ∈ H)
+    (diff : ∀ (t : G), 3 • t = 0 → t ∈ H) (missing : ∃ t, 3 • t = 0 ∧ t - z ∉ H)
+    (opp : both → ∃ u v, u - z ∈ H ∧ v - z ∈ H ∧ 3 • (u + v) = 0) (S : Finset G) (size : ↑S.card = s)
+    (inside : ∀ a ∈ S, a - z ∈ H)
+    (pairs : ∀ a ∈ S, ∃ u v, u ≠ v ∧ 3 • u = 3 • v ∧ GreenThree.compatible a u ∧ GreenThree.compatible a v) :
+    GreenThree.Labels G s both
+GreenThree.Edits.large_q {p q s r h j w : ℤ} (e : GreenThree.Edits p q s r h j w) (c : 2 ≤ q) :
+  30 * (p + q) < GreenThree.need p q s r h j
+GreenThree.Edits.no_holes {p s r h j w : ℤ} (e : GreenThree.Edits p 1 s r h j w)
+  (bound : GreenThree.need p 1 s r h j ≤ (p + 1) * 24) : h = 0
+GreenThree.Edits.no_extra {p s r h j w : ℤ} (e : GreenThree.Edits p 1 s r h j w)
+  (bound : GreenThree.need p 1 s r h j ≤ (p + 1) * 24) : w = 0
+GreenThree.Edits.many_shared {p s r h j w : ℤ} (e : GreenThree.Edits p 1 s r h j w)
+  (bound : GreenThree.need p 1 s r h j ≤ (p + 1) * 18) : j = 0 ∧ r < s
+GreenThree.last_cases {p q s r h j w o c z b : ℤ} {full both : Prop} (e0 : GreenThree.Edits p q s r h j w)
+  (H : GreenThree.Budgets p q s r h j w o c z b full both) : q = 1 ∧ w = 0 ∧ h = 0 ∧ 3 ≤ o ∧ full ∧ (both ∨ 4 ≤ s)
+GreenThree.diagonal {a d k ζ : ℂ} (root : ζ ^ 2 + ζ + 1 = 0) (different : ζ ≠ ζ ^ 2) (e0 : k + 1 - a - d = 0)
+  (e1 : k + 1 - a * ζ ^ 2 - d * ζ = 0) (e2 : k + 1 - a * ζ - d * ζ ^ 2 = 0) : a = 0 ∧ d = 0 ∧ k = -1
+GreenThree.only_center {a b c d s u s' u' : ℂ} (rank : a * d - b * c = a + d - 1) (ha : a ≠ 0) (hb : b ≠ 0)
+  (l : u = d - s * b) (k : u * (a * s - c) = s) (n : u ≠ 1) (l' : u' = d - s' * b) (k' : u' * (a * s' - c) = s')
+  (n' : u' ≠ 1) : s = s'
+GreenThree.aligned_center {u v s t β γ : ℂ} (diff : γ ≠ 1 ∨ β ≠ 0) (a : γ * u = 1) (c : s * (1 - u) = -β * u)
+  (a' : γ * v = 1) (c' : t * (1 - v) = -β * v) : s = t
+GreenThree.tangent_expands {r : ℂ} (rr : ‖r‖ = 1) (diff : r ≠ 1) : 1 < ‖2 * r - r ^ 2‖
+GreenThree.tangent_unique {r s : ℂ} (rr : ‖r‖ = 1) (ss : ‖s‖ = 1) (diff : r ≠ 1) (e : 2 * r - r ^ 2 = 2 * s - s ^ 2) :
+  r = s
+GreenThree.ninth {G : Type} [AddCommGroup G] {s u v : G} (U : GreenThree.compatible s u) (V : GreenThree.compatible s v)
+  (ne : u ≠ v) (e : 3 • u = 3 • v) : 9 • s = 0
+GreenThree.entire_nine {G : Type} [AddCommGroup G] (H T : AddSubgroup G) [Finite ↥T] (n : Nat.card ↥T = 9) (z : G)
+  (S : Finset G) (big : 4 ≤ S.card) (inside : ∀ s ∈ S, s - z ∈ H) (tor : ∀ s ∈ S, s ∈ T) (t : G) : t ∈ T → t - z ∈ H
+GreenThree.opposite {G : Type} [AddCommGroup G] (H : AddSubgroup G) (z u v : G) (closed : 3 • z ∈ H) (a : u - z ∈ H)
+  (b : v - z ∈ H) (sum : u + v ∈ H) (t : G) : t ∈ H → t - z ∈ H
+GreenThree.cap_three_lower {G : Type} [AddCommGroup G] {p q s r h j w o c z b : ℤ} {full both : Prop} (qpos : 0 < q)
+  (gap : q < p) (s0 : 0 ≤ s) (s9 : s ≤ 9) (r0 : 0 ≤ r) (h0 : 0 ≤ h) (j0 : 0 ≤ j) (w0 : 0 ≤ w)
+  (bounds : GreenThree.Budgets p q s r h j w o c z b full both)
+  (geometry : q = 1 → w = 0 → h = 0 → 3 ≤ o → full → Nonempty (GreenThree.Labels G s both)) :
+  (3 * (p - q) - 12 * q) * (p + q) ≤ 2 * (p - q) * (p * (s - r + j) - q * h + (p + q) * w)
+Checked 26 declarations
+replaying CapThree
+Kernel replay passed

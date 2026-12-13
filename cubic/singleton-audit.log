@@ -1,0 +1,6 @@
+logs/1797098688880661472-SingletonAudit
+information {'column': 0, 'line': 272} 'SunCubic.tables' depends on axioms: [propext]
+information {'column': 0, 'line': 273} 'SunCubic.summary_ok' depends on axioms: [propext]
+information {'column': 0, 'line': 274} 'SunCubic.unique_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 275} 'SunCubic.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 276} 'SunCubic.omitted_singleton' depends on axioms: [propext, Classical.choice, Quot.sound]

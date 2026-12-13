@@ -1,0 +1,29 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build BinaryOrders 3c4aa20ee3630e6a1f45c42db5c5f70b38270335816f7ee9fcbb15549b350153
+Input OMAStatements.S_arxiv_2604_28116 5335c7785f6b74246293bcbc23c0140bd3fd493c0429d8800634a4736a7280c3
+Build Fourier e65deecd375e976099dabfd60a70007c701fcc8c3ddb5e5b7b9cbacd61eefb3f
+Input OMAStatements.S_oeis_a352356 ae02bf06d7fc1606a55dbc20ff453d254cf12f6afa2cd2817b77b4f2f9e73787
+Build Local 3877c88e4b5b0e6fca87ce51a209520edd34abcf3e1eab6c7b3e5d435d9d0a00
+Build Planes 3582275b1b7c9e2c065b1d7030b6712a7acbecdeac2ee2505efb5e2bf57725d3
+Input OMAStatements.S_opg_seymours_self_minor_conjecture 7d8e65c0967d96da84107f018565f4727eb651d8d3a0e498f345868ce1fbb1a4
+Input OMAReductions.R_opg_seymours_self_minor_conjecture_R3 05a5a7249147eeecb1d0fd3086827b243116a2560f1f595148d239c0bccb83c6
+Input OMAReductions.R_opg_seymours_self_minor_conjecture_R3_H2_R1 09c83ea0c9ed6a264e87637b27c07dd14bb6fbcfa530abeb87f69f2c4f2319c7
+Build SelfMinor f024a43c62fbf04c91d97287e4d5bb9bfb0f6e23347e291817309fd63138bd6e
+Build Singleton 3424cb3fb9235a24f3b92e3b223493162f1fc31171f863f725357ba5bb4b2278
+Build Sun 375c6d91a8b88ad9f2dee19b55bd8ca6e6c4237b586ae00c0c9c7750763ed670
+Build TwoCopies 744841eaf49048c516b1775bef8cdafd9dc509dabc26b64a2edc59159927e193
+Statement matches disproof OMA.disproof @Erdos60.erdos_60.variants.two_copies
+Checked TwoCopies: 1751 constants, 1550 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Statement matches reduction OMA.R_oeis_a352356_R1.main @OMA.S_oeis_a352356.main OMA.R_oeis_a352356_R1.H1 OMA.R_oeis_a352356_R1.H2
+Checked Sun: 119 constants, 117 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Singleton: 92 constants, 57 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Statement matches reduction OMA.R_opg_seymours_self_minor_conjecture_R3_H2_R1_H2_R2.main OMA.R_opg_seymours_self_minor_conjecture_R3_H2_R1.H2 OMA.R_opg_seymours_self_minor_conjecture_R3_H2_R1_H2_R2.H1 OMA.R_opg_seymours_self_minor_conjecture_R3_H2_R1_H2_R2.H2
+Checked SelfMinor: 62 constants, 60 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Planes: 79 constants, 79 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Local: 18 constants, 18 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Statement matches reduction OMA.R_arxiv_2604_28116_R2.main @OMA.S_arxiv_2604_28116.main OMA.R_arxiv_2604_28116_R2.H1 OMA.R_arxiv_2604_28116_R2.H2
+Checked Fourier: 106 constants, 98 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Statement matches disproof OMA.disproof @Erdos60.erdos_60.variants.two_copies
+Checked BinaryOrders: 1762 constants, 1561 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 8 result modules.

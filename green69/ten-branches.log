@@ -1,0 +1,11 @@
+Verified the ten-cycle with -1 removed
+Verified the binary model at s=0
+Verified the binary model at s=1
+Verified the binary model at s=2
+Verified the binary model at s=3
+Verified the cubic discriminant
+Verified the linear-cubic resultant
+Verified the residual quadratic
+Verified the residual discriminant for k=1
+Verified the residual discriminant for primitive k
+Both collisions have smooth cubic in each case.

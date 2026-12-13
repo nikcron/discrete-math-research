@@ -1,0 +1,58 @@
+Verified source SHA-256 4cc7855f8616cdbc52d2343e48015b189858519b232bc17876414f03a58a81cf
+Verified prerequisite SHA-256 10ed632f7eefa0a174917dfe37112fee390f92d6ef5f1eaa73669ab7af2c424b
+Verified extension SHA-256 a57c49004901aa4886b716f087a23fbc170a3bb27eca42551fdd661b4f3ef2e2
+Verified fourth moment SHA-256 d3b612ebc95e76efdebf2bc9f356663261507e06a38b8f16e1ab4df893d721f5
+Verified sweep SHA-256 99a26fc6b1a020762b621e1b5a08b7333adc8b38be0ef8beddf1d0ba6cac87aa
+Verified records SHA-256 afc15c3d54611a1b8505893e0d4bd7106afcc95d2ac9e16cc6e39a3a231694bd
+Verified growth SHA-256 c3fe63d3841038315a20dc21c655b704bcd720e1214692fbb272b5e2e9bbc60e
+Verified changes SHA-256 1c11f1b8c4cec21c8b3a213bef003fff9743fa60e565b00401e32fc9202e267d
+Verified labels SHA-256 62d13eccca8deaa2585898b7bfb92ff9fbd6a955d096a6c0357a58ad0baaa6e8
+Verified stars SHA-256 91ca3932b6a1c8a4826785b8421f757d371994625a12a8112008b3bdf8599430
+Verified grid SHA-256 54f4c796b6d118d73a012ee6add3eac7c0f0fcb897a052de4b97f7047c6850cf
+Verified sparsity SHA-256 9c83720bc28ed0fcb932afd52ab50febbbc3cbc1506fabd48e784faf5fa21287
+Verified smooth SHA-256 bce28e0b190d7934754468ee02a8466bc0f5d9adee81755b6b79d3704962a57b
+Verified periods SHA-256 ab1ec686ad87268eb51623a11574f13a602cfda7abeb952d201daf532f0cbe09
+Verified lattice SHA-256 89f1137aac642e00dd3f110cf9c3a1c6fb52953e3255a95b3a6a534392fc9052
+Verified minors SHA-256 de96fc309b2c42b2f23c12eaf36bf9d889d334c73d325ea239df5b0bad3b7476
+Verified lifts SHA-256 94e1532fa6bfb6bc456bc16acab47d161a790f12df4de6c73ce25ec35486d4eb
+Verified height SHA-256 672411c50389e7de316cd048fed2bea0e2cc795739202eecce19db58ac5b3690
+Verified private SHA-256 7b1a01c48cf1ba2db3cae16bc0e8955f4cd0cb4c3e4358582ad3963ce9776dec
+Verified bisection SHA-256 d2d2605dbba70be036c40093263233b3334bc656509245fff86af1f18ff111a6
+Verified divide SHA-256 fc1aaf2648f3c23e4d5b79bedcf9cf6ab28e6d1a89524073b75fae237b4a181a
+Verified strata SHA-256 047066583eab6f7e8e4fd145075e01a7928f04a9b02228393314c13ec7f6dc59
+'GreenDivide.vanishes_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Cover.card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.finite_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.intersections' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Cover.rest_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Cover.rest_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.on_rest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.alone.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.pieces_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Cover.sum_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.make_plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.pieces_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.num' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.count_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.total_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.crossings' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.holes_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.holes_wall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.wall_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.off_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.on_code' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.code_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.domain_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.punctured' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.external' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.internal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.number_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.range_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.range_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenDivide.Plan.number_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 35 declarations

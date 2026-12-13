@@ -1,0 +1,7 @@
+D = (-4135738368)+(-2556026880) d j = (-24389/12)+(0) d B = 320
+Norm, d, trace, count, resultant 5 2 -4 10 244117120
+Norm, d, trace, count, resultant 11 3 2 10 3138431427040
+Norm, d, trace, count, resultant 19 4 0 20 2213314824974400
+All arithmetic tests passed.
+Modulus, primitive triples, largest certified norm 4 56 11
+Modulus, primitive triples, largest certified norm 5 124 17

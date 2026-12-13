@@ -1,0 +1,27 @@
+Indices of shared points [(0, 0), (1, 1), (2, 4), (3, 5), (4, 6), (6, 7), (7, 8), (8, 9), (9, 12)]
+Verified grid, axis point, tangent and both division targets.
+Twisted unit norm 82540140800
+E D = (300686193/32)+(131835015/32) d norm 331776
+E j = (141420761/9216)+(0) d
+Frobenius (p,d mod p,trace,resultant) [(13, 8, -6, 23298078211200), (17, 3, -2, 582622284524800)]
+Resultant gcd 41600
+No root: ell, p, d, trace = 3 13 8 -6
+No root: ell, p, d, trace = 7 13 8 -6
+No root: ell, p, d, trace = 11 13 8 -6
+No root: ell, p, d, trace = 13 19 2 0
+No root: ell, p, d, trace = 17 43 25 4
+No root: ell, p, d, trace = 67 13 8 -6
+No lift: ell, p, d, trace, count = 5 101 13 -18 120
+F D = (-35117293085/67108864)+(-15397054075/67108864) d norm 25/64
+F j = (-60698457/40960)+(0) d
+Frobenius (p,d mod p,trace,resultant) [(13, 8, 1, 23298086073600), (17, 3, -8, 582622284524800)]
+Resultant gcd 83200
+No root: ell, p, d, trace = 2 13 8 1
+No root: ell, p, d, trace = 3 17 3 -8
+No root: ell, p, d, trace = 5 19 2 7
+No root: ell, p, d, trace = 7 13 8 1
+No root: ell, p, d, trace = 11 17 3 -8
+No root: ell, p, d, trace = 17 19 2 7
+No root: ell, p, d, trace = 67 17 3 -8
+No lift: ell, p, d, trace, count = 13 53 4 -11 65
+All arithmetic checks passed.

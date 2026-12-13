@@ -1,0 +1,355 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+TangentOrders.lean SHA256 e05b29b9cc18cd95b32f652304829ea1e28734e6c4df3dee48712f88f40aee2d
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'GreenNine.classified.orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.recorded.recover' depends on axioms: [propext, Quot.sound]
+'GreenNine.grid_rows' depends on axioms: [propext]
+'GreenNine.found.thirteen' depends on axioms: [propext, Quot.sound]
+'GreenNine.recorded.trim' depends on axioms: [propext, Quot.sound]
+'GreenNine.Side.relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.Bad.relabel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.mem_ord' depends on axioms: [propext, Quot.sound]
+'GreenNine.Rules.mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.pairs36' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.lines3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.arrows9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.arrow_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.sorted_marked' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.alternatives' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.six' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.eval_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.eval_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.eval_scale' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.eval_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.eval_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.eval_minus' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.source_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.combination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.triple_proved' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.Holds.appendLine' depends on axioms: [propext]
+'GreenNine.eval_multiple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.period_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.four_impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.use_imports' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.use_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.use_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.inc_mem' depends on axioms: [propext, Quot.sound]
+'GreenNine.reject_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.tree_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.small_system' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.exactCert10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.next_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.nothing_more' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.start' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.arithmetic_of_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step14' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step16' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step17' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step18' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step19' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step21' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.step22' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.nine_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.expand4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.detL' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.detR' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.not_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.left_of_tangents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.right_of_tangents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.real_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.full_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.tangent_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.tangent_orders' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.det10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.det13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.unique13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.scale_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.scale10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.scale13' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.Realizes.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.witnessed13.shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.grid13_only' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.axis13_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.force_axis' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.axis_triple' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.detOther10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.unique11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.unique10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.scaleTenSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.scaleElevenSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.scaleMirrorLeft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.scaleMirrorRight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.found.mirror' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.found.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.found.geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.full_geometry' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenNine.nine_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure GreenNine.Side {A : Type} [AddCommGroup A] (m : ℕ) (a : GreenNine.Ix → A) : Prop
+number of parameters: 4
+fields:
+  GreenNine.Side.inj : Function.Injective a
+  GreenNine.Side.total : ∑ i, a i = 0
+  GreenNine.Side.exp : ∀ (i j : GreenNine.Ix), m • (a i - a j) = 0
+  GreenNine.Side.three : ∀ (i j k l : GreenNine.Ix),
+      [i, j, k, l].Nodup → 3 • (a j - a i) = 0 → 3 • (a k - a i) = 0 → 3 • (a l - a i) = 0 → False
+constructor:
+  GreenNine.Side.mk {A : Type} [AddCommGroup A] {m : ℕ} {a : GreenNine.Ix → A} (inj : Function.Injective a)
+    (total : ∑ i, a i = 0) (exp : ∀ (i j : GreenNine.Ix), m • (a i - a j) = 0)
+    (three :
+      ∀ (i j k l : GreenNine.Ix),
+        [i, j, k, l].Nodup → 3 • (a j - a i) = 0 → 3 • (a k - a i) = 0 → 3 • (a l - a i) = 0 → False) :
+    GreenNine.Side m a
+structure GreenNine.Rules {A B : Type} [AddCommGroup A] [AddCommGroup B] (m l : ℕ) (a : GreenNine.Ix → A)
+  (b : GreenNine.Ix → B) : Prop
+number of parameters: 8
+fields:
+  GreenNine.Rules.first : GreenNine.Side m a
+  GreenNine.Rules.second : GreenNine.Side l b
+  GreenNine.Rules.both : ∀ (i j k : GreenNine.Ix), i ≠ j → i ≠ k → j ≠ k → (a i + a j + a k = 0 ↔ b i + b j + b k = 0)
+  GreenNine.Rules.gap : ∀ (i j : GreenNine.Ix),
+      i ≠ j →
+        GreenNine.arrow a i j ∨
+          GreenNine.arrow a j i ∨
+            GreenNine.arrow b i j ∨ GreenNine.arrow b j i ∨ ∃ k, i ≠ k ∧ j ≠ k ∧ a i + a j + a k = 0
+constructor:
+  GreenNine.Rules.mk {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+    {b : GreenNine.Ix → B} (first : GreenNine.Side m a) (second : GreenNine.Side l b)
+    (both : ∀ (i j k : GreenNine.Ix), i ≠ j → i ≠ k → j ≠ k → (a i + a j + a k = 0 ↔ b i + b j + b k = 0))
+    (gap :
+      ∀ (i j : GreenNine.Ix),
+        i ≠ j →
+          GreenNine.arrow a i j ∨
+            GreenNine.arrow a j i ∨
+              GreenNine.arrow b i j ∨ GreenNine.arrow b j i ∨ ∃ k, i ≠ k ∧ j ≠ k ∧ a i + a j + a k = 0) :
+    GreenNine.Rules m l a b
+def GreenNine.grid : List GreenNine.Block :=
+[(0, 2, 4), (0, 6, 8), (1, 2, 3), (1, 6, 7), (2, 5, 6), (3, 4, 6), (3, 5, 8), (4, 5, 7)]
+def GreenNine.special : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] a b =>
+  GreenNine.Holds a GreenNine.grid ∧
+    GreenNine.Holds b GreenNine.grid ∧
+      GreenNine.arrow a 0 1 ∧ GreenNine.arrow a 1 4 ∧ GreenNine.arrow b 0 7 ∧ GreenNine.arrow b 1 5
+def GreenNine.exceptGrid : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] a b =>
+  ∃ σ, GreenNine.special (a ∘ ⇑σ) (b ∘ ⇑σ) ∨ GreenNine.special (b ∘ ⇑σ) (a ∘ ⇑σ)
+def GreenNine.point : GreenNine.Plane → GreenNine.Vec :=
+fun p =>
+  match p with
+  | (x, y) => ![x ^ 3 - x, y ^ 3 - y, x ^ 2 * y, x * y ^ 2]
+def GreenNine.derivAt : GreenNine.Plane → GreenNine.Plane → GreenNine.Vec :=
+fun p q =>
+  match p with
+  | (x, y) =>
+    match q with
+    | (u, v) =>
+      ![(u - x) * (3 * x ^ 2 - 1), (v - y) * (3 * y ^ 2 - 1), (u - x) * (2 * x * y) + (v - y) * x ^ 2,
+        (u - x) * y ^ 2 + (v - y) * (2 * x * y)]
+def GreenNine.shape : ℝ → ℝ → GreenNine.Ix → GreenNine.Plane :=
+fun b d => ![(-d, -1 - d), (-b, 1 + b), (1, 0), (0, 1), (0, -1), (-1, 0), (0, 0), (b, -1 - b), (d, 1 + d)]
+structure GreenNine.General (b d : ℝ) : Prop
+number of parameters: 2
+fields:
+  GreenNine.General.b0 : b ≠ 0
+  GreenNine.General.b1 : b + 1 ≠ 0
+  GreenNine.General.d0 : d ≠ 0
+  GreenNine.General.d1 : d + 1 ≠ 0
+  GreenNine.General.mix : 2 * b * d + b + d ≠ 0
+constructor:
+  GreenNine.General.mk {b d : ℝ} (b0 : b ≠ 0) (b1 : b + 1 ≠ 0) (d0 : d ≠ 0) (d1 : d + 1 ≠ 0)
+    (mix : 2 * b * d + b + d ≠ 0) : GreenNine.General b d
+structure GreenNine.Realizes {A : Type} [AddCommGroup A] (a : GreenNine.Ix → A) (p : GreenNine.Ix → GreenNine.Plane)
+  (c : GreenNine.Vec) : Prop
+number of parameters: 5
+fields:
+  GreenNine.Realizes.nz : c ≠ 0
+  GreenNine.Realizes.on : ∀ (i : GreenNine.Ix), GreenNine.point (p i) ⬝ᵥ c = 0
+  GreenNine.Realizes.tangent : ∀ (i j : GreenNine.Ix),
+      i ≠ j → GreenNine.arrow a i j → GreenNine.derivAt (p i) (p j) ⬝ᵥ c = 0
+constructor:
+  GreenNine.Realizes.mk {A : Type} [AddCommGroup A] {a : GreenNine.Ix → A} {p : GreenNine.Ix → GreenNine.Plane}
+    {c : GreenNine.Vec} (nz : c ≠ 0) (on : ∀ (i : GreenNine.Ix), GreenNine.point (p i) ⬝ᵥ c = 0)
+    (tangent : ∀ (i j : GreenNine.Ix), i ≠ j → GreenNine.arrow a i j → GreenNine.derivAt (p i) (p j) ⬝ᵥ c = 0) :
+    GreenNine.Realizes a p c
+def GreenNine.Charts : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] a b =>
+  ∀ (σ : Equiv.Perm GreenNine.Ix),
+    GreenNine.Holds (a ∘ ⇑σ) GreenNine.grid →
+      GreenNine.Holds (b ∘ ⇑σ) GreenNine.grid →
+        ∃ x y,
+          GreenNine.General x y ∧
+            (∃ c, GreenNine.Realizes (a ∘ ⇑σ) (GreenNine.shape x y) c) ∧
+              ∃ c, GreenNine.Realizes (b ∘ ⇑σ) (GreenNine.shape x y) c
+def GreenNine.admitOne : ℕ → ℕ → Prop :=
+fun m l => 9 ∣ m ∧ 3 ∣ l ∨ 10 ∣ m ∧ (10 ∣ l ∨ 11 ∣ l ∨ 13 ∣ l)
+def GreenNine.ordersAllowed : ℕ → ℕ → Prop :=
+fun m l => GreenNine.admitOne m l ∨ GreenNine.admitOne l m
+def GreenNine.model13 : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] a b =>
+  GreenNine.Holds a GreenNine.grid ∧
+    GreenNine.Holds b GreenNine.grid ∧
+      GreenNine.arrow a 0 1 ∧ GreenNine.arrow a 1 8 ∧ GreenNine.arrow b 0 3 ∧ GreenNine.arrow b 1 5
+def GreenNine.ordinaryOrders : ℕ → ℕ → Prop :=
+fun m l => 9 ∣ m ∧ 3 ∣ l ∨ 10 ∣ m ∧ (10 ∣ l ∨ 11 ∣ l)
+def GreenNine.witnessed13 : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] m l a b => 10 ∣ m ∧ 13 ∣ l ∧ ∃ σ, GreenNine.model13 (a ∘ ⇑σ) (b ∘ ⇑σ)
+def GreenNine.classified : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] m l a b =>
+  (GreenNine.ordinaryOrders m l ∨ GreenNine.ordinaryOrders l m) ∨
+    GreenNine.witnessed13 m l a b ∨ GreenNine.witnessed13 l m b a
+def GreenNine.curve10 : ℝ → GreenNine.Vec :=
+fun d => ![(5 * d + 11) / 2, 1, 7 * d + 18, (13 * d + 23) / 2]
+def GreenNine.curve13 : ℝ → GreenNine.Vec :=
+fun d => ![(13 * d + 27) / 8, 1, (7 * d + 21) / 4, (21 * d + 35) / 8]
+def GreenNine.Shape13 : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] m l a b =>
+  10 ∣ m ∧
+    13 ∣ l ∧
+      ∃ σ d,
+        GreenNine.model13 (a ∘ ⇑σ) (b ∘ ⇑σ) ∧
+          2 * d ^ 2 + 5 * d + 1 = 0 ∧
+            GreenNine.General (d + 3 / 2) d ∧
+              GreenNine.Realizes (a ∘ ⇑σ) (GreenNine.shape (d + 3 / 2) d) (GreenNine.curve10 d) ∧
+                GreenNine.Realizes (b ∘ ⇑σ) (GreenNine.shape (d + 3 / 2) d) (GreenNine.curve13 d)
+def GreenNine.leading : GreenNine.Vec → ℝ :=
+fun c => c 0 - c 2 * c 0 + c 3 * c 0 ^ 2 - c 0 ^ 3
+def GreenNine.onAxis : GreenNine.Vec → ℝ → ℝ :=
+fun c v => c 0 + c 2 * v + c 3 * v ^ 2 + c 1 * v ^ 3
+def GreenNine.hitsAxis : GreenNine.Vec → ℝ → ℝ :=
+fun c v => 2 * c 0 + (c 2 - c 1) * v
+def GreenNine.sizes : GreenNine.Kind → ℕ × ℕ :=
+fun x =>
+  match x with
+  | GreenNine.Kind.nine => (9, 3)
+  | GreenNine.Kind.ten => (10, 10)
+  | GreenNine.Kind.eleven => (10, 11)
+  | GreenNine.Kind.thirteen => (10, 13)
+def GreenNine.additions : GreenNine.Kind → (GreenNine.Block × GreenNine.Block) × GreenNine.Block × GreenNine.Block :=
+fun x =>
+  match x with
+  | GreenNine.Kind.nine => (((0, 3, 7), 2, 2, 8), (0, 3, 7), 1, 4, 8)
+  | GreenNine.Kind.ten => (((0, 0, 1), 1, 1, 8), (0, 0, 7), 1, 1, 0)
+  | GreenNine.Kind.eleven => (((0, 0, 7), 1, 1, 0), (0, 0, 1), 1, 1, 4)
+  | GreenNine.Kind.thirteen => (((0, 0, 1), 1, 1, 8), (0, 0, 3), 1, 1, 5)
+def GreenNine.extraRows : GreenNine.Block × GreenNine.Block → List GreenNine.Block :=
+fun c => c.1 :: c.2 :: GreenNine.grid
+def GreenNine.embedded : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → GreenNine.Kind → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] j a b =>
+  GreenNine.Holds a (GreenNine.extraRows (GreenNine.additions j).1) ∧
+    GreenNine.Holds b (GreenNine.extraRows (GreenNine.additions j).2)
+def GreenNine.found : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → GreenNine.Kind → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] j m l a b =>
+  (GreenNine.sizes j).1 ∣ m ∧ (GreenNine.sizes j).2 ∣ l ∧ ∃ σ, GreenNine.embedded j (a ∘ ⇑σ) (b ∘ ⇑σ)
+def GreenNine.recorded : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] m l a b => ∃ j, GreenNine.found j m l a b ∨ GreenNine.found j l m b a
+def GreenNine.Shape10 : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] m l a b =>
+  10 ∣ m ∧
+    10 ∣ l ∧
+      ∃ σ d,
+        GreenNine.embedded GreenNine.Kind.ten (a ∘ ⇑σ) (b ∘ ⇑σ) ∧
+          d ^ 2 + d - 1 = 0 ∧
+            GreenNine.General d d ∧
+              GreenNine.Realizes (a ∘ ⇑σ) (GreenNine.shape d d) (GreenNine.mirrorLeft d) ∧
+                GreenNine.Realizes (b ∘ ⇑σ) (GreenNine.shape d d) (GreenNine.mirrorRight d)
+def GreenNine.Shape11 : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] m l a b =>
+  10 ∣ m ∧
+    11 ∣ l ∧
+      ∃ σ d,
+        GreenNine.embedded GreenNine.Kind.eleven (a ∘ ⇑σ) (b ∘ ⇑σ) ∧
+          d ^ 2 - 2 = 0 ∧
+            GreenNine.General (d / 2 - 1) d ∧
+              GreenNine.Realizes (a ∘ ⇑σ) (GreenNine.shape (d / 2 - 1) d) (GreenNine.tenSquare d) ∧
+                GreenNine.Realizes (b ∘ ⇑σ) (GreenNine.shape (d / 2 - 1) d) (GreenNine.elevenSquare d)
+def GreenNine.tenSquare : ℝ → GreenNine.Vec :=
+fun d => ![-d - 3 / 2, 1, 4 * d + 6, -3 * d - 7 / 2]
+def GreenNine.elevenSquare : ℝ → GreenNine.Vec :=
+fun d => ![-(3 * d + 4) / 4, 1, (d + 2) / 2, -(3 * d + 4) / 4]
+def GreenNine.mirrorLeft : ℝ → GreenNine.Vec :=
+fun d => ![-5 * d - 8, 1, -2 * d - 3, -d - 2]
+def GreenNine.mirrorRight : ℝ → GreenNine.Vec :=
+fun d => ![5 * d + 8, 1, -2 * d - 3, d + 2]
+def GreenNine.geometries : {A B : Type} →
+  [AddCommGroup A] → [AddCommGroup B] → ℕ → ℕ → (GreenNine.Ix → A) → (GreenNine.Ix → B) → Prop :=
+fun {A B} [AddCommGroup A] [AddCommGroup B] m l a b =>
+  GreenNine.found GreenNine.Kind.nine m l a b ∨
+    GreenNine.Shape10 m l a b ∨ GreenNine.Shape11 m l a b ∨ GreenNine.Shape13 m l a b
+GreenNine.full_pattern {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+  {b : GreenNine.Ix → B} (law : GreenNine.Rules m l a b) (h : GreenNine.Charts a b) : GreenNine.recorded m l a b
+GreenNine.full_geometry {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+  {b : GreenNine.Ix → B} (law : GreenNine.Rules m l a b) (h : GreenNine.Charts a b) :
+  GreenNine.geometries m l a b ∨ GreenNine.geometries l m b a
+GreenNine.nine_labels {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+  {b : GreenNine.Ix → B} (s : GreenNine.Side m a) (z : GreenNine.Side l b)
+  (h : GreenNine.embedded GreenNine.Kind.nine a b) :
+  3 • (a 3 - a 6) = 0 ∧ 3 • (a 2 - a 6) = a 3 - a 6 ∧ 3 • (b 3 - b 6) = 0
+GreenNine.nine_orders {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+  {b : GreenNine.Ix → B} (s : GreenNine.Rules m l a b) : GreenNine.recorded m l a b ∨ GreenNine.exceptGrid a b
+GreenNine.tangent_pattern {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+  {b : GreenNine.Ix → B} (law : GreenNine.Rules m l a b) (h : GreenNine.Charts a b) : GreenNine.classified m l a b
+GreenNine.grid13_only {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+  {b : GreenNine.Ix → B} (law : GreenNine.Rules m l a b) (h : GreenNine.Charts a b) :
+  (GreenNine.ordinaryOrders m l ∨ GreenNine.ordinaryOrders l m) ∨ GreenNine.Shape13 m l a b ∨ GreenNine.Shape13 l m b a
+GreenNine.axis13_facts {d : ℝ} (q : 2 * d ^ 2 + 5 * d + 1 = 0) :
+  have E := GreenNine.curve10 d;
+  have F := GreenNine.curve13 d;
+  have v := -2 * d - 2;
+  GreenNine.onAxis E v = 0 ∧
+    GreenNine.hitsAxis F v = 0 ∧
+      GreenNine.leading E ≠ 0 ∧
+        E 0 ≠ 0 ∧
+          E 0 + v ≠ 0 ∧
+            GreenNine.leading E / E 0 = 11 + 5 * d ∧
+              GreenNine.leading E / (E 0 + v) = 16 + 7 * d ∧ 11 + 5 * d < 16 + 7 * d
+GreenNine.axis_triple {G : Type} [AddCommGroup G] (H K : AddSubgroup G) [Finite ↥H] (P T R : G)
+  (index : Nat.card (↥H ⧸ K.addSubgroupOf H) = 2) (div : 4 ∣ Nat.card ↥H) (memT : T ∈ H) (outT : T ∉ K)
+  (roots : ∀ (u : G), 2 • u = 0 → u = 0 ∨ u = T ∨ u = R ∨ u = R + T) (memP : P ∈ H) (ordP : addOrderOf P = 10)
+  (invR : 2 • R = 0) : R ∈ H ∧ -(P + R) ∈ H ∧ P ≠ R ∧ P ≠ -(P + R) ∧ R ≠ -(P + R)
+GreenNine.tangent_orders {A B : Type} [AddCommGroup A] [AddCommGroup B] {m l : ℕ} {a : GreenNine.Ix → A}
+  {b : GreenNine.Ix → B} (law : GreenNine.Rules m l a b) (h : GreenNine.Charts a b) : GreenNine.ordersAllowed m l
+Checked 114 declarations
+replaying TangentOrders
+Kernel replay passed

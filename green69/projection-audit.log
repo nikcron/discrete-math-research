@@ -1,0 +1,128 @@
+formal-conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Verified Layers SHA-256 10ed632f7eefa0a174917dfe37112fee390f92d6ef5f1eaa73669ab7af2c424b
+Verified cached prerequisite ending at Layers
+Verified Returns SHA-256 4cc7855f8616cdbc52d2343e48015b189858519b232bc17876414f03a58a81cf
+Verified OnePivot SHA-256 a57c49004901aa4886b716f087a23fbc170a3bb27eca42551fdd661b4f3ef2e2
+Verified FourCycles SHA-256 d3b612ebc95e76efdebf2bc9f356663261507e06a38b8f16e1ab4df893d721f5
+Verified LocalPairs SHA-256 99a26fc6b1a020762b621e1b5a08b7333adc8b38be0ef8beddf1d0ba6cac87aa
+Verified CubicPieces SHA-256 afc15c3d54611a1b8505893e0d4bd7106afcc95d2ac9e16cc6e39a3a231694bd
+Verified SquareRoot SHA-256 c3fe63d3841038315a20dc21c655b704bcd720e1214692fbb272b5e2e9bbc60e
+Verified FixedPivots SHA-256 1c11f1b8c4cec21c8b3a213bef003fff9743fa60e565b00401e32fc9202e267d
+Verified GroupLabels SHA-256 62d13eccca8deaa2585898b7bfb92ff9fbd6a955d096a6c0357a58ad0baaa6e8
+Verified TwoStars SHA-256 91ca3932b6a1c8a4826785b8421f757d371994625a12a8112008b3bdf8599430
+Verified cached prerequisite ending at TwoStars
+Verified GridPrimes SHA-256 54f4c796b6d118d73a012ee6add3eac7c0f0fcb897a052de4b97f7047c6850cf
+Verified Sparsity SHA-256 9c83720bc28ed0fcb932afd52ab50febbbc3cbc1506fabd48e784faf5fa21287
+Verified GridRatios SHA-256 bce28e0b190d7934754468ee02a8466bc0f5d9adee81755b6b79d3704962a57b
+Verified AlmostPeriods SHA-256 ab1ec686ad87268eb51623a11574f13a602cfda7abeb952d201daf532f0cbe09
+Verified Lattice SHA-256 89f1137aac642e00dd3f110cf9c3a1c6fb52953e3255a95b3a6a534392fc9052
+Verified HeightMinors SHA-256 de96fc309b2c42b2f23c12eaf36bf9d889d334c73d325ea239df5b0bad3b7476
+Verified HeightLifts SHA-256 94e1532fa6bfb6bc456bc16acab47d161a790f12df4de6c73ce25ec35486d4eb
+Verified RationalHeight SHA-256 672411c50389e7de316cd048fed2bea0e2cc795739202eecce19db58ac5b3690
+Verified cached prerequisite ending at RationalHeight
+Verified SharedPairs SHA-256 7b1a01c48cf1ba2db3cae16bc0e8955f4cd0cb4c3e4358582ad3963ce9776dec
+Verified Bisection SHA-256 d2d2605dbba70be036c40093263233b3334bc656509245fff86af1f18ff111a6
+Verified CurvePartition SHA-256 fc1aaf2648f3c23e4d5b79bedcf9cf6ab28e6d1a89524073b75fae237b4a181a
+Verified MarkedPartition SHA-256 047066583eab6f7e8e4fd145075e01a7928f04a9b02228393314c13ec7f6dc59
+Verified BranchCount SHA-256 9abe041ba9eb32a368edded74cd3369ea72bcd3221e7e0b6966aaa789225dfaa
+Verified TestPolynomial SHA-256 d8684188e4c7f30c18c1bce74da42930eb5116c6965dda4fe1a65429eac17874
+Verified RadialCount SHA-256 920835e1862fb48682ae22ec6340bfd81488b2174cc50cb5f5e2a6356e7965ee
+Verified OneEquation SHA-256 35cd290dc35fb5873d24c05115d5c8ded256489bad0843c16c833bcbcb76c825
+Verified FrameCriterion SHA-256 a21f8e08943abbb784a3c095b9a82c0be48c438333df7fac4daf98c7f2b8c343
+Verified RadialPosition SHA-256 0137e8e85a2ef2d718681e4619a1904d00c540d825adfdb0e1c8cf9dccb3b8d8
+Verified EvaluationRanks SHA-256 f375f04cd25cfa8949bf2d68f368fbdb8af0afd3ea80f51a7a019b6710bf3526
+Verified MixedRanks SHA-256 6b81f77bef6b138ded98e4dc4aa326f1d7d4b453290a51920ad51269f6880c27
+Verified HilbertCriterion SHA-256 483e8defe8a4413fa5bdd8783f179e4be4ee5d0aa316913a231d19e87cd6b8b1
+Verified AlgebraicLabels SHA-256 f26dffd9c9835603c3894034f2518de804f0f16b9b97554e4462a0943483c1de
+Verified cached prerequisite ending at AlgebraicLabels
+Verified ArrangementFaces SHA-256 0aa9e3d1c4a5a90297f0adef5245b3b9cc26955cf975064c95dd605b8a4ce682
+Verified TriangularPatches SHA-256 6301ca7f52b0bc67ffa855c4202c1431245d2d0a967d3c756fb42c652ad23e70
+Verified RowTraces SHA-256 49b961aeb11df06bc3614e38fd5f4e95d98f9f7756a70a29024f9e348a3b2881
+Verified HighDensity SHA-256 f9820516679daffdded9591176334622b951886fe833622658d363396f4a1255
+Verified OrderChanges SHA-256 0ddb84d7c97fecc040dcf856e80d31415bd3808eb3f454da8d8b626b0cc2c18a
+Verified PivotPaths SHA-256 8828d0d9150e816a5563e874ae62b70e73cf245a29220a3bbdb24c215d13ba7b
+Verified SlopeIntervals SHA-256 a10c18ac508c6928ddb13b614a680b1dd9c67f53cad3e0e89234aeda10ae5b85
+Verified AnchorPairs SHA-256 63081826f18abc998a683cfec9becc298e322139b5bf02b1e7938fba32d6ca17
+Verified PrivateIntervals SHA-256 6362ead2b0b034269b67b64d1f2fcd061b24ae0836b78db4650907c0423ffff0
+Verified MutualDirections SHA-256 cd8239029ac3b0cec3777227607c713bed00c5ae90cc9d832ec19e3d6edff1ac
+Verified MiddleSigns SHA-256 cb3ac290fdaa6d722e648553e6fd56779858442ecc8b2840bbae59845ec17bca
+Verified cached prerequisite ending at MiddleSigns
+Verified PrimeClasses SHA-256 89007ebac12c859ba6c2681e2221350787acca44a6a01a3503d8f72265850784
+Verified PrimeDescent SHA-256 66dff9807258b6e54b8a67fc878259bc307d52a6f123ba2f5814dd222c085c5a
+Verified InsideClasses SHA-256 1fde94cff77e82469b1cea3af7974c4d75ac8539aa80109cc1c4dfc6258f30d1
+Verified SmoothDivisor SHA-256 5fc7b946873dde0663fac5e498d5acc8b650245be8c2ad319c8858a23296261b
+Verified FifthRoot SHA-256 bccd211f69051240c9c2ec0ffadb1d4bd8ef0ca47ca41fda78caefa6be882506
+Verified cached prerequisite ending at FifthRoot
+Verified SeedOrdinates SHA-256 19dd0d5be9faf8a5b480b1928a9d1ddcc10b65c2246c1cd1e68689685479a145
+Verified cached prerequisite ending at SeedOrdinates
+Verified IntegerTests SHA-256 9b8a9150642076267b8ae8d5b860643ed73a7068626bac27caddebb7f4e0d3a0
+Verified cached prerequisite ending at IntegerTests
+Verified RationalModel SHA-256 5f01b2ff503a6a2069324006cb9c9b2dc832b92eb7f14d8f4097bc7a88d3bbda
+Verified cached prerequisite ending at RationalModel
+Verified PopularPrimes SHA-256 2f86827f0dab892cd86632d5872ffd7af84b8d0b4eda8520a08c43060041a864
+Verified cached prerequisite ending at PopularPrimes
+Verified AxisDivisors SHA-256 04d97eb60a4d977775d2dad83942b390ab22edb7158d1be7e14e3547738890b5
+Verified cached prerequisite ending at AxisDivisors
+Verified AxisCover SHA-256 ca70cc87bd59b07cd9258f36c982c78eaf620335d6f000bcee6c169503edad76
+Verified cached prerequisite ending at AxisCover
+Verified AlgebraicEnds SHA-256 910f36de397e5e6ce478880ce00c729d481eec33eb0f03766126346a2d310883
+Verified cached prerequisite ending at AlgebraicEnds
+Verified SecantCoefficients SHA-256 9f01840cd85afaab4b44c0a2551dacabca4f4b111d3b0d0f5e4cc26fde0b81bb
+Verified cached prerequisite ending at SecantCoefficients
+Verified ShiftLaw SHA-256 86569f390a8c8e83dfeab60d6e7d9029f136dcaca302d70a49e8ad2eafa997fb
+Verified cached prerequisite ending at ShiftLaw
+Verified PivotExchange SHA-256 2f1c9e8ebe1d202dbe6909d96fee5e830576561b2157623756c1063bb4678a2b
+Verified cached prerequisite ending at PivotExchange
+Verified AbscissaPairs SHA-256 cd814731a1ea90d60ec7a3313e19ccc18747d1a660a249256edf6e3d55035237
+Verified cached prerequisite ending at AbscissaPairs
+Verified SlopeMenu SHA-256 c9fc42accbf83da4cabb60c540f07ff115fe702e9f29a034c182b95e50459b62
+Verified cached prerequisite ending at SlopeMenu
+Verified IntegerColumns SHA-256 4dcb8dcb3cda456a75ddd7124e68b1e728dbbde3a41f218b0a9ccd8d0542123a
+GreenReplay62e744908c037af82900af0eb6059b6b48714c7b2254be570c4c1d79d563ca1e.lean:19:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+GreenReplay62e744908c037af82900af0eb6059b6b48714c7b2254be570c4c1d79d563ca1e.lean:28:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+Built prerequisite ending at IntegerColumns
+Verified ArithmeticProjection SHA-256 6bef738d541b83dde7cc6c2a92d0aacbaa59bfb2ff73ee8889c7f752ac50369a
+GreenReplay6933e50acc69454821c597cb02be4c9ee5f90a404d28ad362a09b8fed7e5741a.lean:21:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+GreenReplay6933e50acc69454821c597cb02be4c9ee5f90a404d28ad362a09b8fed7e5741a.lean:27:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+'GreenAxis.assignments_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.choose_assignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Window.same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Window.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Window.slots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Window.three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Window.nonvertical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Window.thin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.row_density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.row_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.window_natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Row.val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Row.deg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.dehom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.left_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.right_action' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.back' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.forth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.vol_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.vol_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.defined.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.denominator_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.change_degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.changed_term' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.change_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.change_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.Frame.defined.pullback' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.arithmetic.window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.arithmetic_natural' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.projectedProgression.arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.green_69_arithmetic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenAxis.green_69_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 32 declarations

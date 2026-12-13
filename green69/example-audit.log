@@ -1,0 +1,38 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+SixtyNine.lean SHA256 b04db12c2096dc98ffb35815bafde3df96b9bf878ac4416f4e8bd3d7021ea8eb
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'Orchard69.Height.gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.number_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.Est.eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.exact_seeds' depends on axioms: [propext]
+'Orchard69.basis_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.det_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.curve_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.exact_location' depends on axioms: [propext]
+'Orchard69.exact_curve' depends on axioms: [propext]
+'Orchard69.exact_rows' depends on axioms: [propext]
+'Orchard69.exact_total' does not depend on any axioms
+'Orchard69.diagram_of_test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.row_facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.Diagram.at_most_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.Diagram.rich_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.cubic_rigidity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.Diagram.trace_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.Diagram.trace_maximal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.sixty_nine' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Orchard69.finite_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orchard69.sixty_nine :
+  ∃ A,
+    A.card = 69 ∧
+      Green69.AtMostOnLine 3 A ∧
+        Green69.numPairsWithThird A = 3210 ∧
+          (∃ S ⊆ A, S.card = 54 ∧ Green69.OnCubic S) ∧ ∀ S ⊆ A, Green69.OnCubic S → S.card ≤ 54
+Orchard69.finite_loss :
+  ∃ A,
+    A.card = 69 ∧
+      Green69.AtMostOnLine 3 A ∧
+        2 / 3 * ↑A.card ^ 2 ≤ ↑(Green69.numPairsWithThird A) ∧
+          ∀ S ⊆ A, Green69.OnCubic S → ↑S.card < (1 + 1 / √3) / 2 * ↑A.card
+Checked 20 declarations
+replaying SixtyNine
+Kernel replay passed

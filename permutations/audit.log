@@ -1,0 +1,13 @@
+logs/1797090279819742927-Audit
+information {'column': 0, 'line': 1565} 'OMA.R_arxiv_2604_28116_R2.fixed_bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1566} 'OMA.R_arxiv_2604_28116_R2.occupancy_mellin' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1567} 'OMA.R_arxiv_2604_28116_R2.strip_majorant' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1568} 'OMA.R_arxiv_2604_28116_R2.periodized_kernel' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1569} 'OMA.R_arxiv_2604_28116_R2.smooth_average' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1570} 'OMA.R_arxiv_2604_28116_R2.harmonic_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1571} 'OMA.R_arxiv_2604_28116_R2.square_diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1572} 'OMA.R_arxiv_2604_28116_R2.lower_power_by_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1573} 'OMA.R_arxiv_2604_28116_R2.negative_binomial_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1574} 'OMA.R_arxiv_2604_28116_R2.first_mode_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1575} 'OMA.R_arxiv_2604_28116_R2.common_mode_necessary' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 1576} 'OMA.R_arxiv_2604_28116_R2.main' depends on axioms: [propext, Classical.choice, Quot.sound]

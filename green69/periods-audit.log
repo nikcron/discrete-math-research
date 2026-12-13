@@ -1,0 +1,57 @@
+Verified source SHA-256 4cc7855f8616cdbc52d2343e48015b189858519b232bc17876414f03a58a81cf
+Verified prerequisite SHA-256 10ed632f7eefa0a174917dfe37112fee390f92d6ef5f1eaa73669ab7af2c424b
+Verified extension SHA-256 a57c49004901aa4886b716f087a23fbc170a3bb27eca42551fdd661b4f3ef2e2
+Verified fourth moment SHA-256 d3b612ebc95e76efdebf2bc9f356663261507e06a38b8f16e1ab4df893d721f5
+Verified sweep SHA-256 99a26fc6b1a020762b621e1b5a08b7333adc8b38be0ef8beddf1d0ba6cac87aa
+Verified records SHA-256 afc15c3d54611a1b8505893e0d4bd7106afcc95d2ac9e16cc6e39a3a231694bd
+Verified growth SHA-256 c3fe63d3841038315a20dc21c655b704bcd720e1214692fbb272b5e2e9bbc60e
+Verified changes SHA-256 1c11f1b8c4cec21c8b3a213bef003fff9743fa60e565b00401e32fc9202e267d
+Verified labels SHA-256 62d13eccca8deaa2585898b7bfb92ff9fbd6a955d096a6c0357a58ad0baaa6e8
+Verified stars SHA-256 91ca3932b6a1c8a4826785b8421f757d371994625a12a8112008b3bdf8599430
+Verified grid SHA-256 54f4c796b6d118d73a012ee6add3eac7c0f0fcb897a052de4b97f7047c6850cf
+Verified sparsity SHA-256 9c83720bc28ed0fcb932afd52ab50febbbc3cbc1506fabd48e784faf5fa21287
+Verified smooth SHA-256 bce28e0b190d7934754468ee02a8466bc0f5d9adee81755b6b79d3704962a57b
+Verified periods SHA-256 ab1ec686ad87268eb51623a11574f13a602cfda7abeb952d201daf532f0cbe09
+'GreenPeriods.ap_exp_sum_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.ap_exp_tuple_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.sample_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.exp_samples' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.tail_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.len_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.eps_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.exp_len' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.eight' depends on axioms: [propext, Quot.sound]
+'GreenPeriods.sample_fail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.bit_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.err_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.centered' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.bit_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.density_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.total_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.few_bad' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.many_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.good_pairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.common_sample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.approximation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.translated' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.outside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.almost_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.almost_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.almost_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.almost_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.periods' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.dil_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.dil_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.dil_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.dil_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.dyadic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.binary_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.long_tube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.bounded_five' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.small_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.fifth_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.diff_factor' depends on axioms: [propext, Quot.sound]
+'GreenPeriods.above' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenPeriods.energy_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 42 declarations

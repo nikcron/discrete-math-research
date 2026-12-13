@@ -1,0 +1,7 @@
+Indices of shared points [(0, 0), (1, 1), (2, 4), (3, 5), (4, 6), (6, 7), (7, 8), (8, 9), (9, 12)]
+Verified grid, axis point, tangent and both division targets.
+Verified division by 5 and exact cyclic order 25
+Verified division by 16 and exact cyclic order 208
+Union size 249
+Checked all 8159 joining lines between exclusive points.
+No mixed triples in the indicated groups of orders 50 and 208.

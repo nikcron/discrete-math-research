@@ -1,0 +1,24 @@
+Twisted unit norm 39200
+E D = (44774)+(31660) d norm -124
+E j = (-4417443/992)+(2387475/496) d norm -841499753121/31744
+Frobenius (p,d mod p,trace,resultant) [(7, 3, -2, 13841301600), (17, 6, -2, 582622284524800), (17, 11, -2, 582622284524800)]
+Resultant gcd 800
+No root: ell, p, d, trace = 3 17 6 -2
+No root: ell, p, d, trace = 7 17 6 -2
+No root: ell, p, d, trace = 11 17 6 -2
+No root: ell, p, d, trace = 13 7 3 -2
+No root: ell, p, d, trace = 17 7 3 -2
+No lift: ell, p, d, trace, count = 2 7 3 -2 10
+No lift: ell, p, d, trace, count = 5 31 8 -8 40
+F D = (-271/4)+(-1533/32) d norm 23/512
+F j = (-998961/184)+(-4758131/1472) d norm 404075127457/47104
+Frobenius (p,d mod p,trace,resultant) [(7, 3, -3, 13841150400), (17, 6, -4, 582622189973824), (17, 11, 7, 582622192768000)]
+Resultant gcd 4928
+No root: ell, p, d, trace = 2 7 3 -3
+No root: ell, p, d, trace = 3 7 3 -3
+No root: ell, p, d, trace = 5 17 6 -4
+No root: ell, p, d, trace = 7 23 5 2
+No root: ell, p, d, trace = 13 7 3 -3
+No root: ell, p, d, trace = 17 23 5 2
+No lift: ell, p, d, trace, count = 11 23 5 2 22
+All arithmetic checks passed.

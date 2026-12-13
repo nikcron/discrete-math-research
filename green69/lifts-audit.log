@@ -1,0 +1,66 @@
+Verified source SHA-256 4cc7855f8616cdbc52d2343e48015b189858519b232bc17876414f03a58a81cf
+Verified prerequisite SHA-256 10ed632f7eefa0a174917dfe37112fee390f92d6ef5f1eaa73669ab7af2c424b
+Verified extension SHA-256 a57c49004901aa4886b716f087a23fbc170a3bb27eca42551fdd661b4f3ef2e2
+Verified fourth moment SHA-256 d3b612ebc95e76efdebf2bc9f356663261507e06a38b8f16e1ab4df893d721f5
+Verified sweep SHA-256 99a26fc6b1a020762b621e1b5a08b7333adc8b38be0ef8beddf1d0ba6cac87aa
+Verified records SHA-256 afc15c3d54611a1b8505893e0d4bd7106afcc95d2ac9e16cc6e39a3a231694bd
+Verified growth SHA-256 c3fe63d3841038315a20dc21c655b704bcd720e1214692fbb272b5e2e9bbc60e
+Verified changes SHA-256 1c11f1b8c4cec21c8b3a213bef003fff9743fa60e565b00401e32fc9202e267d
+Verified labels SHA-256 62d13eccca8deaa2585898b7bfb92ff9fbd6a955d096a6c0357a58ad0baaa6e8
+Verified stars SHA-256 91ca3932b6a1c8a4826785b8421f757d371994625a12a8112008b3bdf8599430
+Verified grid SHA-256 54f4c796b6d118d73a012ee6add3eac7c0f0fcb897a052de4b97f7047c6850cf
+Verified sparsity SHA-256 9c83720bc28ed0fcb932afd52ab50febbbc3cbc1506fabd48e784faf5fa21287
+Verified smooth SHA-256 bce28e0b190d7934754468ee02a8466bc0f5d9adee81755b6b79d3704962a57b
+Verified periods SHA-256 ab1ec686ad87268eb51623a11574f13a602cfda7abeb952d201daf532f0cbe09
+Verified lattice SHA-256 89f1137aac642e00dd3f110cf9c3a1c6fb52953e3255a95b3a6a534392fc9052
+Verified minors SHA-256 de96fc309b2c42b2f23c12eaf36bf9d889d334c73d325ea239df5b0bad3b7476
+Verified lifts SHA-256 94e1532fa6bfb6bc456bc16acab47d161a790f12df4de6c73ce25ec35486d4eb
+'GreenHeight.avoid_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.avoid_plane' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.orient_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.choose_generic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.orient_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.generic.inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.volume_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.generic.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.orient_collinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.generic.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.vanishes.cancel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.relation.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.axis_self' depends on axioms: [propext, Quot.sound]
+'GreenHeight.axis_z' depends on axioms: [propext, Quot.sound]
+'GreenHeight.axis_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.axis_y' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.axis_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.has_relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.cop.next' depends on axioms: [propext]
+'GreenHeight.vanishes.next' depends on axioms: [propext]
+'GreenHeight.relation.next' depends on axioms: [propext]
+'GreenHeight.divides_wedge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.cop.divides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.cop.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.determines' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.fixes_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.fork_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.solution_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.relation.shadow_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.generic.recovers' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.in_allowed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.allowed_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.in_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.choices_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.small_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.generic.short' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.pair_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.generic.carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.generic.split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.Chart.band' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.Chart.triple_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.Chart.pair_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.remove_common' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.realize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.height_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenHeight.positive_triples' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 48 declarations

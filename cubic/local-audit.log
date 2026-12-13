@@ -1,0 +1,9 @@
+logs/1797099747236273833-LocalAudit
+information {'column': 0, 'line': 171} 'SunLocal.nonzero_component' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 172} 'SunLocal.prime_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 173} 'SunLocal.prime_simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 174} 'SunLocal.lift_quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 175} 'SunLocal.prime_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 176} 'SunLocal.transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 177} 'SunLocal.all_moduli' depends on axioms: [propext, Classical.choice, Quot.sound]
+information {'column': 0, 'line': 178} 'SunLocal.local_positive' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,24 @@
+Orders 10 and 11, prime 23, image of d = 5, x(T) = 16
+Tangent side, opposite or tangent index, degree, monic test, gcd
+E 5 3 [17, 21, 17, 1] [1]
+E 6 3 [17, 21, 17, 1] [1]
+F 3 2 [17, 8, 1] [1]
+F 5 2 [5, 9, 1] [1]
+F 6 2 [5, 9, 1] [1]
+F 8 2 [17, 8, 1] [1]
+All 6 residual torsion tests passed.
+Orders 10 and 13, prime 17, image of d = 3, x(T) = 13
+Tangent side, opposite or tangent index, degree, monic test, gcd
+E 2 4 [10, 7, 3, 7, 1] [1]
+E 3 4 [12, 14, 15, 8, 1] [1]
+E 10 4 [12, 14, 15, 8, 1] [1]
+E 11 4 [10, 7, 3, 7, 1] [1]
+F 1 2 [7, 6, 1] [1]
+F 2 2 [1, 2, 1] [1]
+F 3 2 [15, 14, 1] [1]
+F 5 2 [6, 10, 1] [1]
+F 8 2 [6, 10, 1] [1]
+F 10 2 [15, 14, 1] [1]
+F 11 2 [1, 2, 1] [1]
+F 12 2 [7, 6, 1] [1]
+All 12 residual torsion tests passed.

@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "Please cite this archive and the original authors identified in AUTHORS.md and in the relevant paper or proof. In particular credit CongressionalInsights for the original Green 69 Lean proof."
+title: "Collinear triples and related problems in discrete mathematics"
+authors:
+  - name: "nikcron"
+    website: "https://github.com/nikcron"
+repository-code: "https://github.com/nikcron/discrete-math-research"
+url: "https://github.com/nikcron/discrete-math-research"
+abstract: >-
+  AI-generated research notes, Lean 4 sources, exact arithmetic computations
+  and numerical experiments on Green 69, four-cycle supersaturation, graphs
+  with finite blocks, permutation moments and a cubic representation problem.
+  Includes a revision of the Green 69 proof by CongressionalInsights.
+  The notes distinguish formal conclusions, written arguments and experiments.
+keywords:
+  - incidence geometry
+  - graph minors
+  - extremal combinatorics
+  - Diophantine equations
+  - Lean 4
+  - reproducible research

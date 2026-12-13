@@ -1,0 +1,227 @@
+"""Re-run the local theorem and axiom checks in a built formal-conjectures checkout."""
+from hashlib import sha256
+from pathlib import Path
+import subprocess as sp
+import tempfile
+import sys
+import re
+
+PIN = "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+SHA = "4cc7855f8616cdbc52d2343e48015b189858519b232bc17876414f03a58a81cf"
+BASE = "10ed632f7eefa0a174917dfe37112fee390f92d6ef5f1eaa73669ab7af2c424b"
+EXT = "a57c49004901aa4886b716f087a23fbc170a3bb27eca42551fdd661b4f3ef2e2"
+RECT = "d3b612ebc95e76efdebf2bc9f356663261507e06a38b8f16e1ab4df893d721f5"
+SWEEP = "99a26fc6b1a020762b621e1b5a08b7333adc8b38be0ef8beddf1d0ba6cac87aa"
+RECORDS = "afc15c3d54611a1b8505893e0d4bd7106afcc95d2ac9e16cc6e39a3a231694bd"
+GROWTH = "c3fe63d3841038315a20dc21c655b704bcd720e1214692fbb272b5e2e9bbc60e"
+CHANGES = "1c11f1b8c4cec21c8b3a213bef003fff9743fa60e565b00401e32fc9202e267d"
+LABELS = "62d13eccca8deaa2585898b7bfb92ff9fbd6a955d096a6c0357a58ad0baaa6e8"
+STARS = "91ca3932b6a1c8a4826785b8421f757d371994625a12a8112008b3bdf8599430"
+GRID = "54f4c796b6d118d73a012ee6add3eac7c0f0fcb897a052de4b97f7047c6850cf"
+SMOOTH = "bce28e0b190d7934754468ee02a8466bc0f5d9adee81755b6b79d3704962a57b"
+SPARSITY = "9c83720bc28ed0fcb932afd52ab50febbbc3cbc1506fabd48e784faf5fa21287"
+PERIODS = "ab1ec686ad87268eb51623a11574f13a602cfda7abeb952d201daf532f0cbe09"
+LATTICE = "89f1137aac642e00dd3f110cf9c3a1c6fb52953e3255a95b3a6a534392fc9052"
+MINORS = "de96fc309b2c42b2f23c12eaf36bf9d889d334c73d325ea239df5b0bad3b7476"
+LIFTS = "94e1532fa6bfb6bc456bc16acab47d161a790f12df4de6c73ce25ec35486d4eb"
+HEIGHT = "672411c50389e7de316cd048fed2bea0e2cc795739202eecce19db58ac5b3690"
+PRIVATE = "7b1a01c48cf1ba2db3cae16bc0e8955f4cd0cb4c3e4358582ad3963ce9776dec"
+BISECTION = "d2d2605dbba70be036c40093263233b3334bc656509245fff86af1f18ff111a6"
+DIVIDE = "fc1aaf2648f3c23e4d5b79bedcf9cf6ab28e6d1a89524073b75fae237b4a181a"
+STRATA = "047066583eab6f7e8e4fd145075e01a7928f04a9b02228393314c13ec7f6dc59"
+TRACE = "9abe041ba9eb32a368edded74cd3369ea72bcd3221e7e0b6966aaa789225dfaa"
+FORMS = "d8684188e4c7f30c18c1bce74da42930eb5116c6965dda4fe1a65429eac17874"
+RADIAL = "920835e1862fb48682ae22ec6340bfd81488b2174cc50cb5f5e2a6356e7965ee"
+EQUATION = "35cd290dc35fb5873d24c05115d5c8ded256489bad0843c16c833bcbcb76c825"
+NAMES = (
+    "GreenPrivate.equations.sub",
+    "GreenPrivate.tips_row",
+    "GreenPrivate.one_row",
+    "GreenPrivate.efficient_of_equations",
+    "GreenPrivate.nonsparse",
+    "GreenPrivate.private_core",
+    "GreenPrivate.private_capture",
+)
+ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+
+def check():
+    if len(sys.argv) != 2:
+        raise SystemExit("Pass the path to the built formal-conjectures checkout")
+    root = Path(sys.argv[1]).resolve(strict=True)
+    head = sp.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    if head != PIN:
+        raise SystemExit(f"Expected formal-conjectures at {PIN}, found {head}")
+    data = Path(__file__).with_name("Returns.lean").read_bytes()
+    if sha256(data).hexdigest() != SHA:
+        raise SystemExit("Returns.lean differs from the checked file")
+    print("Verified source SHA-256", SHA, flush=True)
+    with tempfile.TemporaryDirectory(prefix="green-equation-") as directory:
+        test = Path(directory) / "Audit.lean"
+        layers = Path(__file__).with_name("Layers.lean").read_bytes()
+        if sha256(layers).hexdigest() != BASE:
+            raise SystemExit("The Layers.lean prerequisite has changed")
+        print("Verified prerequisite SHA-256", BASE, flush=True)
+        assert data.startswith(b"import Layers\n")
+        combined = layers + data.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        ext = Path(__file__).with_name("OnePivot.lean").read_bytes()
+        if sha256(ext).hexdigest() != EXT:
+            raise SystemExit("OnePivot.lean differs from the checked file")
+        print("Verified extension SHA-256", EXT, flush=True)
+        assert ext.startswith(b"import Returns\n")
+        combined += ext.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        rect = Path(__file__).with_name("FourCycles.lean").read_bytes()
+        if sha256(rect).hexdigest() != RECT:
+            raise SystemExit("FourCycles.lean differs from the checked file")
+        print("Verified fourth moment SHA-256", RECT, flush=True)
+        assert rect.startswith(b"import OnePivot\n")
+        combined += rect.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        local = Path(__file__).with_name("LocalPairs.lean").read_bytes()
+        if sha256(local).hexdigest() != SWEEP:
+            raise SystemExit("LocalPairs.lean differs from the checked file")
+        print("Verified sweep SHA-256", SWEEP, flush=True)
+        assert local.startswith(b"import FourCycles\n")
+        combined += local.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        records = Path(__file__).with_name("CubicPieces.lean").read_bytes()
+        if sha256(records).hexdigest() != RECORDS:
+            raise SystemExit("CubicPieces.lean differs from the checked file")
+        print("Verified records SHA-256", RECORDS, flush=True)
+        assert records.startswith(b"import LocalPairs\n")
+        combined += records.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        growth = Path(__file__).with_name("SquareRoot.lean").read_bytes()
+        if sha256(growth).hexdigest() != GROWTH:
+            raise SystemExit("SquareRoot.lean differs from the checked file")
+        print("Verified growth SHA-256", GROWTH, flush=True)
+        assert growth.startswith(b"import CubicPieces\n")
+        combined += growth.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        changes = Path(__file__).with_name("FixedPivots.lean").read_bytes()
+        if sha256(changes).hexdigest() != CHANGES:
+            raise SystemExit("FixedPivots.lean differs from the checked file")
+        print("Verified changes SHA-256", CHANGES, flush=True)
+        assert changes.startswith(b"import SquareRoot\n")
+        combined += changes.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        labels = Path(__file__).with_name("GroupLabels.lean").read_bytes()
+        if sha256(labels).hexdigest() != LABELS:
+            raise SystemExit("GroupLabels.lean differs from the checked file")
+        print("Verified labels SHA-256", LABELS, flush=True)
+        assert labels.startswith(b"import FixedPivots\n")
+        combined += labels.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        stars = Path(__file__).with_name("TwoStars.lean").read_bytes()
+        if sha256(stars).hexdigest() != STARS:
+            raise SystemExit("TwoStars.lean differs from the checked file")
+        print("Verified stars SHA-256", STARS, flush=True)
+        assert stars.startswith(b"import GroupLabels\n")
+        combined += stars.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        grid = Path(__file__).with_name("GridPrimes.lean").read_bytes()
+        if sha256(grid).hexdigest() != GRID:
+            raise SystemExit("GridPrimes.lean differs from the checked file")
+        print("Verified grid SHA-256", GRID, flush=True)
+        assert grid.startswith(b"import TwoStars\n")
+        combined += grid.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        sparsity = Path(__file__).with_name("Sparsity.lean").read_bytes()
+        if sha256(sparsity).hexdigest() != SPARSITY:
+            raise SystemExit("Sparsity.lean differs from the checked file")
+        print("Verified sparsity SHA-256", SPARSITY, flush=True)
+        combined += b"\n".join(line for line in sparsity.split(b"\n") if not line.startswith(b"import ")).replace(b"/-!", b"/-", 1)
+        smooth = Path(__file__).with_name("GridRatios.lean").read_bytes()
+        if sha256(smooth).hexdigest() != SMOOTH:
+            raise SystemExit("GridRatios.lean differs from the checked file")
+        print("Verified smooth SHA-256", SMOOTH, flush=True)
+        assert smooth.startswith(b"import GridPrimes\n")
+        combined += b"\n".join(smooth.split(b"\n")[2:]).replace(b"/-!", b"/-", 1)
+        periods = Path(__file__).with_name("AlmostPeriods.lean").read_bytes()
+        if sha256(periods).hexdigest() != PERIODS:
+            raise SystemExit("AlmostPeriods.lean differs from the checked file")
+        print("Verified periods SHA-256", PERIODS, flush=True)
+        assert periods.startswith(b"import GridRatios\n")
+        combined += periods.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        lattice = Path(__file__).with_name("Lattice.lean").read_bytes()
+        if sha256(lattice).hexdigest() != LATTICE:
+            raise SystemExit("Lattice.lean differs from the checked file")
+        print("Verified lattice SHA-256", LATTICE, flush=True)
+        assert lattice.startswith(b"import AlmostPeriods\n")
+        combined += lattice.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        minors = Path(__file__).with_name("HeightMinors.lean").read_bytes()
+        if sha256(minors).hexdigest() != MINORS:
+            raise SystemExit("HeightMinors.lean differs from the checked file")
+        print("Verified minors SHA-256", MINORS, flush=True)
+        assert minors.startswith(b"import Lattice\n")
+        combined += minors.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        lifts = Path(__file__).with_name("HeightLifts.lean").read_bytes()
+        if sha256(lifts).hexdigest() != LIFTS:
+            raise SystemExit("HeightLifts.lean differs from the checked file")
+        print("Verified lifts SHA-256", LIFTS, flush=True)
+        assert lifts.startswith(b"import HeightMinors\n")
+        combined += lifts.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        height = Path(__file__).with_name("RationalHeight.lean").read_bytes()
+        if sha256(height).hexdigest() != HEIGHT:
+            raise SystemExit("RationalHeight.lean differs from the checked file")
+        print("Verified height SHA-256", HEIGHT, flush=True)
+        assert height.startswith(b"import HeightLifts\n")
+        combined += height.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        private = Path(__file__).with_name("SharedPairs.lean").read_bytes()
+        if sha256(private).hexdigest() != PRIVATE:
+            raise SystemExit("SharedPairs.lean differs from the checked file")
+        print("Verified private SHA-256", PRIVATE, flush=True)
+        assert private.startswith(b"import RationalHeight\n")
+        combined += private.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        bisection = Path(__file__).with_name("Bisection.lean").read_bytes()
+        if sha256(bisection).hexdigest() != BISECTION:
+            raise SystemExit("Bisection.lean differs from the checked file")
+        print("Verified bisection SHA-256", BISECTION, flush=True)
+        assert bisection.startswith(b"import SharedPairs\n")
+        combined += bisection.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        divide = Path(__file__).with_name("CurvePartition.lean").read_bytes()
+        if sha256(divide).hexdigest() != DIVIDE:
+            raise SystemExit("CurvePartition.lean differs from the checked file")
+        print("Verified divide SHA-256", DIVIDE, flush=True)
+        assert divide.startswith(b"import Bisection\n")
+        combined += divide.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        strata = Path(__file__).with_name("MarkedPartition.lean").read_bytes()
+        if sha256(strata).hexdigest() != STRATA:
+            raise SystemExit("MarkedPartition.lean differs from the checked file")
+        print("Verified strata SHA-256", STRATA, flush=True)
+        assert strata.startswith(b"import CurvePartition\n")
+        combined += strata.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        trace = Path(__file__).with_name("BranchCount.lean").read_bytes()
+        if sha256(trace).hexdigest() != TRACE:
+            raise SystemExit("BranchCount.lean differs from the checked file")
+        print("Verified trace SHA-256", TRACE, flush=True)
+        assert trace.startswith(b"import MarkedPartition\n")
+        combined += trace.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        forms = Path(__file__).with_name("TestPolynomial.lean").read_bytes()
+        if sha256(forms).hexdigest() != FORMS:
+            raise SystemExit("TestPolynomial.lean differs from the checked file")
+        print("Verified forms SHA-256", FORMS, flush=True)
+        assert forms.startswith(b"import BranchCount\n")
+        combined += forms.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        radial = Path(__file__).with_name("RadialCount.lean").read_bytes()
+        if sha256(radial).hexdigest() != RADIAL:
+            raise SystemExit("RadialCount.lean differs from the checked file")
+        print("Verified radial SHA-256", RADIAL, flush=True)
+        assert radial.startswith(b"import TestPolynomial\n")
+        combined += radial.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        equation = Path(__file__).with_name("OneEquation.lean").read_bytes()
+        if sha256(equation).hexdigest() != EQUATION:
+            raise SystemExit("OneEquation.lean differs from the checked file")
+        print("Verified equation SHA-256", EQUATION, flush=True)
+        assert equation.startswith(b"import RadialCount\n")
+        combined += equation.split(b"\n", 1)[1].replace(b"/-!", b"/-", 1)
+        test.write_bytes(combined + b"\n" + "".join(f"#print axioms {n}\n" for n in NAMES).encode())
+        proc = sp.run(["lake", "env", "lean", "-DautoImplicit=false",
+                       "-DrelaxedAutoImplicit=false", str(test)],
+                      cwd=root, stdout=sp.PIPE, stderr=sp.STDOUT, text=True)
+    print(proc.stdout, end="")
+    proc.check_returncode()
+    for name in NAMES:
+        entry = re.search("'" + re.escape(name) + r"' depends on axioms: \[([^\]]*)\]", proc.stdout)
+        if entry is None:
+            if f"'{name}' does not depend on any axioms" in proc.stdout.splitlines():
+                continue
+            raise SystemExit(f"Missing audit line for {name}")
+        unexpected = set(entry.group(1).split(", ")) - ALLOWED
+        if unexpected:
+            raise SystemExit(f"Unexpected axioms for {name}: {unexpected}")
+    print(f"Checked {len(NAMES)} declarations")
+
+if __name__ == "__main__":
+    check()

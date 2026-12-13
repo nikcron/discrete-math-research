@@ -1,0 +1,9 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build GapLaw 5cbe5f2c3dab712f30690d7e625ac392399a6ce8173cb6062ab387ad9e40769a
+Build CapThree 9d5026ad138d69453019bd2f34240355fe956849b466adba8fe3b4c6dd0d1b0b
+Build RationalLimit 5da0e7633d6760ad17991fac891a47da2e557a3db1e3733b0ef2ba8cf8174412
+Checked GapLaw: 190 constants, 138 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked CapThree: 136 constants, 104 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RationalLimit: 232 constants, 197 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 3 result modules.

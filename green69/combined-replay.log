@@ -1,0 +1,275 @@
+CongressionalInsights PR 286368 at e99138c368bd7b6702ca6484add575ac438770d2
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Source SHA256 4354f0ee22b3fbff4011ffc3fb82ef7304b04d7ae563eb276e5736c4bd5784cb
+Local mathematical replay only. The project size check is separate.
+{"ok": true, "checked": ["GreenCandidate.lean"], "errors": []}
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+GreenCandidate.lean:30372:21: warning: Declaration contains the pattern the expression ∃ d,
+  rich ok hit t (part T g j) →
+    ok d ∧
+      #(part T g j) ≤
+        t *
+          #(filter (hit d)
+              (part T g
+                j)). Did you mean ∃ d,
+  rich ok hit t (part T g j) ∧ ok d ∧ #(part T g j) ≤ t * #(filter (hit d) (part T g j))?
+
+Note: This linter can be disabled with `set_option linter.style.existsImplication false`
+GreenCandidate.lean:53588:19: warning: Declaration contains the pattern the expression ∃ d,
+  a ∈ A → Set.InjOn d ↑(Metric.friends D A k a). Did you mean ∃ d, a ∈ A ∧ Set.InjOn d ↑(Metric.friends D A k a)?
+
+Note: This linter can be disabled with `set_option linter.style.existsImplication false`
+OMA guard: ok
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardTriple.Complete.Cut.all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrchardTriple.Complete.strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OrchardRoots.Sections.Strong : ℕ → Prop :=
+fun k =>
+  ∀ (C : ℕ),
+    0 < C →
+      ∃ M N,
+        0 < M ∧
+          ∀ {A : Finset OrchardRoots.Motion.P} {T : Finset OrchardRoots.Motion.Line} {p : OrchardRoots.Motion.Marks},
+            N ≤ A.card →
+              Green69.AtMostOnLine k A →
+                OrchardRoots.Motion.Marked A T p → A.card ^ 2 ≤ C * T.card → OrchardRoots.Sections.Loaded A T M
+def OrchardRoots.Sections.Loaded : Finset OrchardRoots.Motion.P → Finset OrchardRoots.Motion.Line → ℕ → Prop :=
+fun A T M =>
+  ∃ G,
+    Irreducible G ∧
+      MvPolynomial.totalDegree G = 3 ∧ ∃ U ⊆ T, A.card ^ 2 ≤ M * U.card ∧ ∀ l ∈ U, OrchardRoots.Sections.Contains A G l
+def OrchardRoots.Sections.Contains : Finset OrchardRoots.Motion.P →
+  OrchardRoots.Motion.Curve → OrchardRoots.Motion.Line → Prop :=
+fun A F l => ∀ x ∈ A, x ∈ l → OrchardRoots.Motion.value F x = 0
+OMA.solution (k : ℕ) (δ : ℝ) :
+  0 < δ →
+    ∃ c,
+      0 < c ∧
+        ∀ (A : Finset (ℝ × ℝ)),
+          Green69.AtMostOnLine k A →
+            δ * ↑A.card ^ 2 ≤ ↑(Green69.numPairsWithThird A) → ∃ S ⊆ A, c * ↑A.card ≤ ↑S.card ∧ Green69.OnCubic S
+replaying GreenCandidate
+Kernel replay passed
+SharpProfile.lean e9e4f1d1c78c27ff3195ad5622ba2296b5db3018f80e7377966eb51d6b3d585c
+replaying SharpProfile
+ProfileFromGreen.lean 8cb29e5491f358e9c155dc8a1ba3a3831bf88dc2288e5d95b07b71a8f2c135fc
+replaying ProfileFromGreen
+TripleProfile.lean 721997667a659c8b975c92f3036d3a71f253460f9cfe6a9a58b2d47d7753e05b
+replaying TripleProfile
+CompleteProfile.lean cab941b8624422c215bc1732db179c3d3ca6050719f6ea97feac7d130010d7e5
+replaying CompleteProfile
+'GreenProfile.sum_sq_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.cap_linear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.capped_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.capped' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.coarse_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.coarse_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.fine_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.meet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.fine_end' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.two_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.head_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.head_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.envelope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.find_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Arc.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Col.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Col.two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Col.last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Col.trio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Valid.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.marks_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.inj_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.inj_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.full_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.trim_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.cover' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.own_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.own_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.own_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.other_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.sum_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.packed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.mass_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.mass_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.mass_energy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.own_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.mass_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.mass_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.scale_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.capture_head' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.tolerance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.choose_level' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.below_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.inverse_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.blocks_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.fraction_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.invert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.fraction_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.valid_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.mem_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.rich_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.line_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.collection_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.support_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.attained_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.single_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.single_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.green_many' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.col_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.make_marks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.on_line_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.supplied' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.point_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.selected_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.single_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.large_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.last_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.extra_cont' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.interval_compact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.mem_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.large_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.open_mid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.strict_mid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.beta_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.beta_eq_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.beta_second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.little_data' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.fraction_range' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.phi_best' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.capped_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.low_case' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Shape.min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Shape.anti' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Shape.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Shape.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.Shape.far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.at_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.truncate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.periphery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.uniform_tip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.case_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.head_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.dominates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.top_alpha' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.tilt_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.tilt_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.tilt_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.tilt_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.joint_stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.one_credit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.carried_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.carried_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.one_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.le_fraction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.blocks_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.low_square' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.points_sparse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.points_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.all_small_beta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.two_compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.two_dense' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenProfile.whole_profile' depends on axioms: [propext, Classical.choice, Quot.sound]
+def GreenProfile.Arc : Finset GreenProfile.Pt → Finset GreenProfile.Pt → Prop :=
+fun A X => ∃ G, Irreducible G ∧ MvPolynomial.totalDegree G = 3 ∧ X = {p ∈ A | (MvPolynomial.eval ![p.1, p.2]) G = 0}
+def GreenProfile.Col : Finset GreenProfile.Pt → GreenProfile.Rec → Prop :=
+fun A t => t.1 ∈ A ∧ t.2.1 ∈ A ∧ t.2.2 ∈ A ∧ t.1 ≠ t.2.1 ∧ t.1 ≠ t.2.2 ∧ t.2.1 ≠ t.2.2 ∧ t.2.2 ∈ line[ℝ, t.1, t.2.1]
+def GreenProfile.Valid : Finset GreenProfile.Pt → Finset GreenProfile.Rec → Prop :=
+fun A T => ∀ t ∈ T, GreenProfile.Col A t
+def GreenProfile.own : GreenProfile.Traces → Finset GreenProfile.Pt → Finset GreenProfile.Pt :=
+fun Q X => X \ GreenProfile.others Q X
+def GreenProfile.full : Finset GreenProfile.Pt →
+  Finset GreenProfile.Rec → Finset GreenProfile.Pt → Finset GreenProfile.Rec :=
+fun A T X => {t ∈ T | GreenProfile.marks A t ⊆ X}
+def GreenProfile.inside : Finset GreenProfile.Pt →
+  Finset GreenProfile.Rec → GreenProfile.Traces → Finset GreenProfile.Pt → Finset GreenProfile.Rec :=
+fun A T Q X => GreenProfile.full A T (GreenProfile.own Q X)
+def GreenProfile.mass : Finset GreenProfile.Pt →
+  Finset GreenProfile.Rec → GreenProfile.Traces → Finset GreenProfile.Pt → ℝ :=
+fun A T Q X => √↑(GreenProfile.inside A T Q X).card
+def GreenProfile.Attain : Finset GreenProfile.Pt → Finset GreenProfile.Rec → ℕ → ℝ → Prop :=
+fun A T r u =>
+  ∃ V,
+    Finset.card V ≤ r ∧
+      (∀ X ∈ V, GreenProfile.Arc A X) ∧ u < ∑ X ∈ V, GreenProfile.mass A T V X ∧ u < ↑(Finset.biUnion V id).card
+def GreenProfile.guarantee : ℕ → ℝ → ℝ :=
+fun r δ => min (√δ) (↑r * GreenProfile.fraction δ)
+def GreenProfile.fraction : ℝ → ℝ :=
+fun δ =>
+  have j := ↑(GreenProfile.blocks δ);
+  (j + √(j * ((j + 1) * δ - 1))) / (j * (j + 1))
+def GreenProfile.blocks : ℝ → ℕ :=
+fun δ => ⌊1 / δ⌋₊
+def GreenProfile.options : ℕ → ℝ → Finset ℝ :=
+fun r δ =>
+  insert δ
+    (insert (↑r * GreenProfile.fraction δ ^ 2)
+      (Finset.image (fun s => GreenProfile.second r s δ)
+        ({s ∈ Finset.range (2 * r) | r ≤ s ∧ s ≤ 2 * (r - 1) ∧ 1 ≤ (↑s + 1) * δ})))
+def GreenProfile.beta : ℕ → ℝ → ℝ :=
+fun r δ => (GreenProfile.options r δ).min' ⋯
+def GreenProfile.second : ℕ → ℕ → ℝ → ℝ :=
+fun r s δ => GreenProfile.big s δ ^ 2 + (↑r - 1) * GreenProfile.little s δ ^ 2
+def GreenProfile.little : ℕ → ℝ → ℝ :=
+fun s δ => (1 - √(((↑s + 1) * δ - 1) / ↑s)) / (↑s + 1)
+def GreenProfile.big : ℕ → ℝ → ℝ :=
+fun s δ => 1 - ↑s * GreenProfile.little s δ
+def GreenProfile.carried : Finset GreenProfile.Pt →
+  Finset GreenProfile.Rec → GreenProfile.Traces → Finset GreenProfile.Rec :=
+fun A T Q => Finset.biUnion Q (GreenProfile.inside A T Q)
+GreenProfile.envelope {ι : Type} {s : Finset ι} {f : ι → ℝ} {x N : ℝ} {r : ℕ} (nonneg : ∀ i ∈ s, 0 ≤ f i)
+  (total : ∑ i ∈ s, f i ≤ N) (rp : 0 < r) (limit : ∀ u ⊆ s, u.card ≤ r → ∑ i ∈ u, f i ≤ ↑r * x) (j : ℕ) :
+  ∑ i ∈ s, f i ^ 2 ≤ max ((↑r * x) ^ 2) (GreenProfile.phi j N x)
+GreenProfile.point_profile (k r : ℕ) (kp : 0 < k) (rp : 0 < r) {δ c : ℝ} (p : 0 < δ) (u : δ ≤ 1) (cp : 0 < c)
+  (small : c < GreenProfile.guarantee r δ) :
+  ∃ N,
+    ∀ (A : Finset GreenProfile.Pt),
+      N ≤ A.card →
+        Green69.AtMostOnLine k A →
+          δ * ↑A.card ^ 2 ≤ ↑(Green69.numPairsWithThird A) →
+            ∃ V, Finset.card V ≤ r ∧ (∀ X ∈ V, GreenProfile.Arc A X) ∧ c * ↑A.card < ↑(Finset.biUnion V id).card
+GreenProfile.selected_profile (k r : ℕ) (kp : 0 < k) (rp : 0 < r) {δ c : ℝ} (p : 0 < δ) (u : δ ≤ 1) (cp : 0 < c)
+  (small : c < GreenProfile.guarantee r δ) :
+  ∃ N,
+    ∀ {A : Finset (ℝ × ℝ)} {T : Finset GreenProfile.Rec},
+      N ≤ A.card →
+        Green69.AtMostOnLine k A →
+          GreenProfile.Valid A T → δ * ↑A.card ^ 2 ≤ ↑T.card → GreenProfile.Attain A T r (c * ↑A.card)
+GreenProfile.single_profile (k : ℕ) (kp : 0 < k) {δ c : ℝ} (p : 0 < δ) (u : δ ≤ 1) (cp : 0 < c)
+  (small : c < GreenProfile.fraction δ) :
+  ∃ N,
+    ∀ {A : Finset (ℝ × ℝ)} {T : Finset GreenProfile.Rec},
+      N ≤ A.card →
+        Green69.AtMostOnLine k A →
+          GreenProfile.Valid A T →
+            δ * ↑A.card ^ 2 ≤ ↑T.card →
+              ∃ X, GreenProfile.Arc A X ∧ (c * ↑A.card) ^ 2 < ↑(GreenProfile.full A T X).card ∧ c * ↑A.card < ↑X.card
+GreenProfile.whole_profile (k r : ℕ) (kp : 0 < k) (rp : 0 < r) {δ ε : ℝ} (p : 0 < δ) (u : δ < 1) (ep : 0 < ε) :
+  ∃ N,
+    ∀ {A : Finset (ℝ × ℝ)} {T : Finset GreenProfile.Rec},
+      N ≤ A.card →
+        Green69.AtMostOnLine k A →
+          GreenProfile.Valid A T →
+            δ * ↑A.card ^ 2 ≤ ↑T.card →
+              ∃ V,
+                Finset.card V ≤ r ∧
+                  (∀ X ∈ V, GreenProfile.Arc A X) ∧
+                    (GreenProfile.guarantee r δ - ε) * ↑A.card ≤ ↑(Finset.biUnion V id).card ∧
+                      (GreenProfile.guarantee r δ - ε) * ↑A.card ≤ ∑ X ∈ V, GreenProfile.mass A T V X ∧
+                        (GreenProfile.beta r δ - ε) * ↑A.card ^ 2 ≤ ↑(GreenProfile.carried A T V).card
+GreenProfile.joint {ι : Type} {s : Finset ι} {f : ι → ℝ} {r : ℕ} {δ : ℝ} (p : 0 < δ) (up : δ ≤ 1) (rp : 0 < r)
+  (nn : ∀ i ∈ s, 0 ≤ f i) (total : ∑ i ∈ s, f i ≤ 1) (high : δ ≤ ∑ i ∈ s, f i ^ 2) :
+  ∃ h ⊆ s, h.card ≤ r ∧ GreenProfile.guarantee r δ ≤ ∑ i ∈ h, f i ∧ GreenProfile.beta r δ ≤ ∑ i ∈ h, f i ^ 2
+GreenProfile.two_dense {δ : ℝ} (t : 1 ≤ 3 * δ) (u : δ ≤ 1) :
+  GreenProfile.beta 2 δ = δ - ((1 - √((3 * δ - 1) / 2)) / 3) ^ 2
+Checked 122 declarations. All four kernel replays passed.

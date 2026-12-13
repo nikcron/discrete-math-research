@@ -1,0 +1,41 @@
+p q 13 1 fraction 13/14 density 85/98
+D 1 initial numerator 14 answer 15 shift 1
+Lower limit 15/14 scaled excess 1
+The tie at 14 is excluded by the rigid grids.
+p q 286 1 fraction 286/287 density 81797/82369
+D 281/190 initial numerator 425 answer 425 shift 0
+Lower limit 425/287 scaled excess 103/190
+Use the construction with one missing point.
+p q 45 2 fraction 45/47 density 2029/2209
+D 105/86 initial numerator 58 answer 59 shift 1
+Lower limit 59/47 scaled excess 139/86
+p q 55 8 fraction 55/63 density 3089/3969
+D 45/94 initial numerator 31 answer 33 shift 2
+Lower limit 11/21 scaled excess 267/94
+Joint counts for shifts 0,1,2 (385892843520, 12350423040, 286064640)
+Joint law 785101/810810 25127/810810 97/135135
+Mean scaled excess 215848/405405
+gcd(t,1430), positive shift, shift two
+1 86846/1533675 1289/1022450
+2 128/102245 18/46475
+5 40/20449 0
+10 0 0
+11 4/75 0
+13 494/9075 1/1210
+22 0 0
+26 0 0
+55 0 0
+65 0 0
+110 0 0
+130 0 0
+143 4/75 0
+286 0 0
+715 0 0
+1430 0 0
+Empirical counts at fixed denominator, including the q=1 exceptions
+10000 10 2000 0 0
+20449 143 8084 496 0
+314159 1 148167 8714 198
+524288 2 130900 112 60
+1000003 1 471408 27981 612
+Both complete residue enumerations agree.

@@ -1,0 +1,196 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+GapLaw.lean SHA256 5cbe5f2c3dab712f30690d7e625ac392399a6ce8173cb6062ab387ad9e40769a
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+'GreenGap.exists_shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.shift_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.shift_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.shift_min' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.rule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.shift_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Near.pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Near.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Near.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Near.identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Near.bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.target_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.target_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.before_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.count_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.target_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Near.margin_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Near.slack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.small_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.square_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.facts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.close'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.second_change' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.correction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.basic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.ordinary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.first_dev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.second_dev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.both_dev' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.discrepancy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.discrepancy_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.common_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.cost_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.discrepancy_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.full_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Profile.close_below' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.gap_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.lattice_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.lattice_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.rational_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Proportional.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Proportional.bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Proportional.height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.Proportional.near_half' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.unbounded_den' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.residue_lift' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.translated_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.one_sided' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.earlier_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.frequent_earlier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenGap.first_tail' depends on axioms: [propext]
+'GreenGap.last_tail' depends on axioms: [propext]
+'GreenGap.middle_tail' depends on axioms: [propext]
+'GreenGap.all_masses' depends on axioms: [propext]
+'GreenGap.mean_tail' depends on axioms: [propext]
+def GreenGap.oneWay : ℤ → ℤ → Prop :=
+fun m l => m % 9 = 0 ∧ l % 3 = 0 ∨ m % 10 = 0 ∧ (l % 10 = 0 ∨ l % 11 = 0) ∨ m % 20 = 10 ∧ l % 13 = 0
+def GreenGap.allowed : ℤ → ℤ → Prop :=
+fun m l => GreenGap.oneWay m l ∨ GreenGap.oneWay l m
+def GreenGap.shift : ℤ → ℤ → ℕ :=
+fun M L => Nat.find ⋯
+structure GreenGap.Near (x : ℝ) : Prop
+number of parameters: 1
+fields:
+  GreenGap.Near.left : 1 / 2 < x
+  GreenGap.Near.right : x ≤ 217 / 433
+constructor:
+  GreenGap.Near.mk {x : ℝ} (left : 1 / 2 < x) (right : x ≤ 217 / 433) : GreenGap.Near x
+def GreenGap.addend : ℝ → ℝ :=
+fun x => (3 - 18 * (1 - x)) / (2 * (2 * x - 1))
+def GreenGap.threshold : ℝ → ℕ → ℝ :=
+fun x n => x * ↑n + GreenGap.addend x
+def GreenGap.base : ℝ → ℕ → ℤ :=
+fun x n => ⌈GreenGap.threshold x n⌉
+def GreenGap.target : ℝ → ℕ → ℤ :=
+fun x n => GreenGap.base x n + ↑(GreenGap.shift (GreenGap.base x n) (↑n + 9 - GreenGap.base x n))
+structure GreenGap.Profile (x K : ℝ) (n : ℕ) (v : ℤ) : Type
+number of parameters: 4
+fields:
+  GreenGap.Profile.m : ℤ
+  GreenGap.Profile.l : ℤ
+  GreenGap.Profile.h : ℤ
+  GreenGap.Profile.j : ℤ
+  GreenGap.Profile.s : ℤ
+  GreenGap.Profile.r : ℤ
+  GreenGap.Profile.p : ℕ
+  GreenGap.Profile.q : ℕ
+  GreenGap.Profile.g : ℕ
+  GreenGap.Profile.first : ↑self.m + ↑self.h = ↑self.p * ↑self.g
+  GreenGap.Profile.second : ↑self.l + ↑self.j = ↑self.q * ↑self.g
+  GreenGap.Profile.total : self.m + self.l + self.r = ↑n + self.s
+  GreenGap.Profile.largest : self.m ≤ v
+  GreenGap.Profile.h0 : 0 ≤ self.h
+  GreenGap.Profile.j0 : 0 ≤ self.j
+  GreenGap.Profile.s0 : 0 ≤ self.s
+  GreenGap.Profile.s9 : self.s ≤ 9
+  GreenGap.Profile.r0 : 0 ≤ self.r
+  GreenGap.Profile.close : |↑self.m - x * ↑n| + ↑self.h + ↑self.j + ↑self.r ≤ K
+  GreenGap.Profile.rich : GreenGap.density x * ↑n ^ 2 ≤
+      GreenGap.internalBound self.m self.l self.h self.j + 1200 * ↑self.g + K
+  GreenGap.Profile.full : self.s = 9 →
+      self.r = 0 →
+        self.h = 0 →
+          self.j = 0 →
+            v = self.m ∧
+              GreenGap.allowed self.m self.l ∧
+                GreenGap.density x * ↑n ^ 2 ≤ GreenGap.internalBound self.m self.l self.h self.j + K
+constructor:
+  GreenGap.Profile.mk {x K : ℝ} {n : ℕ} {v : ℤ} (m l h j s r : ℤ) (p q g : ℕ) (first : ↑m + ↑h = ↑p * ↑g)
+    (second : ↑l + ↑j = ↑q * ↑g) (total : m + l + r = ↑n + s) (largest : m ≤ v) (h0 : 0 ≤ h) (j0 : 0 ≤ j) (s0 : 0 ≤ s)
+    (s9 : s ≤ 9) (r0 : 0 ≤ r) (close : |↑m - x * ↑n| + ↑h + ↑j + ↑r ≤ K)
+    (rich : GreenGap.density x * ↑n ^ 2 ≤ GreenGap.internalBound m l h j + 1200 * ↑g + K)
+    (full :
+      s = 9 →
+        r = 0 →
+          h = 0 →
+            j = 0 → v = m ∧ GreenGap.allowed m l ∧ GreenGap.density x * ↑n ^ 2 ≤ GreenGap.internalBound m l h j + K) :
+    GreenGap.Profile x K n v
+def GreenGap.internalBound : ℤ → ℤ → ℤ → ℤ → ℝ :=
+fun m l h j => ↑m ^ 2 + ↑l ^ 2 - (3 + ↑h) * ↑m - (3 + ↑j) * ↑l
+def GreenGap.remainderBound : ℝ → ℝ :=
+fun K => 4 * (K + 9) ^ 2 + K
+structure GreenGap.Proportional (p q x d : ℝ) (s r h j : ℤ) : Prop
+number of parameters: 8
+fields:
+  GreenGap.Proportional.qpos : 0 < q
+  GreenGap.Proportional.diff : 1 ≤ p - q
+  GreenGap.Proportional.frac : (p + q) * x = p
+  GreenGap.Proportional.s0 : 0 ≤ s
+  GreenGap.Proportional.s9 : s ≤ 9
+  GreenGap.Proportional.r0 : 0 ≤ r
+  GreenGap.Proportional.h0 : 0 ≤ h
+  GreenGap.Proportional.j0 : 0 ≤ j
+  GreenGap.Proportional.val : d = x * (↑s - ↑r + ↑j) - (1 - x) * ↑h
+  GreenGap.Proportional.limit : 2 * q * (9 - ↑s + ↑r) + p * ↑h + q * ↑j + 3 * (p - q) - 12 * q - 2 * (p - q) * d ≤ 1200
+constructor:
+  GreenGap.Proportional.mk {p q x d : ℝ} {s r h j : ℤ} (qpos : 0 < q) (diff : 1 ≤ p - q) (frac : (p + q) * x = p)
+    (s0 : 0 ≤ s) (s9 : s ≤ 9) (r0 : 0 ≤ r) (h0 : 0 ≤ h) (j0 : 0 ≤ j) (val : d = x * (↑s - ↑r + ↑j) - (1 - x) * ↑h)
+    (limit : 2 * q * (9 - ↑s + ↑r) + p * ↑h + q * ↑j + 3 * (p - q) - 12 * q - 2 * (p - q) * d ≤ 1200) :
+    GreenGap.Proportional p q x d s r h j
+def GreenGap.nineNumer : ℕ → ℕ :=
+fun j => 54 + (9 - j) + 2 * (3 - j + (6 - j))
+def GreenGap.weight : ℕ → ℕ :=
+fun k => (11 - k) * (26 - k)
+def GreenGap.otherNumer : ℕ → ℕ :=
+fun j =>
+  have r := j % 10;
+  have a := GreenGap.weight (j / 10);
+  have b := GreenGap.weight (j / 10 + 1);
+  ((10 - r) * a + r * b) ^ 2 - ((10 - r) * a ^ 2 + r * b ^ 2) + (10 - j) * 286 ^ 2
+def GreenGap.tailNumer : ℕ → ℕ :=
+fun j => GreenGap.nineNumer j * GreenGap.otherNumer j
+GreenGap.target_ok (x : ℝ) (n : ℕ) : GreenGap.allowed (GreenGap.target x n) (↑n + 9 - GreenGap.target x n)
+GreenGap.target_count {x : ℝ} (hx : GreenGap.Near x) (n : ℕ) :
+  GreenGap.density x * ↑n ^ 2 ≤ ↑(GreenGap.target x n) ^ 2 + (↑n + 9 - ↑(GreenGap.target x n)) ^ 2 - 3 * ↑n - 99
+GreenGap.shift_le (M L : ℤ) : GreenGap.shift M L ≤ 108
+GreenGap.shift_sharp : GreenGap.shift 12 119 = 108
+GreenGap.full_below {x : ℝ} (hx : GreenGap.Near x) (K : ℝ) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (v : ℤ) (P : GreenGap.Profile x K n v), v < GreenGap.target x n → P.s = 9 ∧ P.r = 0 ∧ P.h = 0 ∧ P.j = 0
+GreenGap.gap_law {x : ℝ} (hx : GreenGap.Near x) (K : ℝ) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (v : ℤ),
+      Nonempty (GreenGap.Profile x K n v) →
+        v ≤ GreenGap.target x n →
+          v = GreenGap.target x n ∨
+            v = GreenGap.base x n - 1 ∧
+              GreenGap.allowed v (↑n + 9 - v) ∧
+                0 < GreenGap.threshold x n - ↑v ∧
+                  2 * (2 * x - 1) * (GreenGap.threshold x n - ↑v) * ↑n ≤ GreenGap.remainderBound K
+GreenGap.rational_law {x : ℝ} (hx : GreenGap.Near x) (K : ℝ) (p t : ℤ) (ht : 0 < t) (eq : ↑t * x = ↑p) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (v : ℤ), Nonempty (GreenGap.Profile x K n v) → v ≤ GreenGap.target x n → v = GreenGap.target x n
+GreenGap.Proportional.height {p q x d : ℝ} {s r h j : ℤ} (P : GreenGap.Proportional p q x d s r h j)
+  (hd : 2 * (p - q) * d ≤ 3 * (p - q) - 12 * q) : p + q ≤ 1200
+GreenGap.Proportional.near_half {p q x d : ℝ} {s r h j : ℤ} (P : GreenGap.Proportional p q x d s r h j)
+  (hq : 10 * (p - q) ≤ q) : 3 * (p - q) - 11 * q < 2 * (p - q) * d
+GreenGap.frequent_earlier {x : ℝ} (xl : 1 / 2 < x) (xu : x ≤ 3 / 5) (irr : Irrational x) :
+  ∃ᶠ (n : ℕ) in Filter.atTop,
+    ∃ m,
+      m = GreenGap.base x n - 1 ∧
+        m % 10 = 0 ∧ (↑n + 9 - m) % 10 = 0 ∧ GreenGap.density x * ↑n ^ 2 ≤ ↑m ^ 2 + (↑n + 9 - ↑m) ^ 2 - 3 * ↑n - 99
+GreenGap.first_tail : GreenGap.tailNumer 0 = 25740 ^ 2 ∧ GreenGap.tailNumer 1 * 32175 = 29203 * 25740 ^ 2
+GreenGap.middle_tail : 25740 ^ 2 < 2 * GreenGap.tailNumer 8 ∧ 2 * GreenGap.tailNumer 9 < 25740 ^ 2
+GreenGap.last_tail : GreenGap.tailNumer 108 * 1533675 = 64 * 25740 ^ 2 ∧ GreenGap.tailNumer 109 = 0
+GreenGap.all_masses (i : Fin 109) : GreenGap.tailNumer (↑i + 1) < GreenGap.tailNumer ↑i
+GreenGap.mean_tail :
+  (List.map (fun i => GreenGap.tailNumer (i + 1)) (List.range 108)).sum * 4601025 = 85457278 * 25740 ^ 2
+Checked 57 declarations
+replaying GapLaw
+Kernel replay passed

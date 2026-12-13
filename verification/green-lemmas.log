@@ -1,0 +1,157 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build Layers 10ed632f7eefa0a174917dfe37112fee390f92d6ef5f1eaa73669ab7af2c424b
+Build Returns 4cc7855f8616cdbc52d2343e48015b189858519b232bc17876414f03a58a81cf
+Build OnePivot a57c49004901aa4886b716f087a23fbc170a3bb27eca42551fdd661b4f3ef2e2
+Build FourCycles d3b612ebc95e76efdebf2bc9f356663261507e06a38b8f16e1ab4df893d721f5
+Build LocalPairs 99a26fc6b1a020762b621e1b5a08b7333adc8b38be0ef8beddf1d0ba6cac87aa
+Build CubicPieces afc15c3d54611a1b8505893e0d4bd7106afcc95d2ac9e16cc6e39a3a231694bd
+Build SquareRoot c3fe63d3841038315a20dc21c655b704bcd720e1214692fbb272b5e2e9bbc60e
+Build FixedPivots 1c11f1b8c4cec21c8b3a213bef003fff9743fa60e565b00401e32fc9202e267d
+Build GroupLabels 62d13eccca8deaa2585898b7bfb92ff9fbd6a955d096a6c0357a58ad0baaa6e8
+Build TwoStars 91ca3932b6a1c8a4826785b8421f757d371994625a12a8112008b3bdf8599430
+Build GridPrimes 54f4c796b6d118d73a012ee6add3eac7c0f0fcb897a052de4b97f7047c6850cf
+Build Sparsity 9c83720bc28ed0fcb932afd52ab50febbbc3cbc1506fabd48e784faf5fa21287
+Build GridRatios bce28e0b190d7934754468ee02a8466bc0f5d9adee81755b6b79d3704962a57b
+Build AlmostPeriods ab1ec686ad87268eb51623a11574f13a602cfda7abeb952d201daf532f0cbe09
+Build Lattice 89f1137aac642e00dd3f110cf9c3a1c6fb52953e3255a95b3a6a534392fc9052
+Build HeightMinors de96fc309b2c42b2f23c12eaf36bf9d889d334c73d325ea239df5b0bad3b7476
+Build HeightLifts 94e1532fa6bfb6bc456bc16acab47d161a790f12df4de6c73ce25ec35486d4eb
+Build RationalHeight 672411c50389e7de316cd048fed2bea0e2cc795739202eecce19db58ac5b3690
+Build SharedPairs 7b1a01c48cf1ba2db3cae16bc0e8955f4cd0cb4c3e4358582ad3963ce9776dec
+Build Bisection d2d2605dbba70be036c40093263233b3334bc656509245fff86af1f18ff111a6
+Build CurvePartition fc1aaf2648f3c23e4d5b79bedcf9cf6ab28e6d1a89524073b75fae237b4a181a
+Build MarkedPartition 047066583eab6f7e8e4fd145075e01a7928f04a9b02228393314c13ec7f6dc59
+Build BranchCount 9abe041ba9eb32a368edded74cd3369ea72bcd3221e7e0b6966aaa789225dfaa
+Build TestPolynomial d8684188e4c7f30c18c1bce74da42930eb5116c6965dda4fe1a65429eac17874
+Build RadialCount 920835e1862fb48682ae22ec6340bfd81488b2174cc50cb5f5e2a6356e7965ee
+Build OneEquation 35cd290dc35fb5873d24c05115d5c8ded256489bad0843c16c833bcbcb76c825
+Build FrameCriterion a21f8e08943abbb784a3c095b9a82c0be48c438333df7fac4daf98c7f2b8c343
+Build RadialPosition 0137e8e85a2ef2d718681e4619a1904d00c540d825adfdb0e1c8cf9dccb3b8d8
+Build EvaluationRanks f375f04cd25cfa8949bf2d68f368fbdb8af0afd3ea80f51a7a019b6710bf3526
+Build MixedRanks 6b81f77bef6b138ded98e4dc4aa326f1d7d4b453290a51920ad51269f6880c27
+Build HilbertCriterion 483e8defe8a4413fa5bdd8783f179e4be4ee5d0aa316913a231d19e87cd6b8b1
+Build AlgebraicLabels f26dffd9c9835603c3894034f2518de804f0f16b9b97554e4462a0943483c1de
+Build ArrangementFaces 0aa9e3d1c4a5a90297f0adef5245b3b9cc26955cf975064c95dd605b8a4ce682
+Build TriangularPatches 6301ca7f52b0bc67ffa855c4202c1431245d2d0a967d3c756fb42c652ad23e70
+Build RowTraces 49b961aeb11df06bc3614e38fd5f4e95d98f9f7756a70a29024f9e348a3b2881
+Build HighDensity f9820516679daffdded9591176334622b951886fe833622658d363396f4a1255
+Build OrderChanges 0ddb84d7c97fecc040dcf856e80d31415bd3808eb3f454da8d8b626b0cc2c18a
+Build PivotPaths 8828d0d9150e816a5563e874ae62b70e73cf245a29220a3bbdb24c215d13ba7b
+Build SlopeIntervals a10c18ac508c6928ddb13b614a680b1dd9c67f53cad3e0e89234aeda10ae5b85
+Build AnchorPairs 63081826f18abc998a683cfec9becc298e322139b5bf02b1e7938fba32d6ca17
+Build PrivateIntervals 6362ead2b0b034269b67b64d1f2fcd061b24ae0836b78db4650907c0423ffff0
+Build MutualDirections cd8239029ac3b0cec3777227607c713bed00c5ae90cc9d832ec19e3d6edff1ac
+Build MiddleSigns cb3ac290fdaa6d722e648553e6fd56779858442ecc8b2840bbae59845ec17bca
+Build PrimeClasses 89007ebac12c859ba6c2681e2221350787acca44a6a01a3503d8f72265850784
+Build PrimeDescent 66dff9807258b6e54b8a67fc878259bc307d52a6f123ba2f5814dd222c085c5a
+Build InsideClasses 1fde94cff77e82469b1cea3af7974c4d75ac8539aa80109cc1c4dfc6258f30d1
+Build SmoothDivisor 5fc7b946873dde0663fac5e498d5acc8b650245be8c2ad319c8858a23296261b
+Build FifthRoot bccd211f69051240c9c2ec0ffadb1d4bd8ef0ca47ca41fda78caefa6be882506
+Build SeedOrdinates 19dd0d5be9faf8a5b480b1928a9d1ddcc10b65c2246c1cd1e68689685479a145
+Build IntegerTests 9b8a9150642076267b8ae8d5b860643ed73a7068626bac27caddebb7f4e0d3a0
+Build RationalModel 5f01b2ff503a6a2069324006cb9c9b2dc832b92eb7f14d8f4097bc7a88d3bbda
+Build PopularPrimes 2f86827f0dab892cd86632d5872ffd7af84b8d0b4eda8520a08c43060041a864
+Build AxisDivisors 04d97eb60a4d977775d2dad83942b390ab22edb7158d1be7e14e3547738890b5
+Build AxisCover ca70cc87bd59b07cd9258f36c982c78eaf620335d6f000bcee6c169503edad76
+Build AlgebraicEnds 910f36de397e5e6ce478880ce00c729d481eec33eb0f03766126346a2d310883
+Build SecantCoefficients 9f01840cd85afaab4b44c0a2551dacabca4f4b111d3b0d0f5e4cc26fde0b81bb
+Build ShiftLaw 86569f390a8c8e83dfeab60d6e7d9029f136dcaca302d70a49e8ad2eafa997fb
+Build PivotExchange 2f1c9e8ebe1d202dbe6909d96fee5e830576561b2157623756c1063bb4678a2b
+Build AbscissaPairs cd814731a1ea90d60ec7a3313e19ccc18747d1a660a249256edf6e3d55035237
+Build SlopeMenu c9fc42accbf83da4cabb60c540f07ff115fe702e9f29a034c182b95e50459b62
+Build IntegerColumns 4dcb8dcb3cda456a75ddd7124e68b1e728dbbde3a41f218b0a9ccd8d0542123a
+Build ArithmeticProjection 6bef738d541b83dde7cc6c2a92d0aacbaa59bfb2ff73ee8889c7f752ac50369a
+Build CapThree 9d5026ad138d69453019bd2f34240355fe956849b466adba8fe3b4c6dd0d1b0b
+Build SumRectangles b206176ee5981f07951e59867dd261cfb5e59879f1a3a64a527af37878ac8c86
+Build CompleteGraphs b55ebdd4778eda91d7c0559b75c48a7ff1bbb8db9f58fd6db380f1ae9833d252
+Build FourthMoment 6dced416b8b748e23c86721c03ea6c933723ca82274987f8d10cd9c58afe32a1
+Build GapLaw 5cbe5f2c3dab712f30690d7e625ac392399a6ce8173cb6062ab387ad9e40769a
+Build SumCapture 7598cd32563957b5d08e4ac978931d92520375ac08ef12deedba2236b5ba33b1
+Build ProgressionRecords 00bcedcc38248d652e419c7928c146916e31569b3cb437229f51992323237ebd
+Build LocalWindows d93a3a3342baa4e6204fae0d0c1c941ff4a2a4f5f96b5682d19ed7523c8250a1
+Build RankLattice a12979db249b9d787c8f0941fecb1de17a3246adb66c1646f09adc61acb4bf3a
+Build LiftedChords ef4ff6ea7e5706bade8a9da007c039f32b5feb8a6a2e67d01bea86e423d1c158
+Build SixLines e42908caebc4a1465451927ef5624d0ae7285ea044c09132aafa8856e9087785
+Build SixtyNine b04db12c2096dc98ffb35815bafde3df96b9bf878ac4416f4e8bd3d7021ea8eb
+Build TangentOrders e05b29b9cc18cd95b32f652304829ea1e28734e6c4df3dee48712f88f40aee2d
+Build WeightedRelations 26168478c04aa5a7cdcc03109276420de9a875c5fa823ebb1a841c28c58a1743
+Build WindowMixing c6322fe3648c6e179479db0cbc1c0c97e2f92c25cddb40ebb13b476d121a7d7c
+Checked Layers: 1830 constants, 1210 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Returns: 123 constants, 90 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked OnePivot: 284 constants, 203 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourCycles: 69 constants, 52 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked LocalPairs: 443 constants, 275 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked CubicPieces: 227 constants, 194 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SquareRoot: 226 constants, 159 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FixedPivots: 159 constants, 107 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GroupLabels: 72 constants, 54 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TwoStars: 93 constants, 56 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GridPrimes: 171 constants, 124 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Sparsity: 174 constants, 136 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GridRatios: 93 constants, 72 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked AlmostPeriods: 88 constants, 72 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Lattice: 45 constants, 38 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked HeightMinors: 131 constants, 85 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked HeightLifts: 95 constants, 74 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RationalHeight: 65 constants, 54 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SharedPairs: 27 constants, 19 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Bisection: 398 constants, 355 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked CurvePartition: 77 constants, 56 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked MarkedPartition: 89 constants, 59 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked BranchCount: 60 constants, 45 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TestPolynomial: 66 constants, 54 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RadialCount: 113 constants, 83 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked OneEquation: 14 constants, 12 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FrameCriterion: 79 constants, 53 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RadialPosition: 65 constants, 51 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked EvaluationRanks: 108 constants, 77 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked MixedRanks: 73 constants, 51 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked HilbertCriterion: 49 constants, 39 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked AlgebraicLabels: 28 constants, 19 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ArrangementFaces: 262 constants, 190 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TriangularPatches: 146 constants, 117 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RowTraces: 68 constants, 52 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked HighDensity: 51 constants, 46 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked OrderChanges: 88 constants, 56 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PivotPaths: 55 constants, 41 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SlopeIntervals: 65 constants, 49 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked AnchorPairs: 42 constants, 30 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PrivateIntervals: 63 constants, 41 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked MutualDirections: 30 constants, 22 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked MiddleSigns: 86 constants, 69 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PrimeClasses: 42 constants, 28 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PrimeDescent: 48 constants, 40 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked InsideClasses: 30 constants, 30 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SmoothDivisor: 34 constants, 28 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FifthRoot: 56 constants, 46 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SeedOrdinates: 54 constants, 36 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked IntegerTests: 52 constants, 37 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RationalModel: 44 constants, 33 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PopularPrimes: 91 constants, 57 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked AxisDivisors: 28 constants, 21 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked AxisCover: 68 constants, 47 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked AlgebraicEnds: 101 constants, 85 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SecantCoefficients: 90 constants, 69 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ShiftLaw: 51 constants, 39 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PivotExchange: 95 constants, 66 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked AbscissaPairs: 51 constants, 37 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SlopeMenu: 48 constants, 33 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked IntegerColumns: 43 constants, 37 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ArithmeticProjection: 140 constants, 87 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SumRectangles: 84 constants, 57 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked CompleteGraphs: 64 constants, 45 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SumCapture: 27 constants, 20 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ProgressionRecords: 69 constants, 46 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked LocalWindows: 108 constants, 94 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RankLattice: 134 constants, 106 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked LiftedChords: 58 constants, 40 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked WeightedRelations: 66 constants, 36 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked WindowMixing: 26 constants, 19 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TangentOrders: 719 constants, 349 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SixtyNine: 547 constants, 241 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SixLines: 284 constants, 212 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GapLaw: 190 constants, 138 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourthMoment: 112 constants, 85 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked CapThree: 136 constants, 104 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 77 result modules.

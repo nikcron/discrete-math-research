@@ -1,0 +1,4 @@
+check times: lint=0.67 prepare=0.21 build=8.54 lean=51.77 audit=0.08 total=61.26
+ACCEPTED: kernel accepted; axioms within propext, Classical.choice, Quot.sound
+curl: (22) The requested URL returned error: 503
+oma: telemetry could not be saved (the check/release result is unchanged)

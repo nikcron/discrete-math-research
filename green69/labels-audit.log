@@ -1,0 +1,42 @@
+Verified source SHA-256 4cc7855f8616cdbc52d2343e48015b189858519b232bc17876414f03a58a81cf
+Verified prerequisite SHA-256 10ed632f7eefa0a174917dfe37112fee390f92d6ef5f1eaa73669ab7af2c424b
+Verified extension SHA-256 a57c49004901aa4886b716f087a23fbc170a3bb27eca42551fdd661b4f3ef2e2
+Verified fourth moment SHA-256 d3b612ebc95e76efdebf2bc9f356663261507e06a38b8f16e1ab4df893d721f5
+Verified sweep SHA-256 99a26fc6b1a020762b621e1b5a08b7333adc8b38be0ef8beddf1d0ba6cac87aa
+Verified records SHA-256 afc15c3d54611a1b8505893e0d4bd7106afcc95d2ac9e16cc6e39a3a231694bd
+Verified growth SHA-256 c3fe63d3841038315a20dc21c655b704bcd720e1214692fbb272b5e2e9bbc60e
+Verified changes SHA-256 1c11f1b8c4cec21c8b3a213bef003fff9743fa60e565b00401e32fc9202e267d
+Verified labels SHA-256 62d13eccca8deaa2585898b7bfb92ff9fbd6a955d096a6c0357a58ad0baaa6e8
+'GreenLabels.transition_cubes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.law.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.layer_delta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.short_near' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.small_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.xy_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.yz_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.xz_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.side_bound' depends on axioms: [propext]
+'GreenLabels.affordable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.local_capture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.support_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.share_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.capture_box' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.stamp_inside' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.product_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.total_charge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.listed_at' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.prepare_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.estimate_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.parts_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.total_estimate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.dense_lists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.dense_fiber' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.one_listed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.cubic_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.from_certified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.large_first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.rich_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.labels_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.group_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GreenLabels.scalar_labels' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checked 32 declarations

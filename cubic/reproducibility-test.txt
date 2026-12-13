@@ -1,0 +1,17 @@
+Both programs agree with the record in [0,10000000)
+Both programs agree with the record in [997500000,1000000001)
+461 intervals covering 0 through 1000000000 inclusive
+126757781119 solutions, sum of squares 18577811103559 , min 1 , max 692
+Frequencies of counts 0 to 10 [0, 10, 28, 54, 127, 201, 333, 530, 847, 1256, 1951]
+0 (0, 1, 0)
+2 (0, 2, 1)
+5 (3, 1, 2)
+12 (0, 1, 4)
+65 (1, 9, 6)
+86 (6, 1, 10)
+155 (2, 6, 13)
+338 (20, 6, 13)
+21030 (32, 126, 39)
+874830 (1237, 9, 481)
+Survivors of the modular screen [(9, 481), (369, 23), (889, 163), (951, 23)]
+Local point-count formula and smoothness checked for 3505 coefficient, prime and level combinations
