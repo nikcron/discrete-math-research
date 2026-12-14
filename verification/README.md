@@ -27,6 +27,7 @@ python3 -I verify.py "$FC" SixtyNine SixLines
 python3 -I verify.py "$FC" self-minors permutations cubic four-cycles
 python3 -I verify.py "$FC" GreenCandidate
 python3 -I verify.py "$FC" CompleteProfile
+python3 -I verify.py "$FC" SmallCaps NodalCenters SharpEighteen
 python3 -I verify.py "$FC" green69
 python3 -I verify.py "$FC"
 ```
@@ -60,7 +61,7 @@ The notes document which steps use external papers, including recent preprints. 
 
 ## Inventory and recorded runs
 
-The [four topics](four-topics.log), [qualitative proof and profiles](green-profile.log), [rational limit](green-ratios.log), [maximal inequality](maximal.log), [endpoint orders](crossing.log), [mixed triples and fractions](mixing.log) and [other Green 69 modules](green-lemmas.log) have separate kernel reports. Some reports overlap because they start from independent roots. The original, narrower audits are kept next to the files they describe. Temporary build directories in the historical diagnostics are abbreviated to `<build>`.
+The [four topics](four-topics.log), [qualitative proof and profiles](green-profile.log), [rational limit](green-ratios.log), [maximal inequality](maximal.log), [endpoint orders](crossing.log), [mixed triples and fractions](mixing.log), [small caps](small-caps.log), [eighteen-pair deficit](eighteen.log) and [other Green 69 modules](green-lemmas.log) have separate kernel reports. Some reports overlap because they start from independent roots. The original, narrower audits are kept next to the files they describe. Temporary build directories in the historical diagnostics are abbreviated to `<build>`.
 
 * Use `python3 -I verification/check-reports.py` for a non-duplicated inventory of result modules and their recorded checks. A statement appears once in its list even if two independent files proved it.
 * The numerical records cover the [cubic](cubic-numerical.log), [permutation moments](permutations-numerical.log) and [Green 69 calculations](geometry.log).

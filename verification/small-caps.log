@@ -1,0 +1,31 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build NodalCenters 090d185bb97eebe88ac1b251eb4d78b64d97da1552e28d98468d0221ecfa58ca
+Build Pentagon 317e23a1ec026e4b4e923414c82e780a862c9fe777d8dde7b6b6d926d7f221dc
+Build ThreeClasses 9ef67497578fb63a09c86edea96205cd4fa35099b6b231418df22214e3044c6c
+Build EightTerms a7775ae8b623142180a41c96fe47b10eb38f6042615fc13aa7346b8f43b8a129
+Build RayEquation ccdba96509b0071880ded5b27da89e93371397c0051e1ba3eee6cb355f481b82
+Build TriangleRays 07e22b044f21e1d74b163008ffa7902e38e345ae3fada8bc8ce0aa4a979cb3bf
+Build PentagonRays d5ee0d7a8847725767b9143c7ccb70b794510cf41e7083d471e021e90bac0e4a
+Build ShortOrders d93fb0e6f22bb6254c074f82dc3e64c36aa3ed44785859fc3e8b1c7e9b181455
+Build NormalizedChords bbe97fbfc62552720ab808157be321fa55ed6c905d632cee33e5876bfedb57bf
+Build ChordCounts 0cacfcc11cab1621b9c117c77b41c908d6db37a5ee10a53e126586cbefb31963
+Build SevenEighths 39a076f0a56048ba5983ef92be50844d90ac5fd8dc34c0ffe76a214c2b86657c
+Build MixingCounts 82f5ccdd1e6ca39550195c7a87b52281a73ebac0e715c49e578af671a3c6803f
+Build RationalScreen beceebf10c27acff512d3ba7cac7bfa20080f355cc2d8e74fe7652a413656676
+Build SmallCaps 6801f12db931469c716902c0d88dbf1ac78059be8ea2d13b3ea313c4634f14b9
+Checked MixingCounts: 56 constants, 42 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RationalScreen: 104 constants, 90 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SmallCaps: 82 constants, 75 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Pentagon: 21 constants, 18 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ThreeClasses: 30 constants, 23 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked EightTerms: 32 constants, 22 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RayEquation: 62 constants, 50 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TriangleRays: 11 constants, 9 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PentagonRays: 22 constants, 15 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ShortOrders: 20 constants, 20 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked NormalizedChords: 32 constants, 24 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ChordCounts: 31 constants, 20 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SevenEighths: 58 constants, 48 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked NodalCenters: 25 constants, 18 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 14 result modules.

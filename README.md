@@ -10,6 +10,8 @@ How many points of a real planar set must lie on one cubic if a positive fractio
 
 | Start here | What is established |
 | --- | --- |
+| [Four or five points per line](green69/Four-five.pdf) | The proposed list of rounding exceptions for these two caps has seven fractions. Lean checks the [integer exclusion](green69/SmallCaps.lean) and [nodal calculations](green69/NodalCenters.lean). |
+| [Eight terms and a deficit of eighteen pairs](green69/Eight-terms.pdf) | The exact borderline at $7/8$ on two nodal groups. A [Lean classification](green69/EightTerms.lean) of reciprocal sums leads to [three or twelve labels](green69/ChordCounts.lean). The geometric counting argument is written. |
 | [Seventeen exceptional fractions](green69/Seventeen.pdf) | A proposed classification of the rational fractions where rounding fails infinitely often, at every fixed line cap of at least six. Lean checks the [arithmetic](green69/RationalScreen.lean) and [nine-point calculation](green69/PencilNine.lean). |
 | [Sharp bounds for mixed triples](green69/Sharp-mixing.pdf) | Written sharp coefficients of 87 for ordered triples and 36 for additional rich ordered pairs, in units of the common divisor. Includes an [elementary torsion test in Lean](green69/TorsionChords.lean). |
 | [Several cubics](green69/Several-cubics.pdf) | The sharp leading guarantees for up to a fixed number of cubics. The simultaneous lower bounds are proved in [Lean](green69/CompleteProfile.lean) using the qualitative proof. The matching examples are written arguments. |
@@ -41,4 +43,4 @@ The [full Green 69 guide](green69/README.md) includes the hypotheses for each re
 * A **computation** certifies the reported output relative to the algorithm and implementation. Simulations have additional sampling and numerical uncertainty. The full data and replay programs are available.
 * A **project filing** is distinct from kernel verification, statement review and acceptance. The three reductions were submitted in [PR 273227](https://github.com/lefttosolve2/open-math-agents/pull/273227) and [PR 274596](https://github.com/lefttosolve2/open-math-agents/pull/274596). Check the linked project records for current status.
 
-Use the version and individual filename when identifying results. Please open a public issue with the statement, page or Lean declaration if you find a gap or have a shorter argument. The archive has no official affiliation with Left to Solve, Formal Conjectures, or the authors whose work it draws on.
+The first two releases are preserved in [Software Heritage](https://archive.softwareheritage.org/swh:1:snp:224e4a1fa41a5de81c976e530c00d6ab8757a3e9/). Use the version and individual filename when identifying results. Please open a public issue with the statement, page or Lean declaration if you find a gap or have a shorter argument. The archive has no official affiliation with Left to Solve, Formal Conjectures, or the authors whose work it draws on.

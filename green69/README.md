@@ -12,6 +12,20 @@ The later sections document the progression of the work. The early notes prove s
 
 The [revised qualitative proof](GreenCandidate.lean) is based on [@CongressionalInsights’ proof in PR 286368](https://github.com/lefttosolve2/open-math-agents/pull/286368). Start with [the revision guide](Revision.md) and [the verification instructions](../verification/README.md). The common verifier builds every result from the released sources. The topic-specific logs are historical records. The project size check is separate from Lean's kernel checks.
 
+### Four or five points per line
+
+[Rounding at four or five points per line](Four-five.pdf) gives a written classification at caps $k=4,5$. Set $x=p/(p+q)$ for coprime integers $p>q>0$ and use rich-pair density $x^2+(1-x)^2$. Write $D=3/2-6q/(p-q)$. The lower bound $m_k(n)\ge\lceil xn+D\rceil$ fails infinitely often exactly for $q=1$ and
+
+$$p\in\{4,8,12,13,14,16,20\}.$$
+
+At every other rational fraction the proposed formula is an eventual equality. The seven examples use line cap four. [Exact calculations](check-small-caps.py) verify their [line histograms](small-caps-check.log) at individual sizes up to 3,107 marks. The general conclusion uses the reductions and written results cited in the paper.
+
+The companion paper [Eight terms and a deficit of eighteen pairs](Eight-terms.pdf) proves the count that excludes $7/8$. The two normalized nodal groups have sizes $7g,g$ and there are $8g$ marks overall. At line cap five, their number of rich ordered pairs falls short of $50g^2$ by at least 18, with equality infinitely often. At cap four the shortfall is exactly 66. This calculation concerns the specific family in Section 1 of that note.
+
+* [SmallCaps](SmallCaps.lean) proves the integer tests once the geometric budgets are supplied. [NodalCenters](NodalCenters.lean) proves the algebra for distinct tangent pairs at a common node.
+* [Pentagon](Pentagon.lean), [ThreeClasses](ThreeClasses.lean) and [EightTerms](EightTerms.lean) give the classification of an eight-term vanishing sum on the unit circle under the stated order and noncancellation hypotheses. [RayEquation](RayEquation.lean), [TriangleRays](TriangleRays.lean), [PentagonRays](PentagonRays.lean) and [ShortOrders](ShortOrders.lean) give explicit consequences for mixed chords.
+* [NormalizedChords](NormalizedChords.lean) proves the conic test. [ChordCounts](ChordCounts.lean) bounds the two kinds of exceptional labels. [SevenEighths](SevenEighths.lean) and [SharpEighteen](SharpEighteen.lean) include the line identities and the final counts under explicit accounting hypotheses. See the [small-cap replay](../verification/small-caps.log) and [extended replay](../verification/eighteen.log). The full incidence geometry and passage to the large-set problem remain written arguments.
+
 ### Seventeen exceptional fractions
 
 [Seventeen exceptional fractions](Seventeen.pdf) gives a **written classification** for the rich ordered pair condition. Put $x=p/(p+q)$ with coprime integers $p>q>0$ and take density $x^2+(1-x)^2$. Write $D=3/2-6q/(p-q)$. At every fixed line cap $k\ge6$, the lower bound $m_k(n)\ge\lceil xn+D\rceil$ fails at infinitely many sizes exactly when $q=1$ and

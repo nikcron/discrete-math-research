@@ -1,0 +1,44 @@
+Before the exact bound at 7/8 [4, 7, 8, 12, 13, 14, 16, 20]
+p r j o l d D cost available slack
+4  4  0  3  -1  -4/5  -1/2  109/5  30  41/5
+8  3  0  3  0  0  9/14  27  30  3
+12  2  0  1  1  12/13  21/22  217/13  18  17/13
+13  2  0  2  1  13/14  1  124/7  18  2/7
+14  3  1  3  0  14/15  27/26  326/15  24  34/15
+16  2  0  2  1  16/17  11/10  353/17  24  55/17
+20  3  1  3  0  20/21  45/38  584/21  30  46/21
+Seven strict examples
+p=4, g=21, order=6, centers=3, delete=0, extra=1
+  n=106, prime=1099511628433, primitive root of order 84 is 572379309185
+  lines {2: 1692, 3: 1219, 4: 36}, rich ordered pairs 7746, surplus 2638/25, rounding gap 3/10
+p=8, g=39, order=6, centers=3, delete=0, extra=0
+  n=351, prime=1099511633377, primitive root of order 312 is 383848432242
+  lines {2: 11949, 3: 16336, 4: 78}, rich ordered pairs 98952, surplus 87, rounding gap 9/14
+p=12, g=57, order=2, centers=1, delete=0, extra=1
+  n=740, prime=1099511629813, primitive root of order 684 is 293185599495
+  lines {2: 38497, 3: 78093, 4: 109}, rich ordered pairs 469866, surplus 5354/169, rounding gap 9/286
+p=13, g=222, order=6, centers=2, delete=0, extra=0
+  n=3107, prime=1099511659507, primitive root of order 2886 is 634369273217
+  lines {2: 638725, 3: 1395050, 4: 216}, rich ordered pairs 8372892, surplus 251/98, rounding gap 1/14
+p=14, g=57, order=6, centers=3, delete=1, extra=0
+  n=854, prime=1099511635741, primitive root of order 798 is 616590628121
+  lines {2: 44920, 3: 106331, 4: 53}, rich ordered pairs 638622, surplus 14698/225, rounding gap 41/390
+p=16, g=39, order=6, centers=2, delete=0, extra=0
+  n=662, prime=1099511633377, primitive root of order 624 is 10175774379
+  lines {2: 23887, 3: 64816, 4: 76}, rich ordered pairs 389808, surplus 25804/289, rounding gap 27/170
+p=20, g=69, order=6, centers=3, delete=1, extra=0
+  n=1448, prime=1099511634181, primitive root of order 1380 is 139912215559
+  lines {2: 94333, 3: 317505, 4: 130}, rich ordered pairs 1906590, surplus 27886/441, rounding gap 185/798
+The borderline and the order-thirty obstruction
+p=7, g=6, order=6, centers=3, delete=0, extra=0
+  n=48, prime=1099511627803, primitive root of order 42 is 503833182187
+  lines {2: 261, 3: 289}, rich ordered pairs 1734, surplus -66, rounding gap 1/2
+p=7, g=30, order=6, centers=3, delete=0, extra=0
+  n=240, prime=1099511630491, primitive root of order 210 is 845026225656
+  lines {2: 6189, 3: 7429, 4: 24, 5: 6}, rich ordered pairs 44982, surplus -18, rounding gap 1/2
+p=7, g=42, order=42, centers=3, delete=0, extra=0
+  n=336, prime=1099511628769, primitive root of order 294 is 365935414224
+  lines {2: 12201, 3: 14599, 4: 42, 5: 3}, rich ordered pairs 88158, surplus -42, rounding gap 1/2
+p=7, g=30, order=30, centers=3, delete=0, extra=0
+  n=240, prime=1099511630491, primitive root of order 210 is 845026225656
+  lines {2: 6201, 3: 7414, 4: 24, 5: 3, 6: 0, 7: 3}, rich ordered pairs 44958, surplus -42, rounding gap 1/2

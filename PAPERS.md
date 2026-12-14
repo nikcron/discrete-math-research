@@ -14,6 +14,17 @@ For complete formal proofs of the two examples see [SixtyNine](green69/SixtyNine
 | [Second-order bounds for several cubics](green69/Second-order.pdf) | 22 | [Typst](green69/Second-order.typ) |
 | [Nine shared points and the sharp constant in Green 69](green69/Nine-points.pdf) | 25 | [Typst](green69/Nine-points.typ) |
 
+## Exceptional fractions and exact counts
+
+These are proposed classifications for the rich ordered pair condition. The [small-cap article](green69/Four-five.pdf) and [list for caps at least six](green69/Seventeen.pdf) rely on the earlier stability arguments. The [arithmetic](green69/SmallCaps.lean), [label count](green69/ChordCounts.lean) and [checks on finite configurations](green69/small-caps-check.log) have separate verification records.
+
+| Paper | Pages | Source |
+| --- | ---: | --- |
+| [Rounding at four or five points per line](green69/Four-five.pdf) | 22 | [Typst](green69/Four-five.typ) |
+| [Eight terms and a deficit of eighteen pairs](green69/Eight-terms.pdf) | 20 | [Typst](green69/Eight-terms.typ) |
+| [Seventeen exceptional fractions in Green 69](green69/Seventeen.pdf) | 24 | [Typst](green69/Seventeen.typ) |
+| [Sharp bounds for mixed triples](green69/Sharp-mixing.pdf) | 29 | [Typst](green69/Sharp-mixing.typ) |
+
 ## Rounding and line caps
 
 The conditional arithmetic is in [RationalLimit](green69/RationalLimit.lean), [CapThree](green69/CapThree.lean) and [GapLaw](green69/GapLaw.lean). Several geometric inputs use recent preprints. The [distribution code](green69/check-ratios.py) checks probabilities with exact arithmetic.
@@ -56,8 +67,6 @@ The first volume combines the four papers that follow it. The approach follows [
 | [Arithmetic frames for stationary triples](green69/Arithmetic-frames.pdf) | 25 | [Typst](green69/Arithmetic-frames.typ) |
 | [How many labels lie near a record?](green69/Trace-scales.pdf) | 13 | [Typst](green69/Trace-scales.typ) |
 | [One change of order along a family of pivots](green69/Crossing-orders.pdf) | 16 | [Typst](green69/Crossing-orders.typ) |
-| [Sharp bounds for mixed triples](green69/Sharp-mixing.pdf) | 29 | [Typst](green69/Sharp-mixing.typ) |
-| [Seventeen exceptional fractions in Green 69](green69/Seventeen.pdf) | 24 | [Typst](green69/Seventeen.typ) |
 
 ## Subconfigurations, pivots and algebraic constraints
 
