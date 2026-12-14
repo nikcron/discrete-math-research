@@ -9,6 +9,7 @@ For complete formal constructions see [FourFifths](green69/FourFifths.lean), [Si
 | Paper | Pages | Source |
 | --- | ---: | --- |
 | [Two more marks on the nodal construction](green69/Two-extra.pdf) | 16 | [Typst](green69/Two-extra.typ) |
+| [Secants over every intermediate group field](green69/Fixed-fields.pdf) | 14 | [Typst](green69/Fixed-fields.typ) |
 | [69 points for Green 69](green69/Sixty-nine.pdf) | 10 | [Typst](green69/Sixty-nine.typ) |
 | [An infinite rounding exception at density five eighths](green69/Six-lines.pdf) | 12 | [Typst](green69/Six-lines.typ) |
 | [Several cubics in Green 69](green69/Several-cubics.pdf) | 16 | [Typst](green69/Several-cubics.typ) |

@@ -1,0 +1,12 @@
+g 15 n 77 prime 1099511628781 root 982137446793 eligible lines 1399
+  intersections of degree >=8 {8: 6, 15: 1}
+  pairs among degree-eight points {'96': 15}
+  star [[2, 68], [6, 40, 54], [18, 63], [22, 64], [30, 72], [38, 71], [42, 60], [58, 67]]
+  star [[6, 70], [14, 61], [18, 40, 42], [26, 66], [30, 72], [34, 69], [46, 62], [54, 65]]
+  old points on join [30, 72] maximum gain 96 maximum count 4080
+g 21 n 107 prime 1099511628433 root 572379309185 eligible lines 2806
+  intersections of degree >=8 {8: 27, 21: 1}
+  pairs among degree-eight points {'102': 18, '96': 333}
+  star [[8, 99], [20, 86], [24, 56, 60], [36, 93], [42, 102], [48, 98], [64, 87], [76, 92]]
+  star [[12, 94], [16, 85], [40, 88], [44, 97], [56, 84, 95], [68, 100], [70, 103], [72, 91]]
+  old points on join [104] maximum gain 102 maximum count 7848
