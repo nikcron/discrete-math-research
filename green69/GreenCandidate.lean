@@ -17,7 +17,9 @@ homothety bound as the projection proof. All three points stay marked.
 Counting concentrated traces at dyadic scales and replacing one mark
 at the end gives the stronger conclusion for whole lines. Local indices
 in the bins replace matrix bounds. The table keeps its actual lines
-and points throughout the rank construction.
+and points throughout the rank construction. Only the first two
+directional derivative identities are needed to recover redrawings.
+This avoids radial expansions and a separate degree reduction.
 The statement and imports are unchanged.
 The following credits are from the source file.
 Credit: @CongressionalInsights. Prepared with OpenAI Codex (GPT-6).
@@ -16147,43 +16149,6 @@ def joinPoint (x y : σ → ℝ) (u : ℝ) : σ → ℝ := x + u • (y - x)
 end OrchardTriple
 end
 section
-open Finset
-open scoped Classical
-
-namespace OrchardTriple.FiniteRank.Slope
-variable {Site Label σ : Type*}
-def SpanClosed (atRole : Site → Fin 3 → Label) (v : Label → σ → ℝ) (b : ℕ) : Prop :=
-  ∀ p : MvPolynomial σ ℝ, p.totalDegree ≤ b →
-    (∀ i, MvPolynomial.eval (v i) p = 0) →
-    ∀ e t, MvPolynomial.eval (joinPoint (v (atRole e 0)) (v (atRole e 1)) t) p = 0
-def piece (r : ℕ) (p : Polynomial ℝ) (x y : ℝ) : ℝ :=
-  ∑ j ∈ range (r+1), p.coeff j * x^(r-j) * y^j
-def Represents (m h : Label → ℝ) (v : Label → σ → ℝ) (d D : ℕ)
-    (target : Label → ℝ → ℝ) : Prop :=
-  ∃ P : ℕ → Label → Polynomial ℝ,
-    (∀ r ≤ D, ∀ i, (P r i).natDegree ≤ r) ∧
-    (∀ r ≤ D, ∀ j, (fun i => (P r i).coeff j) ∈ evalOn v 1) ∧
-    (∀ r ≤ D, d < r → ∀ i, (P r i).eval (m i) = 0) ∧
-    (∀ r ≤ D, d+1 < r → ∀ i, (P r i).derivative.eval (m i) = 0) ∧
-    ∀ i x, target i x = ∑ r ∈ range (D+1), piece r (P r i) x (m i * x + h i)
-def AffineRepresented (atRole : Site → Fin 3 → Label) (X : Site → ℝ × ℝ)
-    (m h : Label → ℝ) (v : Label → σ → ℝ) (D : ℕ) : Prop :=
-  ∀ f g, AffineSection atRole X m f g →
-    Represents m h v 1 D (fun i x => f i + g i * x)
-def ConstantRepresented (atRole : Site → Fin 3 → Label)
-    (m h : Label → ℝ) (v : Label → σ → ℝ) (D : ℕ) : Prop :=
-  ∀ f ∈ redrawings atRole m, Represents m h v 0 D (fun i _ => f i)
-structure Frame (atRole : Site → Fin 3 → Label) (m : Label → ℝ)
-    (v : Label → σ → ℝ) (D : ℕ) : Prop where
-  high : 2 ≤ D
-  used : ∀ i, ∃ e r, atRole e r = i
-  transverse : ∀ e, Function.Injective (m ∘ atRole e)
-  redraw : ∀ j, (fun i => v i j) ∈ redrawings atRole m
-  slope : m ∈ evalOn v 1
-  closed : SpanClosed atRole v (D+1)
-end OrchardTriple.FiniteRank.Slope
-end
-section
 open Finset MvPolynomial
 open scoped Classical
 
@@ -16207,7 +16172,7 @@ def Annihilates [Fintype σ] (ρ : ℝ) (d : ℕ) {Label : Type*} (m : Label →
   ∀ i p, ∑ j, v i j * F j (test ρ d (m i) p) = 0
 def Orthogonal [Fintype σ] (ρ : ℝ) (d : ℕ) {Label : Type*} (m : Label → ℝ)
     (v : Label → σ → ℝ) (M : σ → σ → ℝ) (F : σ → (Pt → ℝ) → ℝ) : Prop :=
-  ∀ G : σ → Poly, (∀ j, (G j).totalDegree ≤ d+1) →
+  ∀ G : σ → Poly,
     (∀ i, (dSlope (m i))^[d+1] (proj (v i) G) = 0) →
     ∑ j, F j (weighted ρ (proj (M j) G)) = 0
 theorem value_ext {p q : Poly} (h : ∀ z, value p z = value q z) : p = q := by
@@ -16285,21 +16250,6 @@ theorem dSlope_mul (m : ℝ) (p q : Poly) :
   ring
 theorem dSlope_C (m c : ℝ) : dSlope m (C c) = 0 := by
   simp only [dSlope,pderiv_C,mul_zero,add_zero]
-theorem dSlope_vertical (m : ℝ) (p : Poly) :
-    dSlope m (pderiv 1 p) = pderiv 1 (dSlope m p) := by
-  have h : pderiv 0 (pderiv 1 p) = pderiv 1 (pderiv 0 p) := by
-    ext s
-    simp only [coeff_pderiv,Finsupp.add_apply,Finsupp.single_eq_of_ne
-      (by decide : (0 : Fin 2) ≠ 1),Finsupp.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0),
-      add_zero]
-    rw [add_right_comm]
-    ring
-  simp only [dSlope,map_add,pderiv_C_mul,h]
-theorem iterate_vertical (m : ℝ) (p : Poly) (k : ℕ) :
-    (dSlope m)^[k] (pderiv 1 p) = pderiv 1 ((dSlope m)^[k] p) := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [Function.iterate_succ_apply',ih,dSlope_vertical,Function.iterate_succ_apply']
 def line (m h : ℝ) : Poly →+* Polynomial ℝ :=
   eval₂Hom Polynomial.C ![Polynomial.X,Polynomial.C m * Polynomial.X + Polynomial.C h]
 theorem line_eval (m h : ℝ) (p : Poly) (x : ℝ) :
@@ -16338,148 +16288,41 @@ private theorem uni_degree {p : Polynomial ℝ} {d : ℕ}
 theorem line_degree {m : ℝ} {p : Poly} {d : ℕ}
     (h : (dSlope m)^[d+1] p = 0) (t : ℝ) : (line m t p).natDegree ≤ d :=
   uni_degree (by rw [line_iterate,h,map_zero])
-private def axis (i : Fin 2) : Polynomial ℝ := ![1,Polynomial.X] i
-def radial : Poly →+* Polynomial (Polynomial ℝ) :=
-  eval₂Hom (Polynomial.C.comp Polynomial.C) (fun i => Polynomial.C (axis i) * Polynomial.X)
-def component (p : Poly) (r : ℕ) := (radial p).coeff r
-theorem radial_degree (p : Poly) : (radial p).natDegree ≤ p.totalDegree := by
-  let R (p : Poly) := (radial p).natDegree ≤ p.totalDegree
-  have hc (c : ℝ) : R (C c) := by
-    simp only [R,radial,eval₂Hom_C,RingHom.comp_apply,Polynomial.natDegree_C,totalDegree_C,le_refl]
-  have hx (q : Poly) (i : Fin 2) (h : R q) : R (q * X i) := by
-    unfold R
-    by_cases hz : q = 0
-    · simp [hz]
-    rw [totalDegree_mul_of_isDomain hz (X_ne_zero _),totalDegree_X,map_mul]
-    refine Polynomial.natDegree_mul_le.trans (Nat.add_le_add h ?_)
-    rw [radial,eval₂Hom_X']
-    exact (Polynomial.natDegree_C_mul_le _ _).trans Polynomial.natDegree_X.le
-  conv_lhs => rw [p.as_sum,map_sum]
-  apply Polynomial.natDegree_sum_le_of_forall_le
-  intro s hs
-  have h := induction_on_monomial (motive := R) hc hx s (coeff s p)
-  exact (show (radial (monomial s (coeff s p))).natDegree ≤ _ from h).trans
-    ((totalDegree_monomial_le _ _).trans (le_totalDegree hs))
-private theorem component_C (c : ℝ) (r : ℕ) :
-    component (C c) r = if r = 0 then Polynomial.C c else 0 := by
-  rw [component,radial,eval₂Hom_C,RingHom.comp_apply,Polynomial.coeff_C]
-private theorem component_add (p q : Poly) (r : ℕ) :
-    component (p+q) r = component p r + component q r := by
-  rw [component,map_add,Polynomial.coeff_add]
-  rfl
-private theorem component_mul_zero (p : Poly) (i : Fin 2) :
-    component (p * X i) 0 = 0 := by
-  rw [component,map_mul,radial,eval₂Hom_X',← mul_assoc,Polynomial.coeff_mul_X_zero]
-private theorem component_mul (p : Poly) (i : Fin 2) (r : ℕ) :
-    component (p * X i) (r+1) = component p r * axis i := by
-  rw [component,map_mul,radial,eval₂Hom_X',← mul_assoc,Polynomial.coeff_mul_X,
-    Polynomial.coeff_mul_C]
-  rfl
-theorem component_degree (p : Poly) (r : ℕ) : (component p r).natDegree ≤ r := by
-  induction p using MvPolynomial.induction_on generalizing r with
-  | C a => rw [component_C]; split <;> simp
-  | add p q hp hq =>
-    rw [component_add]
-    exact Polynomial.natDegree_add_le_of_degree_le (hp r) (hq r)
-  | mul_X p i hp =>
-    cases r with
-    | zero => rw [component_mul_zero,Polynomial.natDegree_zero]
-    | succ r =>
-      rw [component_mul]
-      exact Polynomial.natDegree_mul_le.trans (Nat.add_le_add (hp r)
-        (by fin_cases i <;> simp [axis]))
-theorem line_coeff (p : Poly) (r : ℕ) (m : ℝ) :
-    (line m 0 p).coeff r = (component p r).eval m := by
-  have he : line m 0 = (Polynomial.mapRingHom (Polynomial.evalRingHom m)).comp radial := by
-    apply ringHom_ext
-    · intro a
-      simp only [line,radial,RingHom.comp_apply,eval₂Hom_C,Polynomial.coe_mapRingHom,
-        Polynomial.map_C,Polynomial.coe_evalRingHom,Polynomial.eval_C]
-    · intro i
-      fin_cases i <;> simp [line,radial,axis]
-  rw [he,RingHom.comp_apply,Polynomial.coe_mapRingHom,Polynomial.coeff_map]
-  rfl
-theorem component_vertical (p : Poly) (r : ℕ) :
-    (component p (r+1)).derivative = component (pderiv 1 p) r := by
-  induction p using MvPolynomial.induction_on generalizing r with
-  | C a =>
-    rw [component_C,pderiv_C,if_neg (Nat.succ_ne_zero _),map_zero]
-    simp [component]
-  | add p q hp hq =>
-    rw [component_add,Polynomial.derivative_add,hp,hq,map_add,component_add]
-  | mul_X p i hp =>
-    have hz : (component p 0).derivative = 0 :=
-      Polynomial.derivative_eq_zero.mpr (Nat.eq_zero_of_le_zero (component_degree p 0))
-    rw [component_mul,pderiv_mul]
-    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl
-    · rw [pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1),mul_zero,add_zero]
-      cases r with
-      | zero => rw [component_mul_zero,show axis 0 = 1 from rfl,mul_one,hz]
-      | succ r => rw [component_mul,show axis 0 = 1 from rfl,mul_one,mul_one,hp]
-    · rw [pderiv_X_self,mul_one,component_add,show axis 1 = Polynomial.X from rfl,
-        Polynomial.derivative_mul,Polynomial.derivative_X,mul_one]
-      cases r with
-      | zero => rw [component_mul_zero,hz,zero_mul]
-      | succ r => rw [component_mul,hp,show axis 1 = Polynomial.X from rfl]
-theorem component_coeff_proj [Fintype σ] (a : σ → ℝ) (G : σ → Poly) (r k : ℕ) :
-    (component (proj a G) r).coeff k = ∑ j, a j * (component (G j) r).coeff k := by
-  simp only [component,proj,map_sum,map_mul,Polynomial.finsetSum_coeff]
-  refine sum_congr rfl fun j _ => ?_
-  rw [radial,eval₂Hom_C,RingHom.comp_apply,Polynomial.coeff_C_mul,Polynomial.coeff_C_mul]
-theorem line_degree_radial (p : Poly) (m : ℝ) :
-    (line m 0 p).natDegree ≤ (radial p).natDegree := by
-  rw [Polynomial.natDegree_le_iff_coeff_eq_zero]
-  intro k hk
-  rw [line_coeff,component,Polynomial.coeff_eq_zero_of_natDegree_lt hk,Polynomial.eval_zero]
-private theorem piece_on_ray (p : Poly) (r : ℕ) (x m : ℝ) :
-    Slope.piece r (component p r) x (m*x) = (component p r).eval m * x^r := by
-  rw [Slope.piece,Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le (component_degree p r)),sum_mul]
-  refine sum_congr rfl fun j hj => ?_
-  have h : j ≤ r := Nat.le_of_lt_succ (mem_range.mp hj)
-  rw [mul_pow]
-  calc
-    _ = (component p r).coeff j * m^j * (x^(r-j)*x^j) := by ring
-    _ = _ := by rw [← pow_add,Nat.sub_add_cancel h]
-theorem value_expand {p : Poly} {D : ℕ} (h : (radial p).natDegree ≤ D) (x y : ℝ) :
-    value p (x,y) = ∑ r ∈ range (D+1), Slope.piece r (component p r) x y := by
-  have he (u : ℝ) (hu : u ≠ 0) :
-      value p (u,y) = ∑ r ∈ range (D+1), Slope.piece r (component p r) u y := by
-    let m := y/u
-    have hym : m*u = y := div_mul_cancel₀ _ hu
-    have hdeg := (line_degree_radial p m).trans h
-    have hh := Polynomial.eval_eq_sum_range' (Nat.lt_succ_of_le hdeg) u
-    rw [line_eval,add_zero,hym] at hh
-    refine hh.trans (sum_congr rfl fun r _ => ?_)
-    rw [line_coeff,← piece_on_ray,hym]
-  have hc : Continuous (fun t => value p (t,y)) := by
-    apply p.continuous_eval.comp (show Continuous (fun t => (![t,y] : Fin 2 → ℝ)) from ?_)
-    exact continuous_pi fun i => by fin_cases i <;> simp <;> fun_prop
-  have hc' : Continuous (fun t => ∑ r ∈ range (D+1), Slope.piece r (component p r) t y) := by
-    unfold Slope.piece
-    fun_prop
-  exact closure_minimal (s := ({0} : Set ℝ)ᶜ) (fun u hu => he u hu)
-    (isClosed_eq hc hc') (dense_compl_singleton 0 x)
-theorem degree_of_components {p : Poly} {D : ℕ}
-    (h : ∀ r > D, component p r = 0) : p.totalDegree ≤ D := by
-  have hd : (radial p).natDegree ≤ D := Polynomial.natDegree_le_iff_coeff_eq_zero.mpr h
-  let term (r j : ℕ) : Poly :=
-    C ((component p r).coeff j) * X 0^(r-j) * X 1^j
-  have he : p = ∑ r ∈ range (D+1), ∑ j ∈ range (r+1), term r j := by
-    apply value_ext
-    rintro ⟨x,y⟩
-    rw [value_expand hd]
-    simp [value,term,Slope.piece]
-  rw [he]
-  refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun r hr => ?_)
-  refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun j hj => ?_)
-  have hr' := Nat.le_of_lt_succ (mem_range.mp hr)
-  have hj' := Nat.le_of_lt_succ (mem_range.mp hj)
-  unfold term
-  refine (totalDegree_mul _ _).trans ?_
-  rw [C_mul',totalDegree_X_pow]
-  exact (Nat.add_le_add_right ((totalDegree_smul_le _ _).trans (totalDegree_X_pow _ _).le) j).trans
-    (by rw [Nat.sub_add_cancel hj']; exact hr')
 end OrchardTriple.FiniteRank.Moment
+end
+section
+open Finset
+open scoped Classical
+
+namespace OrchardTriple.FiniteRank.Slope
+variable {Site Label σ : Type*}
+def SpanClosed (atRole : Site → Fin 3 → Label) (v : Label → σ → ℝ) (b : ℕ) : Prop :=
+  ∀ p : MvPolynomial σ ℝ, p.totalDegree ≤ b →
+    (∀ i, MvPolynomial.eval (v i) p = 0) →
+    ∀ e t, MvPolynomial.eval (joinPoint (v (atRole e 0)) (v (atRole e 1)) t) p = 0
+open OrchardTriple.FiniteRank.Moment
+def Models (m h : Label → ℝ) (v : Label → σ → ℝ) (d : ℕ)
+    (target : Label → ℝ → ℝ) : Prop :=
+  ∃ P : Label → Poly, (∀ s, (fun i => MvPolynomial.coeff s (P i)) ∈ evalOn v 1) ∧
+    (∀ i, (dSlope (m i))^[d+1] (P i) = 0) ∧
+    ∀ i x, target i x = value (P i) (x,m i*x+h i)
+def LinearModel (atRole : Site → Fin 3 → Label) (X : Site → ℝ × ℝ)
+    (m h : Label → ℝ) (v : Label → σ → ℝ) : Prop :=
+  ∀ f g, AffineSection atRole X m f g →
+    Models m h v 1 (fun i x => f i + g i * x)
+def ConstantModel (atRole : Site → Fin 3 → Label)
+    (m h : Label → ℝ) (v : Label → σ → ℝ) : Prop :=
+  ∀ f ∈ redrawings atRole m, Models m h v 0 (fun i _ => f i)
+structure Frame (atRole : Site → Fin 3 → Label) (m : Label → ℝ)
+    (v : Label → σ → ℝ) (D : ℕ) : Prop where
+  high : 2 ≤ D
+  used : ∀ i, ∃ e r, atRole e r = i
+  transverse : ∀ e, Function.Injective (m ∘ atRole e)
+  redraw : ∀ j, (fun i => v i j) ∈ redrawings atRole m
+  slope : m ∈ evalOn v 1
+  closed : SpanClosed atRole v (D+1)
+end OrchardTriple.FiniteRank.Slope
+
 end
 section
 open Finset
@@ -16578,145 +16421,282 @@ theorem Frame.redraw_at (H : Frame atRole m v D) {f : Label → ℝ}
   rw [ext_inr,ratio]
   exact (detTest_join (redraw_iff.mp (H.redraw_linear hf) e)
       (fun h => H.distinct e (sub_eq_zero.mpr h.symm)) r).symm
-open Polynomial
-variable {P : Label → Polynomial ℝ} {r : ℕ}
-theorem ext_coeff (a : Site → Fin 3 → Label) (P : Label → Polynomial ℝ) (j : ℕ)
+end
+end OrchardTriple.FiniteRank.Slope
+end
+section
+open Finset MvPolynomial
+open OrchardTriple.FiniteRank.Moment
+open scoped Classical
+
+namespace OrchardTriple.FiniteRank.Slope
+variable {Site Label σ : Type*} {atRole : Site → Fin 3 → Label}
+    {m h : Label → ℝ} {v : Label → σ → ℝ} {D d : ℕ}
+
+theorem proj_columns [Fintype σ] (x : Label → σ → ℝ) (G : σ → Poly) (s : Fin 2 →₀ ℕ) :
+    (fun i => coeff s (proj (x i) G)) ∈ evalOn x 1 := by
+  have he : (fun i => coeff s (proj (x i) G)) =
+      ∑ j, coeff s (G j) • (fun i => x i j) := by
+    funext i
+    rw [proj,coeff_sum,Finset.sum_apply]
+    exact sum_congr rfl fun j _ => by rw [coeff_C_mul,Pi.smul_apply,smul_eq_mul,mul_comm]
+  rw [he]
+  exact Submodule.sum_mem _ fun _ _ => Submodule.smul_mem _ _ (evalOn_coord _ _)
+
+theorem iter_columns {T : Type*} {x : T → σ → ℝ} {μ : T → ℝ} (hu : μ ∈ evalOn x 1)
+    {Q : T → Poly} (hq : ∀ s, (fun i => coeff s (Q i)) ∈ evalOn x 1)
+    (k : ℕ) (s : Fin 2 →₀ ℕ) :
+    (fun i => coeff s ((dSlope (μ i))^[k] (Q i))) ∈ evalOn x (k+1) := by
+  induction k generalizing s with
+  | zero => exact hq s
+  | succ k ih =>
+    let P (i : T) := (dSlope (μ i))^[k] (Q i)
+    have hd (j : Fin 2) : (fun i => coeff s (pderiv j (P i))) ∈ evalOn x (k+1) := by
+      have hh := Submodule.smul_mem (evalOn x (k+1)) ((s j : ℝ)+1)
+        (ih (s + Finsupp.single j 1))
+      simpa only [P,coeff_pderiv,Pi.smul_def,smul_eq_mul,mul_comm] using hh
+    simp only [Function.iterate_succ_apply',dSlope,coeff_add,coeff_C_mul]
+    have hh := evalOn_mul_mem hu (hd 1)
+    rw [add_comm 1] at hh
+    exact Submodule.add_mem _ (evalOn_mono x (Nat.le_succ _) (hd 0)) hh
+
+theorem ext_col (a : Site → Fin 3 → Label) (P : Label → Poly) (j : Fin 2 →₀ ℕ)
     (w : Expanded Site Label) :
-    (extValue a P w).coeff j = extValue a (fun i => (P i).coeff j) w := by
+    coeff j (extValue a P w) = extValue a (fun i => coeff j (P i)) w := by
   rcases w with i | ⟨e,t⟩
   · rfl
   · simp only [extValue,Sum.elim_inr,coeff_add,coeff_smul,coeff_sub]
-theorem ext_derivative (a : Site → Fin 3 → Label) (P : Label → Polynomial ℝ)
-    (w : Expanded Site Label) :
-    derivative (extValue a P w) = extValue a (fun i => derivative (P i)) w := by
-  rcases w with i | ⟨e,t⟩
-  · rfl
-  · simp only [extValue,Sum.elim_inr,map_add,map_smul,map_sub]
-theorem ext_degree (a : Site → Fin 3 → Label) (hd : ∀ i, (P i).natDegree ≤ r)
-    (w : Expanded Site Label) : (extValue a P w).natDegree ≤ r := by
-  rcases w with i | ⟨e,t⟩
-  · exact hd _
-  · apply natDegree_add_le_of_degree_le (hd _)
-    exact (natDegree_smul_le _ _).trans ((natDegree_sub_le _ _).trans (max_le (hd _) (hd _)))
-theorem eval_mem (hm : m ∈ evalOn v 1)
-    (hc : ∀ j, (fun i => (P i).coeff j) ∈ evalOn v 1)
-    (hd : ∀ i, (P i).natDegree ≤ r) :
-    (fun i => (P i).eval (m i)) ∈ evalOn v (r+1) := by
-  have he : (fun i => (P i).eval (m i)) =
-      ∑ j ∈ range (r+1), (fun i => (P i).coeff j) * m^j := by
-    funext i
-    rw [eval_eq_sum_range' (Nat.lt_succ_of_le (hd i)),Finset.sum_apply]
-    exact sum_congr rfl fun j _ => by rw [Pi.mul_apply,Pi.pow_apply]
-  rw [he]
-  refine Submodule.sum_mem _ fun j hj => ?_
-  have h : 1 + j*1 ≤ r+1 := by rw [mul_one,add_comm]; exact mem_range.mp hj
-  exact evalOn_mono v h (evalOn_mul_mem (hc j) (evalOn_pow_mem hm j))
-theorem Frame.extend_eval (H : Frame atRole m v D) (hr : r ≤ D)
-    (hc : ∀ j, (fun i => (P i).coeff j) ∈ evalOn v 1)
-    (hd : ∀ i, (P i).natDegree ≤ r) (hz : ∀ i, (P i).eval (m i) = 0)
-    (e : Site) (t : ℝ) :
-    (extValue atRole P (.inr (e,ratio atRole m e t))).eval t = 0 := by
-  have he (j : ℕ) : (fun w => (extValue atRole P w).coeff j) ∈
-      evalOn (extPoint atRole v) 1 := by
-    simp_rw [ext_coeff]
-    exact ext_mem (hc j)
-  have hh := eval_mem (ext_mem H.slope) he (ext_degree atRole hd)
-  have h := H.ext_zero (Nat.succ_le_succ hr) hh hz e (ratio atRole m e t)
-  rwa [H.at_slope e t] at h
-theorem Frame.extend_deriv (H : Frame atRole m v D) (hr : r ≤ D)
-    (hc : ∀ j, (fun i => (P i).coeff j) ∈ evalOn v 1)
-    (hd : ∀ i, (P i).natDegree ≤ r) (hz : ∀ i, (P i).derivative.eval (m i) = 0)
-    (e : Site) (t : ℝ) :
-    (extValue atRole P (.inr (e,ratio atRole m e t))).derivative.eval t = 0 := by
-  have hc' (j : ℕ) : (fun i => (P i).derivative.coeff j) ∈ evalOn v 1 := by
-    have hh := Submodule.smul_mem (evalOn v 1) ((j : ℝ)+1) (hc (j+1))
-    simpa only [coeff_derivative,Pi.smul_def,smul_eq_mul,mul_comm] using hh
-  have hd' i := (natDegree_derivative_le (P i)).trans ((Nat.sub_le _ _).trans (hd i))
-  rw [ext_derivative]
-  exact H.extend_eval hr hc' hd' hz e t
-end
-open Polynomial
-variable {atRole : Site → Fin 3 → Label} {m h : Label → ℝ}
-    {v : Label → σ → ℝ} {D r : ℕ} {P : Label → Polynomial ℝ}
-theorem Frame.affine_interp (H : Frame atRole m v D)
-    (hc : ∀ j, (fun i => (P i).coeff j) ∈ evalOn v 1) (e : Site) :
-    ∃ A B : Polynomial ℝ,
-      (∀ t, extValue atRole P (.inr (e,ratio atRole m e t)) = A + C t * B) ∧
+
+theorem Frame.pencil (H : Frame atRole m v D) (hd : d ≤ D)
+    {P : Label → Poly} (hc : ∀ s, (fun i => coeff s (P i)) ∈ evalOn v 1)
+    (hp : ∀ i, (dSlope (m i))^[d] (P i) = 0) (e : Site) :
+    ∃ A B : Poly, (∀ t, (dSlope t)^[d] (A + C t * B) = 0) ∧
       ∀ j, P (atRole e j) = A + C (m (atRole e j)) * B := by
-  let B := C (m (atRole e 1) - m (atRole e 0))⁻¹ * (P (atRole e 1) - P (atRole e 0))
+  let B := C ((m (atRole e 1) - m (atRole e 0))⁻¹) * (P (atRole e 1) - P (atRole e 0))
   let A := P (atRole e 0) - C (m (atRole e 0)) * B
-  have he (t : ℝ) : extValue atRole P (.inr (e,ratio atRole m e t)) = A + C t * B := by
-    simp only [extValue,Sum.elim_inr,ratio,Polynomial.smul_eq_C_mul,div_eq_mul_inv,
-      map_mul,map_sub,A,B]
+  have E (t : ℝ) : A + C t * B = extValue atRole P (.inr (e,ratio atRole m e t)) := by
+    simp only [A,B,ratio,div_eq_mul_inv,map_mul,map_sub,extValue,Sum.elim_inr,← C_mul']
     ring
-  refine ⟨A,B,he,?_⟩
-  intro j
-  rw [← he]
-  exact Polynomial.ext fun k => by rw [ext_coeff,H.redraw_at (hc k)]
-theorem Frame.factor_on_span (H : Frame atRole m v D) (hr : r ≤ D)
-    (hc : ∀ j, (fun i => (P i).coeff j) ∈ evalOn v 1)
-    (hd : ∀ i, (P i).natDegree ≤ r) (hz : ∀ i, (P i).eval (m i) = 0) (e : Site) :
-    ∃ q : Polynomial ℝ, q.natDegree ≤ r-1 ∧
-      (∀ j, P (atRole e j) = (X - C (m (atRole e j))) * q) ∧
-      ∀ t, extValue atRole P (.inr (e,ratio atRole m e t)) = (X - C t) * q := by
-  obtain ⟨A,B,hspan,hlabel⟩ := H.affine_interp hc e
-  have hA : A + X * B = 0 := by
-    apply Polynomial.funext
-    intro t
-    have hh := H.extend_eval hr hc hd hz e t
-    rw [hspan,eval_add,eval_mul,eval_C] at hh
-    rwa [eval_add,eval_mul,eval_X,eval_zero]
-  have he (t : ℝ) : A + C t * B = (X - C t) * (-B) := by
-    rw [eq_neg_of_add_eq_zero_left hA]
-    ring
-  refine ⟨-B,?_,fun j => (hlabel j).trans (he _),fun t => (hspan t).trans (he t)⟩
-  by_cases hn : -B = 0
-  · simp [hn]
-  have hh := hd (atRole e 0)
-  rw [hlabel,he,natDegree_mul (X_sub_C_ne_zero _) hn,natDegree_X_sub_C] at hh
-  omega
-theorem Frame.vanish_high (H : Frame atRole m v D) (hr : r ≤ D)
-    (hc : ∀ j, (fun i => (P i).coeff j) ∈ evalOn v 1)
-    (hd : ∀ i, (P i).natDegree ≤ r)
-    (hz : ∀ i, (P i).eval (m i) = 0)
-    (hz' : ∀ i, (P i).derivative.eval (m i) = 0) : P = 0 := by
-  funext i
-  obtain ⟨e,j,rfl⟩ := H.used i
-  obtain ⟨q,_,hlabel,hspan⟩ := H.factor_on_span hr hc hd hz e
-  have hq : q = 0 := by
-    apply Polynomial.funext
-    intro t
-    have h := H.extend_deriv hr hc hd hz' e t
-    rw [hspan] at h
-    simpa only [derivative_mul,map_sub,derivative_X,derivative_C,sub_zero,one_mul,
-      eval_add,eval_mul,eval_sub,eval_X,eval_C,sub_self,zero_mul,add_zero,eval_zero] using h
-  rw [hlabel,hq,mul_zero]
-  rfl
-def Reduced (a : Site → Fin 3 → Label) (m h : Label → ℝ) (v : Label → σ → ℝ)
-    (d : ℕ) (target : Label → ℝ → ℝ) : Prop :=
-  ∃ P : ℕ → Label → Polynomial ℝ,
-    (∀ r ≤ d+1, ∀ j, (fun i => (P r i).coeff j) ∈ evalOn v 1) ∧
-    (∀ e, ∃ q : Polynomial ℝ, q.natDegree ≤ d ∧
-      ∀ j, P (d+1) (a e j) = (X - C (m (a e j))) * q) ∧
-    ∀ i x, target i x = ∑ r ∈ range (d+2), piece r (P r i) x (m i * x + h i)
-theorem Frame.reduce (H : Frame atRole m v D) {d : ℕ} (hD : d+1 ≤ D)
-    {target : Label → ℝ → ℝ} (hp : Represents m h v d D target) :
-    Reduced atRole m h v d target := by
-  obtain ⟨P,hd,hc,hz,hz',he⟩ := hp
-  refine ⟨P,fun r hr => hc r (hr.trans hD),?_,?_⟩
+  refine ⟨A,B,fun t => ?_,fun j => ?_⟩
+  · have hm := ext_mem (atRole := atRole) H.slope
+    have ha (s) : (fun i => coeff s (extValue atRole P i)) ∈ evalOn (extPoint atRole v) 1 := by
+      simp only [ext_col]
+      exact ext_mem (hc s)
+    rw [E]
+    nth_rw 1 [← H.at_slope e t]
+    ext s
+    rw [coeff_zero]
+    refine H.ext_zero (Nat.succ_le_succ hd) (iter_columns hm ha d s) ?_ e _
+    intro i
+    change coeff s ((dSlope (m i))^[d] (P i)) = 0
+    rw [hp,coeff_zero]
+  · rw [E]
+    ext s
+    rw [ext_col,H.redraw_at (hc s)]
+
+private theorem mixed (p : Poly) : pderiv 0 (pderiv 1 p) = pderiv 1 (pderiv 0 p) := by
+  ext s
+  simp only [coeff_pderiv,Finsupp.add_apply,Finsupp.single_eq_of_ne
+    (by decide : (0 : Fin 2) ≠ 1),Finsupp.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0),
+    add_zero]
+  rw [add_right_comm]
+  ring
+
+private theorem fixed {p : Poly} (h : ∀ j, pderiv j p = 0) : p = C (coeff 0 p) := by
+  ext s
+  by_cases hs : s = 0
+  · simp [hs]
+  obtain ⟨j,hj⟩ := Function.ne_iff.mp (show (s : Fin 2 → ℕ) ≠ 0 from fun e => hs (DFunLike.coe_injective e))
+  have hl : Finsupp.single j 1 ≤ s := Finsupp.single_le_iff.mpr (Nat.pos_of_ne_zero hj)
+  have he := congrArg (coeff (s - Finsupp.single j 1)) (h j)
+  rw [coeff_pderiv,tsub_add_cancel_of_le hl,coeff_zero] at he
+  rw [coeff_C,if_neg (Ne.symm hs)]
+  exact (mul_eq_zero.mp he).resolve_right (by positivity)
+
+private theorem taylor {p : Poly} {m c b : ℝ}
+    (hxx : pderiv 0 (pderiv 0 p) = -C (m*b))
+    (hxy : 2*pderiv 1 (pderiv 0 p) = C (b-m*c))
+    (hyy : pderiv 1 (pderiv 1 p) = C c) (x h : ℝ) :
+    value p (x,m*x+h) = coeff 0 p + coeff 0 (pderiv 0 p)*x +
+      coeff 0 (pderiv 1 p)*(m*x+h) + h*(b*x+c*(m*x+h))/2 := by
+  let Q : Poly := p+p - (X 1 - C m * X 0) * (C b * X 0 + C c * X 1)
+  have he (j : Fin 2) : pderiv j Q = C (2*coeff 0 (pderiv j p)) := by
+    have hh : ∀ i, pderiv i (pderiv j Q) = 0 := by
+      fin_cases j <;> intro i <;> fin_cases i <;>
+        simp only [Q,pderiv_mul,pderiv_X,pderiv_C,Pi.single_apply,map_sub,map_add,
+          map_zero] <;> norm_num [mixed] at * <;>
+        first | linear_combination 2 * hxx | linear_combination hxy | linear_combination 2 * hyy
+    rw [fixed hh]
+    congr 1
+    rw [← constantCoeff_eq]
+    simp [Q,two_mul]
+  have hr := fixed (p := Q - C (2*coeff 0 (pderiv 0 p))*X 0 - C (2*coeff 0 (pderiv 1 p))*X 1)
+    (fun j => by fin_cases j <;> simp [he,pderiv_X])
+  rw [← constantCoeff_eq] at hr
+  have hv := congrArg (eval ![x,m*x+h]) hr
+  simp [Q] at hv
+  unfold value
+  rw [← constantCoeff_eq]
+  dsimp only [Prod.fst, Prod.snd]
+  linarith
+
+private theorem second {A B : Poly}
+    (h : ∀ t, (dSlope t)^[2] (A + C t * B) = 0) :
+    ∃ b c : ℝ, ∀ t, let p := A + C t * B
+      pderiv 0 (pderiv 0 p) = -C (t*b) ∧
+      2*pderiv 1 (pderiv 0 p) = C (b-t*c) ∧
+      pderiv 1 (pderiv 1 p) = C c := by
+  have a := h 0
+  have u := h 1
+  have v := h (-1)
+  have w := h 2
+  simp only [Function.iterate_succ_apply',Function.iterate_zero_apply,dSlope,map_add,
+    pderiv_C_mul,mixed] at a u v w
+  simp only [map_one,map_ofNat,map_neg,map_zero,zero_mul,add_zero] at a u v w
+  have l : pderiv 0 (pderiv 0 B) + 2*pderiv 1 (pderiv 0 A) = 0 := by
+    apply mul_left_cancel₀ (show (6:Poly) ≠ 0 by norm_num)
+    linear_combination 6 * u - 2 * v - w - 3 * a
+  have k : pderiv 1 (pderiv 1 A) + 2*pderiv 1 (pderiv 0 B) = 0 := by
+    apply mul_left_cancel₀ (show (2:Poly) ≠ 0 by norm_num)
+    linear_combination u + v - 2 * a
+  have z : pderiv 1 (pderiv 1 B) = 0 := by
+    apply mul_left_cancel₀ (show (6:Poly) ≠ 0 by norm_num)
+    linear_combination w - 3 * u - v + 3 * a
+  have r := congrArg (pderiv 1) l
+  have s := congrArg (pderiv 0) k
+  have q := congrArg (pderiv 1) k
+  simp only [two_mul,map_add,map_zero,mixed] at r s q
+  have n : pderiv 1 (pderiv 1 (pderiv 0 B)) = 0 := by
+    simpa only [mixed,map_zero] using congrArg (pderiv 0) z
+  have y : pderiv 1 (pderiv 1 (pderiv 0 A)) = 0 := by
+    apply mul_left_cancel₀ (show (3:Poly) ≠ 0 by norm_num)
+    linear_combination 2 * r - s
+  have hx := fixed (p := pderiv 1 (pderiv 0 A)) (by
+    intro i
+    fin_cases i <;> norm_num [mixed,a,y])
+  have hy := fixed (p := pderiv 1 (pderiv 1 A)) (by
+    intro i
+    fin_cases i <;> norm_num [mixed,y]
+    simpa only [n,add_zero] using q)
+  refine ⟨2 * coeff 0 (pderiv 1 (pderiv 0 A)), coeff 0 (pderiv 1 (pderiv 1 A)),fun t => ?_⟩
+  simp only [map_add,pderiv_C_mul,map_mul,map_sub,map_ofNat,← hx,← hy,z,mul_zero,add_zero,a]
+  exact ⟨by linear_combination C t * l,by linear_combination C t * k, trivial⟩
+
+private theorem first {A B : Poly}
+    (h : ∀ t, (dSlope t)^[1] (A + C t * B) = 0) :
+    ∃ b : ℝ, ∀ t, let p := A + C t * B
+      coeff 0 (pderiv 1 p) = b ∧ ∀ u, value p (0,u) = coeff 0 p + u*b := by
+  have a := h 0
+  have l := h 1
+  have r := h (-1)
+  simp only [Function.iterate_one,dSlope,map_add,pderiv_C_mul] at a l r
+  simp only [map_zero,map_one,map_neg,zero_mul,add_zero] at a l r
+  have z : pderiv 1 B = 0 := by
+    apply mul_left_cancel₀ (show (2:Poly) ≠ 0 by norm_num)
+    linear_combination l + r - 2 * a
+  have k : pderiv 0 B + pderiv 1 A = 0 := by linear_combination l - a - z
+  have b := fixed (p := pderiv 1 A) (by
+    intro j
+    fin_cases j <;> norm_num [mixed,a]
+    simpa [mixed,← mixed B,z] using congrArg (pderiv 1) k)
+  refine ⟨coeff 0 (pderiv 1 A),fun t => ?_⟩
+  let p := A + C t * B
+  have hy : pderiv 1 p = C (coeff 0 (pderiv 1 A)) := by
+    simp only [p,map_add,pderiv_C_mul,z,mul_zero,add_zero]
+    exact b
+  have hx : pderiv 0 p = -(C t * C (coeff 0 (pderiv 1 A))) := by
+    rw [← hy]
+    exact eq_neg_of_add_eq_zero_left (h t)
+  change coeff 0 (pderiv 1 p) = _ ∧ ∀ u, value p _ = coeff 0 p + _
+  constructor
+  · simp [hy]
+  · intro u
+    have e := taylor (p := p) (m := t) (b := 0) (c := 0)
+      (by simp [hx]) (by simp [hx]) (by simp [hy]) 0 u
+    simpa [hy,mul_comm] using e
+theorem redraw_scaling {u k : Label → ℝ} (hu : u ∈ redrawings atRole m)
+    (hk : ∀ e, ∃ t, ∀ j, k (atRole e j) = t) :
+    u * k ∈ redrawings atRole m := by
+  rw [redraw_iff] at hu ⊢
+  intro e
+  obtain ⟨t,ht⟩ := hk e
+  have he : (u*k) ∘ atRole e = t • (u ∘ atRole e) := by
+    funext j
+    simp only [Function.comp_apply,Pi.mul_apply,ht,Pi.smul_apply,smul_eq_mul,mul_comm]
+  rw [he,map_smul,hu e,smul_zero]
+
+private theorem column {P : Label → Poly} (hc : ∀ s, (fun i => coeff s (P i)) ∈ evalOn v 1)
+    (j : Fin 2) : (fun i => coeff 0 (pderiv j (P i))) ∈ evalOn v 1 := by
+  simpa [coeff_pderiv] using hc (Finsupp.single j 1)
+
+theorem Frame.generate_one (H : Frame atRole m v D) {Y : Site → ℝ × ℝ}
+    (hi : Incident atRole Y m h) (hp : LinearModel atRole Y m h v) :
+    GeneratedOne atRole Y m h := by
+  intro f g hfg
+  obtain ⟨P,hc,hp,he⟩ := hp f g hfg
+  let c i := constantCoeff (pderiv 1 (pderiv 1 (P i)))
+  let b i := constantCoeff (2*pderiv 1 (pderiv 0 (P i))) + m i*c i
+  have K (e) : ∃ q r : ℝ, ∀ j, let i := atRole e j
+      b i = q ∧ c i = r ∧ pderiv 0 (pderiv 0 (P i)) = -C (m i * q) ∧
+        2*pderiv 1 (pderiv 0 (P i)) = C (q-m i*r) ∧ pderiv 1 (pderiv 1 (P i)) = C r := by
+    obtain ⟨A,B,hp,hj⟩ := H.pencil H.high hc hp e
+    obtain ⟨q,r,hr⟩ := second hp
+    refine ⟨q,r,fun j => ?_⟩
+    have hh := hr (m (atRole e j))
+    dsimp only at hh ⊢
+    rw [← hj] at hh
+    refine ⟨?_,?_,hh⟩ <;> simp only [b,c,hh.2.1,hh.2.2,constantCoeff_C,sub_add_cancel]
+  have hr (j) (y : Label → ℝ) (hy : ∀ e, ∃ t, ∀ j, y (atRole e j) = t) :
+      (fun i => coeff 0 (pderiv j (P i)) + h i * (y i / 2)) ∈ redrawings atRole m := by
+    refine Submodule.add_mem _ (H.redraw_linear (column hc j))
+      (redraw_scaling (redraw_offset _ _ _ _ hi) (k := fun i => y i / 2) ?_)
+    intro e
+    obtain ⟨t,ht⟩ := hy e
+    exact ⟨t/2,fun j => by rw [ht]⟩
+  let a := fun i => coeff 0 (P i)
+  let w := fun i => coeff 0 (pderiv 1 (P i)) + h i * (c i / 2)
+  let v' := fun i => coeff 0 (pderiv 0 (P i)) + h i * (b i / 2)
+  have ht (i) : f i = a i + h i*w i ∧ g i = v' i + m i*w i := by
+    obtain ⟨e,j,rfl⟩ := H.used i
+    obtain ⟨q,r,hk⟩ := K e
+    obtain ⟨hb,hc,hx,hxy,hy⟩ := hk j
+    have h₀ := (he _ 0).trans (taylor hx hxy hy 0 _)
+    have h₁ := (he _ 1).trans (taylor hx hxy hy 1 _)
+    simp only [a,w,v',hb,hc]
+    constructor <;> linarith
+  refine ⟨a,H.redraw_linear (hc 0),v',hr 0 b ?_,w,hr 1 c ?_,funext fun i => (ht i).1,
+    funext fun i => (ht i).2⟩
   · intro e
-    obtain ⟨q,hq,hl,_⟩ := H.factor_on_span hD (hc _ hD) (hd _ hD)
-      (hz _ hD (Nat.lt_succ_self _)) e
-    exact ⟨q,hq,hl⟩
-  · intro i x
-    rw [he]
-    symm
-    apply sum_subset (range_mono (Nat.succ_le_succ hD))
-    intro r hr hr'
-    have h : r ≤ D := Nat.le_of_lt_succ (mem_range.mp hr)
-    have h' : d+1 < r := by rw [mem_range] at hr'; omega
-    rw [H.vanish_high h (hc _ h) (hd _ h) (hz _ h (by omega)) (hz' _ h h')]
-    simp [piece]
+    obtain ⟨q,r,k⟩ := K e
+    exact ⟨q,fun j => (k j).1⟩
+  · intro e
+    obtain ⟨q,r,k⟩ := K e
+    exact ⟨r,fun j => (k j).2.1⟩
+
+theorem Frame.generate_zero (H : Frame atRole m v D)
+    (hp : ConstantModel atRole m h v) {f : Label → ℝ} (hf : f ∈ redrawings atRole m) :
+    ∃ a b : Label → ℝ, a ∈ evalOn v 1 ∧ b ∈ evalOn v 1 ∧
+      (∀ e, ∃ t, ∀ j, b (atRole e j) = t) ∧ f = a + h * b := by
+  obtain ⟨P,hc,hp,he⟩ := hp f hf
+  let b i := coeff 0 (pderiv 1 (P i))
+  have K (e) : ∃ t, ∀ j, let i := atRole e j
+      b i = t ∧ f i = coeff 0 (P i) + h i*b i := by
+    obtain ⟨A,B,hp,hj⟩ := H.pencil (le_trans (by decide : 1 ≤ 2) H.high) hc hp e
+    obtain ⟨t,ht⟩ := first hp
+    refine ⟨t,fun j => ?_⟩
+    have hh := ht (m (atRole e j))
+    dsimp only [b] at hh ⊢
+    rw [← hj] at hh
+    refine ⟨hh.1,?_⟩
+    rw [hh.1,← hh.2]
+    simpa using he (atRole e j) 0
+  refine ⟨_,b,hc 0,column hc 1,fun e => ?_,funext fun i => ?_⟩
+  · obtain ⟨t,ht⟩ := K e
+    exact ⟨t,fun j => (ht j).1⟩
+  · obtain ⟨e,j,rfl⟩ := H.used i
+    obtain ⟨_,ht⟩ := K e
+    exact (ht j).2
+
 end OrchardTriple.FiniteRank.Slope
 end
 section
@@ -16730,134 +16710,6 @@ variable {Label Site : Type*} [Fintype σ] {m h : Label → ℝ}
     {v : Label → σ → ℝ} {d D : ℕ}
 def Spans (v : Label → σ → ℝ) : Prop :=
   ∀ a : σ → ℝ, (∀ i, ∑ j, v i j * a j = 0) → a = 0
-theorem proj_coeff_mem (v : Label → σ → ℝ) (G : σ → Poly) (r k : ℕ) :
-    (fun i => (component (proj (v i) G) r).coeff k) ∈ evalOn v 1 := by
-  have he : (fun i => (component (proj (v i) G) r).coeff k) =
-      ∑ j, (component (G j) r).coeff k • (fun i => v i j) := by
-    funext i
-    rw [component_coeff_proj,Finset.sum_apply]
-    exact sum_congr rfl fun j _ => by rw [Pi.smul_apply,smul_eq_mul,mul_comm]
-  rw [he]
-  exact Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (evalOn_coord _ _)
-theorem eval_vanish {p : Poly} {m : ℝ} (hd : (dSlope m)^[d+1] p = 0)
-    {r : ℕ} (hr : d < r) : (component p r).eval m = 0 := by
-  rw [← line_coeff]
-  exact Polynomial.coeff_eq_zero_of_natDegree_lt ((line_degree hd 0).trans_lt hr)
-theorem derivative_vanish {p : Poly} {m : ℝ} (hd : (dSlope m)^[d+1] p = 0)
-    {r : ℕ} (hr : d+1 < r) : (component p r).derivative.eval m = 0 := by
-  cases r with
-  | zero => omega
-  | succ r =>
-    rw [component_vertical]
-    exact eval_vanish (d := d) (by rw [iterate_vertical,hd,map_zero]) (by omega)
-theorem represents (G : σ → Poly) (hG : ∀ j, (G j).totalDegree ≤ D)
-    (hd : ∀ i, (dSlope (m i))^[d+1] (proj (v i) G) = 0) :
-    Slope.Represents m h v d D (fun i x => value (proj (v i) G) (x,m i*x+h i)) :=
-  ⟨fun r i => component (proj (v i) G) r,fun _ _ _ => component_degree _ _,
-    fun r _ k => proj_coeff_mem _ _ r k,fun _ _ hr i => eval_vanish (hd i) hr,
-    fun _ _ hr i => derivative_vanish (hd i) hr,fun i _ =>
-      value_expand ((radial_degree _).trans (degree_proj hG (v i))) _ _⟩
-open Slope
-theorem iterate_mem {T : Type*} {x : T → σ → ℝ} {μ : T → ℝ} (hu : μ ∈ evalOn x 1)
-    (G : σ → Poly) (k : ℕ) (s : Fin 2 →₀ ℕ) :
-    (fun i => coeff s ((dSlope (μ i))^[k] (proj (x i) G))) ∈ evalOn x (k+1) := by
-  induction k generalizing s with
-  | zero =>
-    have he : (fun i => coeff s (proj (x i) G)) =
-        ∑ j, coeff s (G j) • (fun i => x i j) := by
-      funext i
-      rw [proj,coeff_sum,Finset.sum_apply]
-      exact sum_congr rfl fun j _ => by rw [coeff_C_mul,Pi.smul_apply,smul_eq_mul,mul_comm]
-    simp only [Function.iterate_zero_apply,he]
-    exact Submodule.sum_mem _ fun _ _ => Submodule.smul_mem _ _ (evalOn_coord _ _)
-  | succ k ih =>
-    let P (i : T) := (dSlope (μ i))^[k] (proj (x i) G)
-    have hd (j : Fin 2) : (fun i => coeff s (pderiv j (P i))) ∈ evalOn x (k+1) := by
-      have hh := Submodule.smul_mem (evalOn x (k+1)) ((s j : ℝ)+1)
-        (ih (s + Finsupp.single j 1))
-      simpa only [P,coeff_pderiv,Pi.smul_def,smul_eq_mul,mul_comm] using hh
-    simp only [Function.iterate_succ_apply',dSlope,coeff_add,coeff_C_mul]
-    have hh := evalOn_mul_mem hu (hd 1)
-    rw [add_comm 1] at hh
-    exact Submodule.add_mem _ (evalOn_mono x (Nat.le_succ _) (hd 0)) hh
-theorem ext_component (a : Site → Fin 3 → Label) (v : Label → σ → ℝ) (G : σ → Poly)
-    (r : ℕ) (z : Expanded Site Label) :
-    component (proj (extPoint a v z) G) r =
-      extValue a (fun i => component (proj (v i) G) r) z := by
-  apply Polynomial.ext
-  intro k
-  rw [ext_coeff,component_coeff_proj]
-  rcases z with i | ⟨e,t⟩
-  · exact (component_coeff_proj _ _ _ _).symm
-  simp only [ext_inr,component_coeff_proj,← sum_sub_distrib,mul_sum,← sum_add_distrib]
-  apply sum_congr rfl
-  intro j _
-  change (v (a e 0) j + t * (v (a e 1) j - v (a e 0) j)) * _ = _
-  ring
-theorem vanish_on_span {a : Site → Fin 3 → Label}
-    (H : Slope.Frame a m v 2) (hk : d ≤ 1) (G : σ → Poly)
-    (hd : ∀ i, (dSlope (m i))^[d+1] (proj (v i) G) = 0)
-    {r : ℕ} (hr : d+1 < r) :
-    (fun i => component (proj (v i) G) r) = 0 := by
-  let P (i : Label) := component (proj (v i) G) r
-  funext i
-  obtain ⟨e,j,rfl⟩ := H.used i
-  have he (t : ℝ) : (dSlope t)^[d+1] (proj (extPoint a v
-      (.inr (e,ratio a m e t))) G) = 0 := by
-    apply MvPolynomial.ext
-    intro s
-    have hz (i : Label) : coeff s ((dSlope (extValue a m (.inl i)))^[d+1]
-        (proj (extPoint a v (.inl i)) G)) = 0 := by
-      change coeff s ((dSlope (m i))^[d+1] (proj (v i) G)) = 0
-      rw [hd,coeff_zero]
-    have hh := H.ext_zero (by omega : d+1+1 ≤ 2+1)
-      (iterate_mem (ext_mem H.slope) G (d+1) s) hz e (ratio a m e t)
-    rw [H.at_slope e t] at hh
-    rwa [coeff_zero]
-  obtain ⟨A,B,hspan,hlabel⟩ := H.affine_interp (P := P) (proj_coeff_mem v G r) e
-  have eq (t : ℝ) : component (proj (extPoint a v (.inr (e,ratio a m e t))) G) r =
-      A + Polynomial.C t * B := (ext_component ..).trans (hspan t)
-  have hA : A + Polynomial.X * B = 0 := by
-    apply Polynomial.funext
-    intro t
-    have hh := eval_vanish (he t) (r := r) (by omega)
-    rw [eq,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C] at hh
-    rwa [Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_X,Polynomial.eval_zero]
-  have hB : B = 0 := by
-    apply Polynomial.funext
-    intro t
-    have hh := derivative_vanish (he t) hr
-    rw [eq,eq_neg_of_add_eq_zero_left hA] at hh
-    simp only [map_add,map_neg,Polynomial.derivative_mul,Polynomial.derivative_X,
-      Polynomial.derivative_C,one_mul,zero_mul,zero_add,Polynomial.eval_add,Polynomial.eval_neg,
-      Polynomial.eval_mul,Polynomial.eval_X,Polynomial.eval_C] at hh
-    rw [Polynomial.eval_zero]
-    linarith
-  change P (a e j) = 0
-  rw [hlabel,eq_neg_of_add_eq_zero_left hA,hB]
-  simp
-theorem degree_reduction {atRole : Site → Fin 3 → Label}
-    (H : Slope.Frame atRole m v 2) (hk : d ≤ 1) (hs : Spans v)
-    (G : σ → Poly) (hG : ∀ j, (G j).totalDegree ≤ D)
-    (hd : ∀ i, (dSlope (m i))^[d+1] (proj (v i) G) = 0) :
-    ∀ j, (G j).totalDegree ≤ d+1 := by
-  intro j
-  apply degree_of_components
-  intro r hr
-  by_cases h : r ≤ D
-  · have he := vanish_on_span H hk G hd hr
-    apply Polynomial.ext
-    intro k
-    have hz : (fun l => (component (G l) r).coeff k) = 0 := by
-      apply hs
-      intro i
-      rw [← component_coeff_proj]
-      exact (congrArg (fun p : Polynomial ℝ => p.coeff k) (congrFun he i)).trans
-        (Polynomial.coeff_zero k)
-    rw [Polynomial.coeff_zero]
-    exact congrFun hz j
-  · exact Polynomial.coeff_eq_zero_of_natDegree_lt
-      (((radial_degree _).trans (hG j)).trans_lt (lt_of_not_ge h))
 end
 def part (ρ : ℝ) (i : Fin 2) (n : ℕ) (p : Poly) : Poly :=
   C ((n+2 : ℕ) : ℝ) * (pderiv i (shell ρ) * p) + shell ρ * pderiv i p
@@ -17146,7 +16998,7 @@ structure Witness [Fintype Label] [Fintype σ] (a : Site → Fin 3 → Label)
   degree : ∀ i, (q i).natDegree ≤ d
   bounded : ∀ i, Bounded 1 (q i)
   compatible : Compatible a m fun e r => (q (a e r)).eval (X e).1
-  orthogonal : ∀ G : σ → Poly, (∀ j, (G j).totalDegree ≤ d+1) →
+  orthogonal : ∀ G : σ → Poly,
     (∀ i, (dSlope (m i))^[d+1] (proj (v i) G) = 0) →
     ∑ i, alongQ (weighted ρ (proj (v i) G)) (m i) (h i) (q i) = 0
   energy : ε*R ≤ ∑ i, alongQ (weight ρ) (m i) (h i) ((q i)^2)
@@ -18082,10 +17934,8 @@ theorem derivative_zero {n D : ℕ} (hρ : 0 < ρ) (m : ℝ) (hn : n ≤ D)
   have h := hz _ hd
   rw [pair_shift] at h
   exact mul_ne_zero (pow_ne_zero _ (by norm_num)) (pair_pos hρ n he).ne' h
-variable {Label Site : Type*} {atRole : Site → Fin 3 → Label}
-    {m : Label → ℝ} {v : Label → σ → ℝ} {d : ℕ}
+variable {Label : Type*} {m : Label → ℝ} {v : Label → σ → ℝ} {d : ℕ}
 theorem weighted_vanish (hρ : 0 < ρ)
-    (H : Slope.Frame atRole m v 2) (hk : d ≤ 1) (hs : Spans v)
     (F : σ → (Pt → ℝ) → ℝ)
     (hl : ∀ j, IsLinearMap ℝ (fun p : Poly => F j (weighted ρ p)))
     (ha : Annihilates ρ d m v F)
@@ -18104,9 +17954,8 @@ theorem weighted_vanish (hρ : 0 < ρ)
     rw [pair_proj]
     refine Eq.trans (sum_congr rfl fun k _ => ?_) h
     rw [test_eq,hF k _ ht]
-  have hlo := degree_reduction H hk hs G hG hdir
   have he : ∑ k, pair ρ (proj (M k) G) (G k) = 0 := by
-    refine Eq.trans (sum_congr rfl fun k _ => ?_) (ho G hlo hdir)
+    refine Eq.trans (sum_congr rfl fun k _ => ?_) (ho G hdir)
     exact (hF k _ (degree_proj hG _)).symm
   have hg : G = 0 := by
     by_contra hn
@@ -18393,19 +18242,19 @@ theorem finite_orthogonal (n : ℕ) (P : σ → Poly)
   refine Eq.trans (sum_congr rfl fun i _ => ?_) ho
   exact (projected (lineForm ρ (m i) (h n i) (Q n i)) (v i) P).symm
 theorem orthogonal (H : Faithful G Λ) (hv : ∀ j, col v j ∈ G)
-    (ho : ∀ᶠ n in U, ∀ P : σ → Poly, (∀ j, (P j).totalDegree ≤ d+1) →
+    (ho : ∀ᶠ n in U, ∀ P : σ → Poly,
       (∀ i, (dSlope (m i))^[d+1] (proj (v i) P) = 0) →
       ∑ i ∈ w n, alongQ (weighted ρ (proj (v i) P)) (m i) (h n i) (Q n i) = 0)
     (hl : ∀ j, IsLinearMap ℝ (fun p : Poly => F j (weighted ρ p)))
     (hu : ∀ g ∈ G, ∀ p, Tendsto (L w m h Q ρ g p) U
       (𝓝 (Λ (g * dot v (fun j => F j (weighted ρ p)))))) :
     Orthogonal ρ d m v (gram Λ v) F := by
-  intro P hP hd
+  intro P hd
   have hu' := tendsto_finsetSum univ fun j _ => hu _ (hv j) (P j)
   have ht : Tendsto (fun n => ∑ j, L w m h Q ρ (col v j) (P j) n) U (𝓝 0) := by
     refine tendsto_const_nhds.congr' ?_
     filter_upwards [ho] with n hn
-    exact (finite_orthogonal n P (hn P hP hd)).symm
+    exact (finite_orthogonal n P (hn P hd)).symm
   have he := tendsto_nhds_unique hu' ht
   have hx (j : σ) : F j (weighted ρ (proj (gram Λ v j) P)) =
       ∑ k, gram Λ v j k * F j (weighted ρ (P k)) :=
@@ -18416,11 +18265,10 @@ theorem orthogonal (H : Faithful G Λ) (hv : ∀ j, col v j ∈ G)
   rw [H.expand hv (hv j)]
   refine sum_congr rfl fun k _ => ?_
   rw [gram,mul_comm (col v k)]
-theorem first_vanish {Site : Type*} {atRole : Site → Fin 3 → Label}
-    (hρ : 0 < ρ) (hFrame : Slope.Frame atRole m v 2) (hk : d ≤ 1) (hs : Spans v)
+theorem first_vanish (hρ : 0 < ρ) (hs : Spans v)
     (H : Faithful G Λ) (hm : m ∈ G) (hv : ∀ j, (fun i => v i j) ∈ G)
     (hdeg : ∀ᶠ n in U, ∀ i ∈ w n, (Q n i).natDegree ≤ d)
-    (ho : ∀ᶠ n in U, ∀ P : σ → Poly, (∀ j, (P j).totalDegree ≤ d+1) →
+    (ho : ∀ᶠ n in U, ∀ P : σ → Poly,
       (∀ i, (dSlope (m i))^[d+1] (proj (v i) P) = 0) →
       ∑ i ∈ w n, alongQ (weighted ρ (proj (v i) P)) (m i) (h n i) (Q n i) = 0)
     (hlim : ∀ g ∈ G, ∀ p : Poly, ∃ t, Tendsto (L w m h Q ρ g p) U (𝓝 t))
@@ -18432,7 +18280,7 @@ theorem first_vanish {Site : Type*} {atRole : Site → Fin 3 → Label}
   obtain ⟨F,hl,hu⟩ := projection H hv' hp hlim hzero
   have ha := annihilates H hm hv' hdeg hl hu
   have hb := orthogonal H hv' ho hl hu
-  have hz := weighted_vanish hρ hFrame hk hs F hl ha hp hb
+  have hz := weighted_vanish hρ F hl ha hp hb
   intro g hg p
   have ht := hu g hg p
   simpa only [dot,hz,zero_smul,sum_const_zero,mul_zero,H.zero] using ht
@@ -18983,31 +18831,27 @@ theorem iter_smul (l : ℝ) (n : ℕ) (z : ℝ) (p : Poly) :
   | succ n ih => simp only [Function.iterate_succ_apply', ih, dSlope_C_mul]
 def images (m h : Label → ℝ) (v : Label → σ → ℝ) (d : ℕ) :
     Submodule ℝ (Rows Label) where
-  carrier := {q | ∃ G : σ → Poly, (∀ j, (G j).totalDegree ≤ d+1) ∧
+  carrier := {q | ∃ G : σ → Poly,
     (∀ i, (dSlope (m i))^[d+1] (proj (v i) G) = 0) ∧
     ∀ i, line (m i) (h i) (proj (v i) G) = q i}
   zero_mem' := by
-    refine ⟨0, ?_, ?_, ?_⟩
-    · intro j
-      simp
+    refine ⟨0, ?_, ?_⟩
     · intro i
       rw [proj_zero, iter_zero]
     · intro i
       rw [proj_zero, map_zero]
       rfl
   add_mem' := by
-    rintro p q ⟨G, hG, hd, he⟩ ⟨H, hH, hu, hf⟩
-    refine ⟨G+H, ?_, ?_, ?_⟩
-    · exact fun j => (MvPolynomial.totalDegree_add _ _).trans (max_le (hG j) (hH j))
+    rintro p q ⟨G, hd, he⟩ ⟨H, hu, hf⟩
+    refine ⟨G+H, ?_, ?_⟩
     · intro i
       rw [proj_add, iter_add, hd i, hu i, add_zero]
     · intro i
       rw [proj_add, map_add, he, hf]
       rfl
   smul_mem' := by
-    rintro z p ⟨G, hG, hd, he⟩
-    refine ⟨z • G, ?_, ?_, ?_⟩
-    · exact fun j => (MvPolynomial.totalDegree_smul_le _ _).trans (hG j)
+    rintro z p ⟨G, hd, he⟩
+    refine ⟨z • G, ?_, ?_⟩
     · intro i
       rw [proj_smul, iter_smul, hd i, mul_zero]
     · intro i
@@ -19015,7 +18859,7 @@ def images (m h : Label → ℝ) (v : Label → σ → ℝ) (d : ℕ) :
       simp only [line, MvPolynomial.eval₂Hom_C, Polynomial.C_mul', Pi.smul_apply]
 theorem images_degree {p : Rows Label} (hp : p ∈ images m h v d) (i : Label) :
     (p i).natDegree ≤ d := by
-  obtain ⟨G, _, hd, he⟩ := hp
+  obtain ⟨G, hd, he⟩ := hp
   rw [← he]
   exact line_degree (hd i) _
 theorem images_finite [Fintype Label] (m h : Label → ℝ) (v : Label → σ → ℝ) (d : ℕ) :
@@ -19041,7 +18885,7 @@ def Valid (a : Site → Fin 3 → Label) (X : Site → ℝ × ℝ) (m : Label �
 theorem images_valid (hi : Incident a X m h)
     (hv : ∀ j, (fun i => v i j) ∈ redrawings a m)
     {p : Rows Label} (hp : p ∈ images m h v d) : Valid a X m p := by
-  obtain ⟨G, _, _, he⟩ := hp
+  obtain ⟨G, _, he⟩ := hp
   intro e
   have hw : (∑ j, value (G j) (X e) • (fun i => v i j)) ∈ redrawings a m :=
     Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (hv j)
@@ -19053,15 +18897,15 @@ theorem images_valid (hi : Incident a X m h)
   dsimp only
   rw [hh]
   exact (redraw_iff.mp hw) e
-theorem images_represent {p : Rows Label} (hp : p ∈ images m h v d) (hd : d ≤ 1) :
-    Slope.Represents m h v d 2 (fun i x => (p i).eval x) := by
-  obtain ⟨G, hG, hu, he⟩ := hp
+theorem images_represent {p : Rows Label} (hp : p ∈ images m h v d) :
+    Slope.Models m h v d (fun i x => (p i).eval x) := by
+  obtain ⟨G, hu, he⟩ := hp
   have hh : (fun i x => (p i).eval x) =
       (fun i x => value (proj (v i) G) (x, m i*x + h i)) := by
     funext i x
     rw [← he, line_eval]
   rw [hh]
-  exact represents G (fun j => (hG j).trans (by omega)) hu
+  exact ⟨_,Slope.proj_columns v G,hu,fun _ _ => rfl⟩
 theorem Valid.sub {p q : Rows Label} (hp : Valid a X m p) (hq : Valid a X m q) :
     Valid a X m (p-q) := by
   intro e
@@ -19101,26 +18945,26 @@ theorem lin_degree (f g : ℝ) : (lin f g).natDegree ≤ 1 := by
   exact (Polynomial.natDegree_mul_le).trans (by simp)
 theorem lin_eval (f g x : ℝ) : (lin f g).eval x = f + g*x := by simp [lin]
 theorem unrepresented
-    (hn : ¬ Slope.AffineRepresented a X m h v 2 ∨ ¬ Slope.ConstantRepresented a m h v 2) :
+    (hn : ¬ Slope.LinearModel a X m h v ∨ ¬ Slope.ConstantModel a m h v) :
     ∃ d ∈ ({0, 1} : Finset ℕ), ∃ q : Rows Label, Valid a X m q ∧
       (∀ i, (q i).natDegree ≤ d) ∧ q ∉ images m h v d := by
   rcases hn with ha | hq
-  · unfold Slope.AffineRepresented at ha
+  · unfold Slope.LinearModel at ha
     push Not at ha
     obtain ⟨f, g, hs, hu⟩ := ha
     refine ⟨1, by simp, fun i => lin (f i) (g i), ?_, fun _ => lin_degree _ _, ?_⟩
     · simpa only [Valid, lin_eval, AffineSection] using hs
     · intro he
       apply hu
-      simpa only [lin_eval] using images_represent he (by decide)
-  · unfold Slope.ConstantRepresented at hq
+      simpa only [lin_eval] using images_represent he
+  · unfold Slope.ConstantModel at hq
     push Not at hq
     obtain ⟨f,hs,hu⟩ := hq
     refine ⟨0, by simp, fun i => Polynomial.C (f i), ?_, fun _ => by simp, ?_⟩
     · simpa only [Valid, Compatible, Polynomial.eval_C,redraw_iff,Function.comp_def] using hs
     · intro he
       apply hu
-      simpa only [Polynomial.eval_C] using images_represent he (by decide)
+      simpa only [Polynomial.eval_C] using images_represent he
 variable [Fintype Label] {ρ : ℝ}
 def Perpendicular (ρ : ℝ) (m h : Label → ℝ) (v : Label → σ → ℝ)
     (d : ℕ) (q : Rows Label) : Prop :=
@@ -19130,14 +18974,14 @@ theorem Perpendicular.smul {q : Rows Label} (hp : Perpendicular ρ m h v d q) (z
   intro p h'
   rw [map_smul, LinearMap.smul_apply, hp p h', smul_zero]
 theorem Perpendicular.along {q : Rows Label} (hp : Perpendicular ρ m h v d q)
-    (G : σ → Poly) (hG : ∀ j, (G j).totalDegree ≤ d+1)
+    (G : σ → Poly)
     (hd : ∀ i, (dSlope (m i))^[d+1] (proj (v i) G) = 0) :
     ∑ i, alongQ (weighted ρ (proj (v i) G)) (m i) (h i) (q i) = 0 := by
   simp_rw [projected_along]
-  exact hp (fun i => line (m i) (h i) (proj (v i) G)) ⟨G, hG, hd, fun _ => rfl⟩
+  exact hp (fun i => line (m i) (h i) (proj (v i) G)) ⟨G, hd, fun _ => rfl⟩
 theorem perpendicular_solution (hi : Incident a X m h) (hh : ∀ i, rad2 (m i) (h i) < ρ^2)
     (hv : ∀ j, (fun i => v i j) ∈ redrawings a m)
-    (hn : ¬ Slope.AffineRepresented a X m h v 2 ∨ ¬ Slope.ConstantRepresented a m h v 2) :
+    (hn : ¬ Slope.LinearModel a X m h v ∨ ¬ Slope.ConstantModel a m h v) :
     ∃ d ∈ ({0, 1} : Finset ℕ), ∃ q : Rows Label, Valid a X m q ∧
       (∀ i, (q i).natDegree ≤ d) ∧ Perpendicular ρ m h v d q ∧ q ≠ 0 := by
   obtain ⟨d, hd, q, hs, hq, hu⟩ := unrepresented hn
@@ -19168,7 +19012,7 @@ theorem normalize {q : Rows Label} (hd : ∀ i, (q i).natDegree ≤ 2) (hq : q �
     exact inv_mul_cancel₀ hs.ne'
 theorem normalized_solution (hi : Incident a X m h) (hh : ∀ i, rad2 (m i) (h i) < ρ^2)
     (hv : ∀ j, (fun i => v i j) ∈ redrawings a m)
-    (hn : ¬ Slope.AffineRepresented a X m h v 2 ∨ ¬ Slope.ConstantRepresented a m h v 2) :
+    (hn : ¬ Slope.LinearModel a X m h v ∨ ¬ Slope.ConstantModel a m h v) :
     ∃ d ∈ ({0, 1} : Finset ℕ), ∃ q : Rows Label, Valid a X m q ∧
       (∀ i, (q i).natDegree ≤ d) ∧ Perpendicular ρ m h v d q ∧
       (∀ i, Bounded 1 (q i)) ∧ Saturated q := by
@@ -19487,7 +19331,7 @@ theorem extraction (hL : 0 < L) (hs : 0 < sep) (_hρ : 0 < ρ) (_hρ₁ : 1 ≤ 
       {v : Label → σ → ℝ} {R : ℕ},
       Good a X m h L sep ρ t c R →
       (∀ j, (fun i => v i j) ∈ redrawings a m) →
-      (¬ Slope.AffineRepresented a X m h v 2 ∨ ¬ Slope.ConstantRepresented a m h v 2) →
+      (¬ Slope.LinearModel a X m h v ∨ ¬ Slope.ConstantModel a m h v) →
       ∃ d ∈ ({0, 1} : Finset ℕ), ∃ q, Witness a X m h v ρ ε R d q := by
   obtain ⟨b, hb, hd⟩ := three_samples ht
   obtain ⟨η, hη, he⟩ := interior_energy ρ L ht (transfer_pos hL hs hb)
@@ -19527,7 +19371,7 @@ structure Lifted (I : Finset Label) (a : Site → Fin 3 → Label) (X : Site →
   bounded : ∀ i, Bounded 1 (q i)
   outside : ∀ i ∉ I, q i = 0
   compatible : Compatible a m fun e r => (q (a e r)).eval (X e).1
-  orthogonal : ∀ G : σ → Poly, (∀ j, (G j).totalDegree ≤ d+1) →
+  orthogonal : ∀ G : σ → Poly,
     (∀ i ∈ I, (dSlope (m i))^[d+1] (proj (v i) G) = 0) →
     ∑ i ∈ I, alongQ (weighted ρ (proj (v i) G)) (m i) (h i) (q i) = 0
   energy : ε*R ≤ ∑ i ∈ I, alongQ (weight ρ) (m i) (h i) ((q i)^2)
@@ -19550,9 +19394,9 @@ theorem Witness.lift {roles : Site → Fin 3 → I} {q : I → Polynomial ℝ}
     dsimp only
     simp_rw [extend_mem]
     exact H.compatible e
-  · intro G hG hd
+  · intro G hd
     rw [extend_sum q (fun i p => alongQ (weighted ρ (proj (v i) G)) (m i) (h i) p)]
-    exact H.orthogonal G hG (fun i => hd _ i.property)
+    exact H.orthogonal G (fun i => hd _ i.property)
   · rw [extend_sum q (fun i p => alongQ (weight ρ) (m i) (h i) (p^2))]
     exact H.energy
 end OrchardTriple.FiniteRank.Section
@@ -19574,8 +19418,8 @@ variable (A : Cut P G) {ε : ℝ} {k : ℕ}
 def liveRoles (w : View) (p : A.marks w) (r : Fin 3) : Live B D :=
   liveRole P ⟨p.val, A.selected_live w p⟩ r
 def Fails (w : View) (v : B.Decoration d) : Prop :=
-  ¬ Slope.AffineRepresented (A.role w) (A.X w) (A.m w) (A.h w) (A.feat w v) 2 ∨
-  ¬ Slope.ConstantRepresented (A.role w) (A.m w) (A.h w) (A.feat w v) 2
+  ¬ Slope.LinearModel (A.role w) (A.X w) (A.m w) (A.h w) (A.feat w v) ∨
+  ¬ Slope.ConstantModel (A.role w) (A.m w) (A.h w) (A.feat w v)
 def Solves (w : View) (v : B.Decoration d) (ε : ℝ) (R k : ℕ)
     (Q : Live B D → Polynomial ℝ) :=
   Section.Lifted (A.window w) (A.liveRoles w) (A.X w) (slope B D) (w.height P)
@@ -19594,11 +19438,11 @@ theorem lift_solution {q : A.keep w → Polynomial ℝ}
     fun i => hh.degree i.val, fun i => hh.bounded i.val, ?_, hh.compatible, ?_, ?_⟩
   · intro i hi
     exact hh.outside i.val (mt A.mem_window.mpr hi)
-  · intro H hH hd
+  · intro H hd
     refine (sum_subtype_of_mem (s := A.keep w) (fun i =>
       Transverse.alongQ (Moment.weighted A.ρ (Moment.proj (v i) H)) (B.slope i)
         (w.off P i) (Section.extend (A.keep w) q i)) (fun _ h => A.live h)).trans ?_
-    exact hh.orthogonal H hH (fun i hi => hd ⟨i, A.live hi⟩ (A.mem_window.mpr hi))
+    exact hh.orthogonal H (fun i hi => hd ⟨i, A.live hi⟩ (A.mem_window.mpr hi))
   · exact hh.energy.trans_eq (sum_subtype_of_mem (s := A.keep w) (fun i =>
       Transverse.alongQ (Moment.weight A.ρ) (B.slope i) (w.off P i)
         (Section.extend (A.keep w) q i ^ 2)) (fun _ h => A.live h)).symm
@@ -19677,17 +19521,16 @@ theorem moment_limit (s : Survey P G U Y) (Z : B.Routing) (hY : ∀ i, (Y i).R =
     fun l _ => ⟨(B.slope_bound _).trans hL,(hg' l).1,(hn'.bounded _).mono hC⟩⟩
 theorem first_vanish (s : Survey P G U Y) (Z : B.Routing) (hY : ∀ i, (Y i).R = i)
     (hv : P.Generic v) (hs : B.Spans D v)
-    (hf : Slope.Frame (liveRole P) (slope B D) (vec D v) 2) (hk : k ≤ 1)
     (hq : ∀ᶠ n in U, A.Solves (Y n) v ε n k (Q n))
     (hzero : ∀ g ∈ attributes P v, (∀ j, totalIntensity P (g * (fun l => vec D v l j)) = 0) →
       ∀ p, Tendsto (A.moment Y Q g p) U (𝓝 0)) :
     A.Vanishes Y v Q := by
   have hs' : Moment.Spans (vec D v) :=
     fun x hx => hs x (fun l hl => hx ⟨l,hl⟩)
-  refine First.first_vanish (d := k) A.positive hf hk hs' (faithful s.geo hv)
+  refine First.first_vanish (d := k) A.positive hs' (faithful s.geo hv)
     (slope_mem _ _) (coordinate_mem _ _) ?_ ?_ ?_ hzero
   · exact hq.mono fun _ hn i _ => hn.degree i
-  · exact hq.mono fun _ hn H hH h => hn.orthogonal H hH (fun i _ => h i)
+  · exact hq.mono fun _ hn H h => hn.orthogonal H (fun i _ => h i)
   · exact fun _ hg => A.moment_limit s Z hY hv hq hg
 end Cut
 end OrchardTriple.FiniteRank.Sweep
@@ -26849,122 +26692,6 @@ end
 /- 10. Recurrence of secants and projection to finite coefficients -/
 noncomputable section
 section
-open Finset
-open scoped Classical
-
-namespace OrchardTriple.FiniteRank.Slope
-variable {Site Label σ : Type*}
-open Polynomial
-variable {atRole : Site → Fin 3 → Label} {m h : Label → ℝ}
-    {v : Label → σ → ℝ} {D d : ℕ}
-theorem piece_factor (q : Polynomial ℝ) (hd : q.natDegree ≤ d) (m h x : ℝ) :
-    piece (d+1) ((X - C m) * q) x (m*x+h) = h * piece d q x (m*x+h) := by
-  let y := m*x+h
-  have hx : piece (d+1) (X*q) x y = y * piece d q x y := by
-    rw [piece,piece,sum_range_succ',coeff_X_mul_zero,zero_mul,zero_mul,add_zero,mul_sum]
-    refine sum_congr rfl fun j _ => ?_
-    rw [coeff_X_mul,Nat.add_sub_add_right,pow_succ]
-    ring
-  have hc : piece (d+1) (C m*q) x y = m*x * piece d q x y := by
-    rw [piece,piece,sum_range_succ,coeff_C_mul,coeff_eq_zero_of_natDegree_lt
-      (Nat.lt_succ_of_le hd),mul_zero,zero_mul,zero_mul,add_zero,mul_sum]
-    refine sum_congr rfl fun j hj => ?_
-    have he : d+1-j = d-j+1 := by rw [mem_range] at hj; omega
-    rw [coeff_C_mul,he,pow_succ]
-    ring
-  have he : piece (d+1) ((X - C m) * q) x y =
-      piece (d+1) (X*q) x y - piece (d+1) (C m*q) x y := by
-    simp only [piece,sub_mul,coeff_sub,sum_sub_distrib]
-  rw [he,hx,hc]
-  unfold y
-  ring
-theorem piece_add (p q : Polynomial ℝ) (d : ℕ) (h x y : ℝ) :
-    piece d (p + C h * q) x y = piece d p x y + h * piece d q x y := by
-  simp only [piece,mul_sum,← sum_add_distrib]
-  exact sum_congr rfl fun j _ => by rw [coeff_add,coeff_C_mul]; ring
-theorem redraw_scaling {u k : Label → ℝ} (hu : u ∈ redrawings atRole m)
-    (hk : ∀ e, ∃ t, ∀ j, k (atRole e j) = t) :
-    u * k ∈ redrawings atRole m := by
-  rw [redraw_iff] at hu ⊢
-  intro e
-  obtain ⟨t,ht⟩ := hk e
-  have he : (u*k) ∘ atRole e = t • (u ∘ atRole e) := by
-    funext j
-    simp only [Function.comp_apply,Pi.mul_apply,ht,Pi.smul_apply,smul_eq_mul,mul_comm]
-  rw [he,map_smul,hu e,smul_zero]
-theorem Frame.absorb (H : Frame atRole m v D) (hh : h ∈ redrawings atRole m)
-    {target : Label → ℝ → ℝ} (hp : Reduced atRole m h v d target) :
-    ∃ (P : ℕ → Label → Polynomial ℝ) (Q : Label → Polynomial ℝ),
-      (∀ r < d, ∀ j, (fun i => (P r i).coeff j) ∈ redrawings atRole m) ∧
-      (∀ j, (fun i => (Q i).coeff j) ∈ redrawings atRole m) ∧
-      ∀ i x, target i x = (∑ r ∈ range d, piece r (P r i) x (m i * x + h i)) +
-        piece d (Q i) x (m i * x + h i) := by
-  obtain ⟨P,hc,ht,he⟩ := hp
-  let q := fun i => P (d+1) i /ₘ (X - C (m i))
-  have hq (e : Site) : ∃ t : Polynomial ℝ, t.natDegree ≤ d ∧
-      (∀ j, P (d+1) (atRole e j) = (X - C (m (atRole e j))) * t) ∧
-      ∀ j, q (atRole e j) = t := by
-    obtain ⟨t,hd,hf⟩ := ht e
-    refine ⟨t,hd,hf,fun j => ?_⟩
-    unfold q
-    rw [hf,mul_divByMonic_cancel_left _ (monic_X_sub_C _)]
-  let Q := fun i => P d i + C (h i) * q i
-  refine ⟨P,Q,fun r hr j => H.redraw_linear (hc _ (by omega) j),?_,?_⟩
-  · intro j
-    have hr : h * (fun i => (q i).coeff j) ∈ redrawings atRole m := by
-      apply redraw_scaling hh
-      intro e
-      obtain ⟨t,_,_,hf⟩ := hq e
-      exact ⟨t.coeff j,fun r => congrArg (fun p : Polynomial ℝ => p.coeff j) (hf r)⟩
-    simp only [Q,coeff_add,coeff_C_mul]
-    exact Submodule.add_mem _ (H.redraw_linear (hc _ (Nat.le_succ d) j)) hr
-  · intro i x
-    obtain ⟨e,j,rfl⟩ := H.used i
-    obtain ⟨t,hd,hf,hq⟩ := hq e
-    unfold Q
-    rw [he,sum_range_succ,sum_range_succ,hf,hq,piece_factor _ hd,piece_add,add_assoc]
-variable {Y : Site → ℝ × ℝ}
-theorem Frame.generate_one (H : Frame atRole m v D) (hi : Incident atRole Y m h)
-    (hp : AffineRepresented atRole Y m h v D) : GeneratedOne atRole Y m h := by
-  intro f g hfg
-  obtain ⟨P,Q,hp,hq,he⟩ := H.absorb (redraw_offset _ _ _ _ hi)
-    (H.reduce (by have := H.high; omega) (hp f g hfg))
-  let u := fun i => (P 0 i).coeff 0
-  let v' := fun i => (Q i).coeff 0
-  let w := fun i => (Q i).coeff 1
-  have hc (i) : f i = u i + h i * w i ∧ g i = v' i + m i * w i := by
-    have e₀ := he i 0
-    have e₁ := he i 1
-    norm_num [piece,sum_range_succ] at e₀ e₁
-    unfold u v' w
-    constructor <;> linarith
-  exact ⟨u,hp 0 (by decide) 0,v',hq 0,w,hq 1,funext fun i => (hc i).1,
-    funext fun i => (hc i).2⟩
-theorem Frame.generate_zero (H : Frame atRole m v D)
-    (hp : ConstantRepresented atRole m h v D) {f : Label → ℝ}
-    (hf : f ∈ redrawings atRole m) :
-    ∃ a b : Label → ℝ, a ∈ evalOn v 1 ∧ b ∈ evalOn v 1 ∧
-      (∀ e, ∃ t, ∀ j, b (atRole e j) = t) ∧ f = a + h * b := by
-  obtain ⟨P,hc,ht,he⟩ := H.reduce (by have := H.high; omega) (hp f hf)
-  refine ⟨fun i => (P 0 i).coeff 0, fun i => (P 1 i).coeff 1, hc 0 (by decide) 0,
-    hc 1 (by decide) 1, ?_, ?_⟩
-  · intro e
-    obtain ⟨q,hq,hf⟩ := ht e
-    refine ⟨q.coeff 0, fun j => ?_⟩
-    change (P (0+1) (atRole e j)).coeff (0+1) = _
-    rw [hf,sub_mul,coeff_sub,coeff_X_mul,coeff_C_mul,
-      coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le hq),mul_zero,sub_zero]
-  · funext i
-    obtain ⟨e,j,rfl⟩ := H.used i
-    obtain ⟨q,hq,hf⟩ := ht e
-    have hh := he (atRole e j) 0
-    rw [sum_range_succ,hf,piece_factor q hq] at hh
-    simp only [Pi.add_apply,Pi.mul_apply,hf,sub_mul,coeff_sub,coeff_X_mul,coeff_C_mul,
-      coeff_eq_zero_of_natDegree_lt (Nat.lt_succ_of_le hq),mul_zero,sub_zero]
-    simpa [piece] using hh
-end OrchardTriple.FiniteRank.Slope
-end
-section
 open Filter Topology MeasureTheory Finset
 open scoped Classical
 
@@ -28836,19 +28563,6 @@ theorem injective_role (P : B.Physical D) (p : B.Node) :
   exact (sub_ne_zero.mpr (show B.slope (B.atRole p i) ≠ B.slope (B.atRole p j) from
     sub_ne_zero.mp (abs_pos.mp ((S.patch 0).pos.trans_le (P.blowup.transverse p p hn)))))
       (sub_eq_zero.mpr he)
-theorem live_frame (hS : Setting S k) (P : B.Physical D) (Z : B.Routing) (h : ListData G B v) :
-    Slope.Frame (liveRole P) (slope B D) (vec D v) 2 := by
-  refine ⟨le_rfl, ?_, (fun e => injective_role P e.val), ?_, ?_, hS.closed h P⟩
-  · intro l
-    obtain ⟨p,hp,he⟩ := Z.exists_chosen P.good l.property
-    exact ⟨⟨p,hp⟩,_,Subtype.ext he⟩
-  · intro j
-    rw [redraw_iff]
-    exact fun p => h.redraws p.val p.property j
-  obtain ⟨j,hj⟩ := h.slope
-  have he : slope B D = fun l => vec D v l j := funext fun l => (hj l.val l.property).symm
-  rw [he]
-  exact evalOn_coord _ _
 theorem finite_frame (hS : Setting S k) (h : ListData G B v) (hw : A.Suitable w)
     (hs : stableOn (vec D v) (A.window w) (w.height P)) :
     Slope.Frame (A.role w) (A.m w) (A.feat w v) 2 := by
@@ -28871,17 +28585,16 @@ theorem finite_frame (hS : Setting S k) (h : ListData G B v) (hw : A.Suitable w)
   exact evalOn_coord _ _
 theorem represented (s : Survey P G U (rootView ν)) (u : Survey P G (typical J) (moving η))
     (Z : B.Routing) (hv : P.Generic v) (hs : B.Spans D v) (hr : B.Redraws D v)
-    (hf : Slope.Frame (liveRole P) (slope B D) (vec D v) 2)
     (hJ : aperture P.A 4 ≤ J) (hN : J+1 ≤ A.K) (hrep : B.Reproduces D v)
     (hw : ∀ᶠ n in U, A.Suitable (rootView ν n)) :
     ∀ᶠ n in U, ¬ A.Fails (rootView ν n) v := by
   apply Ultrafilter.eventually_not.mpr
   intro hn
-  obtain ⟨ε,he,k,hk,Q,hq⟩ := A.sequence (fun _ => rfl) hr hw hn
+  obtain ⟨ε,he,k,_,Q,hq⟩ := A.sequence (fun _ => rfl) hr hw hn
   let K := aperture P.A 1
   obtain ⟨C,hC,θ,hθ,hfit⟩ := A.fit s Z hN hq hrep K
   apply A.nonzero s u Z hv hs hr he hq hJ hN le_rfl hC hθ hfit
-  apply A.first_vanish s Z (fun _ => rfl) hv hs hf (by simp at hk; omega) hq
+  apply A.first_vanish s Z (fun _ => rfl) hv hs hq
   intro g hg hz p
   have hh := flag_mass s u hv (hJ.trans ((Nat.le_succ J).trans hN))
     (le_refl K) hN
@@ -28892,7 +28605,7 @@ structure Rigid (w : View) (v : B.Decoration d) : Prop where
   good : A.Suitable w
   frame : Slope.Frame (A.role w) (A.m w) (A.feat w v) 2
   affine : GeneratedOne (A.role w) (A.X w) (A.m w) (A.h w)
-  constant : Slope.ConstantRepresented (A.role w) (A.m w) (A.h w) (A.feat w v) 2
+  constant : Slope.ConstantModel (A.role w) (A.m w) (A.h w) (A.feat w v)
   stable : stableOn (vec D v) (A.window w) (w.height P)
 theorem stable_window {Y : ℕ → View} (s : Survey P G U Y) (Z : B.Routing) (hv : P.Generic v) :
     ∀ᶠ i in U, stableOn (vec D v) (A.window (Y i)) ((Y i).height P) := by
@@ -28922,7 +28635,7 @@ theorem regular_of_list (hS : Setting S k) (h : ListData G B v) (hrep : B.Reprod
   obtain ⟨η,u⟩ := moving_views h.root.rich hg ht J
   obtain ⟨A,hA,hw⟩ := s.good_windows Z (fun _ => rfl) N (le_max_left _ _)
   have hN : J+1 ≤ A.K := hA.symm ▸ le_max_right _ _
-  have hn := A.represented s (η := η) u Z hv h.spans h.redraws (Cut.live_frame hS P Z h)
+  have hn := A.represented s (η := η) u Z hv h.spans h.redraws
     (le_refl J) hN hrep hw
   refine ⟨P,A,ν,h,hrep,ht,hν,?_⟩
   filter_upwards [hw,hn,A.stable_window s Z hv] with n hw' hn' ht'

@@ -57,9 +57,10 @@ For the latter two use x86-64 Linux, GCC with C++20, libquadmath, and OpenMP wit
 PDFs are supplied alongside editable Typst sources. Rebuilding the papers is optional. The author and model information in [AUTHORS.md](../AUTHORS.md) is the original attribution. The build scripts read those values from the original `OMA_AGENT` and `OMA_MODEL` environment variables. Rebuilding uses the Python packages `typst` 0.15.2 and `pymupdf` 2.2, and the Libertinus Serif and DejaVu Sans fonts. Run a paper's build script from its own directory. The combined four-part Green 69 argument uses `green69/build-green.py`. PDF metadata, rendering and identifiers can vary by build.
 
 The notes document which steps use external papers, including recent preprints. Reading, checking and extending those arguments remains a separate mathematical activity. A successful compiler or script run establishes only what is encoded in it.
+
 ## Inventory and recorded runs
 
-The [four topics](four-topics.log), [qualitative proof and profiles](green-profile.log), [rational limit](green-ratios.log), [maximal inequality](maximal.log) and [other Green 69 modules](green-lemmas.log) have separate kernel reports. Some reports overlap because they start from independent roots. The original, narrower audits are kept next to the files they describe. Temporary build directories in the historical diagnostics are abbreviated to `<build>`.
+The [four topics](four-topics.log), [qualitative proof and profiles](green-profile.log), [rational limit](green-ratios.log), [maximal inequality](maximal.log), [endpoint orders](crossing.log) and [other Green 69 modules](green-lemmas.log) have separate kernel reports. Some reports overlap because they start from independent roots. The original, narrower audits are kept next to the files they describe. Temporary build directories in the historical diagnostics are abbreviated to `<build>`.
 
 * Use `python3 -I verification/check-reports.py` for a non-duplicated inventory of result modules and their recorded checks. A statement appears once in its list even if two independent files proved it.
 * The numerical records cover the [cubic](cubic-numerical.log), [permutation moments](permutations-numerical.log) and [Green 69 calculations](geometry.log).

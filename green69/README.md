@@ -187,6 +187,14 @@ The claim covers any selected family of at least δ n² ordered triples of disti
 
 The earlier individual research notes below were written before the preprint was found. Their statements about remaining open cases describe the scope of those arguments. Details of the new verification and the boundaries of each mathematical claim are given in the four companion papers.
 
+## Ordering the endpoints
+
+[One change of order along a family of pivots](Crossing-orders.pdf) shortens two parts of the stationary argument. Under the assumptions on the arrangement in Section 8, almost surely every sufficiently large disk centered at the origin has quadratically many sites admitting orders as in Section 1. Order the pivots and compare endpoints at each pivot. The pairs assigned to the pivot are tied, and each strict comparison changes its truth value at most once.
+
+* [CrossingOrders.lean](CrossingOrders.lean) checks a refinement with at most two endpoints per level, proves the finite transfer to a cubic in a second realization, and handles two criteria for producing the orders. One criterion uses a hyperplane through the pivot labels missing the endpoints. This removes the need to compare several different spans in the arithmetic argument.
+* [ChordSweep.lean](ChordSweep.lean) treats the four real labels from the rigidity argument when the pivot comes first in both selected coordinates. The rule even handles many coincident abscissae. Choosing one of six orientations is a written step. See the [common replay](../verification/crossing.log) for the finite results.
+* Sections 8–15 of the note are a **written proof**. They draw on [Strip averages](Strip-averages.pdf) and [Arithmetic frames](Arithmetic-frames.pdf). They do not form part of the credited Lean proof in [PR 286368](https://github.com/lefttosolve2/open-math-agents/pull/286368).
+
 ## Arithmetic frames
 
 [Arithmetic frames for stationary triples](Arithmetic-frames.pdf) completes the stationary argument in writing, given the rigidity result in [Strip averages](Strip-averages.pdf). A stationary ergodic line arrangement with finite mean local line counts, separated triple sites of positive intensity and three separated slope bands has arbitrarily large disks with dense subsystems of one of two types. They have either monotone matchings at a single pivot position or the four-label pattern described below.

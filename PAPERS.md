@@ -55,6 +55,7 @@ The first volume combines the four papers that follow it. The approach follows [
 | [Quadratic identities and strip averages in the inverse orchard problem](green69/Strip-averages.pdf) | 26 | [Typst](green69/Strip-averages.typ) |
 | [Arithmetic frames for stationary triples](green69/Arithmetic-frames.pdf) | 25 | [Typst](green69/Arithmetic-frames.typ) |
 | [How many labels lie near a record?](green69/Trace-scales.pdf) | 13 | [Typst](green69/Trace-scales.typ) |
+| [One change of order along a family of pivots](green69/Crossing-orders.pdf) | 16 | [Typst](green69/Crossing-orders.typ) |
 
 ## Subconfigurations, pivots and algebraic constraints
 
