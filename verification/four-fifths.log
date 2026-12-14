@@ -1,0 +1,47 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build SixLines e42908caebc4a1465451927ef5624d0ae7285ea044c09132aafa8856e9087785
+Build Pentagon 317e23a1ec026e4b4e923414c82e780a862c9fe777d8dde7b6b6d926d7f221dc
+Build ThreeClasses 9ef67497578fb63a09c86edea96205cd4fa35099b6b231418df22214e3044c6c
+Build EightTerms a7775ae8b623142180a41c96fe47b10eb38f6042615fc13aa7346b8f43b8a129
+Build RayEquation ccdba96509b0071880ded5b27da89e93371397c0051e1ba3eee6cb355f481b82
+Build TriangleRays 07e22b044f21e1d74b163008ffa7902e38e345ae3fada8bc8ce0aa4a979cb3bf
+Build PentagonRays d5ee0d7a8847725767b9143c7ccb70b794510cf41e7083d471e021e90bac0e4a
+Build ShortOrders d93fb0e6f22bb6254c074f82dc3e64c36aa3ed44785859fc3e8b1c7e9b181455
+Build NormalizedChords bbe97fbfc62552720ab808157be321fa55ed6c905d632cee33e5876bfedb57bf
+Build FourGroups dd862fdbeed4294e03328d38ef51f3e1bcdf181b906bdd1aa106bf2ee5bcff7f
+Build FourPlane 7c816ddf60bbd56e53582c200472028e8ad5eed3e78dff5453a350496ee8cb1f
+Build FourMarks 8f164063bc8607104a91a9c12ebb5a22ee181c789eb55d4f225c92e6739e9c51
+Build FourCoefficients 4236a49bd2a5aef0a4fc78669866565d19ea1a2a6abb91107755ca7e3238247e
+Build FourCenters 442e2afacf8fff49759582cd9c2d63de340281eaae568a734473244ff8573c3c
+Build FourConic 51cf3e364b2f7b763959e78cbe9f4427d8abe17cfdea0674fc0b2a085f4db95e
+Build FourNets 82d8c04c049f022cd64c42cdefe5e226bda91a7241e878caffc23de540cd12c0
+Build FourTriangle 727e71e378fd4656d67c344e133715c8cb6d036209a4f547e87b04689a012e52
+Build FourLines 35dfb034f763507dd272d246769515d3fce7b879dca80b6396ce51fea61ea6eb
+Build NineMatches 830f49349a4276b064857279d1cf4cc2a9a3d6fafd023f27eb8ee2788f792369
+Build VerticalPair d5c46be06b88caf3c8066cf3ada053e74330ef0854e615d0dca31ed5c51550ce
+Build PairGain b7c920f3459a3029efd9d668f3ea1ff72b5f2ad092b3399ca5e7d98af257d541
+Build FourFifths 3ee04717e0105c4e459edd0571c4ac83d352b8559cdad6f80e7fd38ebf964c63
+Checked SixLines: 284 constants, 212 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Pentagon: 21 constants, 18 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ThreeClasses: 30 constants, 23 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked EightTerms: 32 constants, 22 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RayEquation: 62 constants, 50 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TriangleRays: 11 constants, 9 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PentagonRays: 22 constants, 15 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ShortOrders: 20 constants, 20 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked NormalizedChords: 32 constants, 24 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourGroups: 78 constants, 57 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourPlane: 50 constants, 30 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourMarks: 36 constants, 30 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourCoefficients: 11 constants, 9 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourCenters: 21 constants, 20 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourConic: 28 constants, 21 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourNets: 22 constants, 16 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourTriangle: 15 constants, 14 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourLines: 11 constants, 10 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked NineMatches: 11 constants, 10 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked VerticalPair: 41 constants, 25 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PairGain: 30 constants, 29 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FourFifths: 17 constants, 17 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 22 result modules.

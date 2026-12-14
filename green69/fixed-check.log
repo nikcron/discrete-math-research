@@ -1,0 +1,21 @@
+same without Z verified for 5,7,11,13,17 and 19
+same with Z verified for 5,7,11,13,17 and 19
+mixed without Z verified for 5,7,11,13,17 and 19
+mixed with Z verified for 5,7,11,13,17 and 19
+d 5 p 1099511628781 root 982137446793
+  PP 1704 {'endpoint': 576, 'fixed third': 288, 'rank3': 840}
+  QQ 102 {'endpoint': 36, 'fixed third': 18, 'rank3': 48}
+  PQ 864 {'center': 36, 'endpoint': 288, 'node': 12, 'rank3': 528}
+d 7 p 1099511628433 root 572379309185
+  PP 3420 {'endpoint': 864, 'fixed third': 432, 'rank3': 2124}
+  QQ 207 {'endpoint': 54, 'fixed third': 27, 'rank3': 126}
+  PQ 1728 {'center': 54, 'endpoint': 432, 'node': 18, 'rank3': 1224}
+d 35 p 1099511635741 root 720534595516
+  PP 82800 {'endpoint': 3456, 'fixed third': 1728, 'rank3': 77616}
+  QQ 5148 {'endpoint': 216, 'fixed third': 108, 'rank3': 4824}
+  PQ 41472 {'center': 216, 'endpoint': 1728, 'node': 72, 'rank3': 39456}
+basic prime 1099511627917 root 378859261578 intersection degrees {2: 1011, 3: 40, 4: 6, 5: 3}
+pairs of high-degree candidates {'8': 6, '9': 24, 'forbidden': 6}
+  [[0, 1, 7], [2, 13], [3, 8, 9], [6, 12], [10, 14]]
+  [[0, 2, 6], [1, 12], [5, 14], [9, 13]]
+Maximum gain 54

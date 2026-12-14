@@ -4,10 +4,11 @@ All papers are AI-generated research notes. Links in the title column open the P
 
 ## Green 69, examples and leading terms
 
-For complete formal proofs of the two examples see [SixtyNine](green69/SixtyNine.lean) and [SixLines](green69/SixLines.lean). The simultaneous leading guarantees are formalized in [CompleteProfile](green69/CompleteProfile.lean) using the [credited qualitative proof](green69/Revision.md). The constructions for sharpness, stability and error terms use written arguments.
+For complete formal constructions see [FourFifths](green69/FourFifths.lean), [SixtyNine](green69/SixtyNine.lean) and [SixLines](green69/SixLines.lean). The maximum gain of 54 over the fixed field is a written theorem with [exact checks](green69/check-fixed.py). The simultaneous leading guarantees are formalized in [CompleteProfile](green69/CompleteProfile.lean) using the [credited qualitative proof](green69/Revision.md). The constructions for sharpness, stability and error terms use written arguments.
 
 | Paper | Pages | Source |
 | --- | ---: | --- |
+| [Two more marks on the nodal construction](green69/Two-extra.pdf) | 16 | [Typst](green69/Two-extra.typ) |
 | [69 points for Green 69](green69/Sixty-nine.pdf) | 10 | [Typst](green69/Sixty-nine.typ) |
 | [An infinite rounding exception at density five eighths](green69/Six-lines.pdf) | 12 | [Typst](green69/Six-lines.typ) |
 | [Several cubics in Green 69](green69/Several-cubics.pdf) | 16 | [Typst](green69/Several-cubics.typ) |

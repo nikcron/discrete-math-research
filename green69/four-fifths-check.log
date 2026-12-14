@@ -1,0 +1,40 @@
+g 3  base  n 15  prime 1099511627917  root 378859261578
+  lines {2: 39, 3: 22}  rich 132  gain 0  surplus -21
+g 3  fixed  n 17  prime 1099511627917  root 378859261578
+  lines {2: 43, 3: 25, 4: 3}  rich 186  gain 54  surplus -263/25
+g 15  base  n 75  prime 1099511628781  root 982137446793
+  lines {2: 783, 3: 616, 4: 24}  rich 3984  gain 0  surplus 159
+g 15  fixed  n 77  prime 1099511628781  root 982137446793
+  lines {2: 907, 3: 619, 4: 27}  rich 4038  gain 54  surplus 157/25
+g 15  join  n 77  prime 1099511628781  root 982137446793
+  lines {2: 925, 3: 619, 4: 24}  rich 4002  gain 18  surplus -743/25
+g 21  base  n 105  prime 1099511628433  root 572379309185
+  lines {2: 1587, 3: 1219, 4: 36}  rich 7746  gain 0  surplus 249
+g 21  fixed  n 107  prime 1099511628433  root 572379309185
+  lines {2: 1771, 3: 1222, 4: 39}  rich 7800  gain 54  surplus 367/25
+g 21  join  n 107  prime 1099511628433  root 572379309185
+  lines {2: 1789, 3: 1222, 4: 36}  rich 7764  gain 18  surplus -533/25
+g 33  base  n 165  prime 1099511629921  root 292508407515
+  lines {2: 4059, 3: 3037, 4: 60}  rich 18942  gain 0  surplus 429
+g 33  fixed  n 167  prime 1099511629921  root 292508407515
+  lines {2: 4363, 3: 3040, 4: 63}  rich 18996  gain 54  surplus 787/25
+g 33  join  n 167  prime 1099511629921  root 292508407515
+  lines {2: 4381, 3: 3040, 4: 60}  rich 18960  gain 18  surplus -113/25
+g 39  base  n 195  prime 1099511627917  root 981839436814
+  lines {2: 5727, 3: 4252, 4: 72}  rich 26376  gain 0  surplus 519
+g 39  fixed  n 197  prime 1099511627917  root 981839436814
+  lines {2: 6091, 3: 4255, 4: 75}  rich 26430  gain 54  surplus 997/25
+g 39  join  n 197  prime 1099511627917  root 981839436814
+  lines {2: 6109, 3: 4255, 4: 72}  rich 26394  gain 18  surplus 97/25
+g 51  base  n 255  prime 1099511630989  root 307515575087
+  lines {2: 9927, 3: 7294, 4: 96}  rich 44916  gain 0  surplus 699
+g 51  fixed  n 257  prime 1099511630989  root 307515575087
+  lines {2: 10411, 3: 7297, 4: 99}  rich 44970  gain 54  surplus 1417/25
+g 51  join  n 257  prime 1099511630989  root 307515575087
+  lines {2: 10429, 3: 7297, 4: 96}  rich 44934  gain 18  surplus 517/25
+g 75  base  n 375  prime 1099511630101  root 147814534466
+  lines {2: 21783, 3: 15826, 4: 144}  rich 96684  gain 0  surplus 1059
+g 75  fixed  n 377  prime 1099511630101  root 147814534466
+  lines {2: 22507, 3: 15829, 4: 147}  rich 96738  gain 54  surplus 2257/25
+g 75  join  n 377  prime 1099511630101  root 147814534466
+  lines {2: 22525, 3: 15829, 4: 144}  rich 96702  gain 18  surplus 1357/25
