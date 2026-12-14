@@ -173,7 +173,7 @@ Pass to a subsequential limit of these laws. Each countable discrete alphabet ca
 
 The probability of a vertex at zero is bounded below. The end symbols disappear since there were at most $2n$ ends in each band. The uniform mean bound for the sum of outgoing budgets at the origin, applied also to truncations, shows the limiting budgets are finite and integrable. The displacement bound and the same count for incoming displacements exclude infinite symbols as well. All these assertions hold simultaneously at every lattice position by countability.
 
-Finite consistency conditions hold on the support. In particular every recorded successor has the corresponding predecessor, the increasing coordinates increase by at least one, and the paths in each band through the vertices are infinite in both directions. Almost surely each finite list of recorded entries of a sample can be realized exactly in an original translated configuration with arbitrarily large index. For finite symbols the corresponding cylinder sets are open and closed. There are only countably many such tests.
+Almost surely the symbols are finite and satisfy the consistency conditions. In particular every recorded successor has the corresponding predecessor, the increasing coordinates increase by at least one, and the paths in each band through the vertices are infinite in both directions. Almost surely each finite list of recorded entries of a sample can be realized exactly in an original translated configuration with arbitrarily large index. For finite symbols the corresponding cylinder sets are open and closed. There are only countably many such tests.
 
 Take an ergodic component with positive vertex probability and finite expected sum of budgets in which these assertions hold. The decomposition and pointwise ergodic results used here are those recorded in #web(strips)[Strip averages, §5], now for lattice translations. An almost sure assertion about finite realizability passes to almost every component even if the component itself is not a subsequential limit.
 
@@ -424,7 +424,7 @@ The next section derives the angle estimate directly from the selected physical 
 Suppose $N>=a R^2$ marked triples of at most $b R$ lines are assigned distinct sites in a disk of radius $b R$. The sites are separated by distance at least $d>0$. For fixed $a,b,d$ and all sufficiently large $R$, at least $a R^2/2$ of the sites have a fixed positive lower bound on all three angles.
 ])
 
-Ignore sites using any line incident to fewer than $a R/(4b)$ of the original marks. This loses at most $a R^2/4$ sites. Call the other lines rich. If two rich lines meet at a mark with angle at most $epsilon$, all the original marks of the second lie within distance $2 b epsilon R$ of the first.
+Here incidence counts only the three assigned lines at each mark. Ignore sites using any line assigned to fewer than $a R/(4b)$ of the original marks. This loses at most $a R^2/4$ sites. Call the other lines rich. If two rich lines meet at a mark with angle at most $epsilon$, all the original marks of the second lie within distance $2 b epsilon R$ of the first.
 
 The strip in the disk contains $O_(b,d)(epsilon R^2+R)$ marks. For example, put disjoint disks of radius $d/3$ at their centers and bound the area of their union by the area of the enlarged strip in a slightly larger disk. Each mark is assigned to just three lines. Hence there are $O_(a,b,d)(epsilon R+1)$ possible rich partners per first line. Each pair crosses at most once. Summing gives $O_(a,b,d)(epsilon R^2+R)$ sites with such a small angle between rich lines. Take $epsilon$ small before taking $R$ large. #ending
 
@@ -461,7 +461,7 @@ Labels with the same limiting slope and intercept are treated separately until S
 #pagebreak()
 = 25. Identifying the incidences
 
-Almost surely no two lines of the limiting counting measure have the same tag. Indeed, on a fixed enlarged compact window first discard the event of more than $N$ lines there at a probability cost $O(1/N)$, with the window fixed. In the finite pictures, the probability of some pair of tags at separation below $epsilon$ on the remaining event is at most $2 N^2 epsilon$ by independence. The event that two such lines occur in an open window with strict tag inequality is open, including multiplicities. Apply the open-set inequality for weak convergence, send $epsilon$ to zero and then let $N$ increase. Take countably many windows.
+Almost surely no two lines of the limiting counting measure have the same tag. Indeed, on a fixed enlarged compact window first discard the event of more than $N$ lines there at a probability cost $O(1/N)$, with the window fixed. In the finite pictures, the probability of some pair of tags at separation below $epsilon$ on the remaining event is at most $2 N^2 epsilon$ by independence. The event that two such lines occur in an open window with tag distance strictly below $epsilon$ is open, including multiplicities. Apply the open-set inequality for weak convergence, send $epsilon$ to zero and then let $N$ increase. Take countably many windows.
 
 For almost every limiting picture, every finite collection of its marked incidences in a disk of radius $r$ can be realized with the very same incidence names in a finite picture in a disk of radius $r+1$. Here is the precise meaning of that assertion.
 

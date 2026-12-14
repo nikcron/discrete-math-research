@@ -212,7 +212,7 @@ Take an ergodic component of the extension with the basis property and project t
 
 Keep this ergodic law for the rest of the proof. Let $nu$ be the length measure on $(s,w)$. The essential span of $w$ is all of $RR^m$. Otherwise a nonzero linear combination vanishes on a family of full length intensity, hence on every line almost surely, contrary to the basis property. Here and below a stationary family of length intensity zero is empty almost surely by integration on countably many squares.
 
-Deleting any single slope from the measure still leaves full span. A linear combination vanishing off that slope vanishes also there by interpolation from the two other slopes at any incident site. Every line has sites.
+Any two families together still span. A linear combination vanishing on both vanishes at every other line by interpolation at one of its sites. Every retained line has sites.
 
 Use signed normal coordinates
 $ n_s=1/sqrt(1+s^2) (-s,1)^top, quad d_i=u_i/sqrt(1+s_i^2). $
@@ -222,7 +222,7 @@ vaguely, with Lebesgue measure in the last coordinate. To see this, integrate a 
 
 Restriction to $abs(d_i)<=R$ has a null boundary in (2). Therefore the same limit on that range holds for $Gamma_R$ by (1).
 
-#labelt[Separated pieces.] Choose finitely many disjoint compact slope intervals $I_1,dots,I_p$ at positive distances from one another with null endpoints such that even on omitting any one interval the remaining $w$ span in measure. For each slope, the Gram matrix integrating $w w^top$ outside a sufficiently small neighborhood is positive definite. Compactness gives a finite cover by such neighborhoods. Partition the slope range into short intervals subordinate to this cover using null endpoints, then shrink them slightly while retaining these finitely many strict positivity conditions.
+#labelt[Three intervals suffice.] Enlarge each of the three compact slope intervals slightly so they remain disjoint. Their new endpoints have zero mass. Use these intervals $I_1,I_2,I_3$ throughout. Each pair still spans in measure by the preceding interpolation argument. In particular, even if slopes in one family have atoms, every pair of lines from different families makes an angle bounded away from zero.
 
 #pagebreak()
 = 10. The scalar identities

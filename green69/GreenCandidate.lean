@@ -13,7 +13,12 @@ simplifies the deductions. A direct sector argument proves the straight-edge
 planar bound and one quantitative incidence estimate serves both applications.
 The rank is a sum of normals to straight lines. This removes all Taylor errors
 and the need for a drift or a shrinking scale. The final count uses the same
-homothety bound as the projection proof. The statement and imports are unchanged.
+homothety bound as the projection proof. All three points stay marked.
+Counting concentrated traces at dyadic scales and replacing one mark
+at the end gives the stronger conclusion for whole lines. Local indices
+in the bins replace matrix bounds. The table keeps its actual lines
+and points throughout the rank construction.
+The statement and imports are unchanged.
 The following credits are from the source file.
 Credit: @CongressionalInsights. Prepared with OpenAI Codex (GPT-6).
 Apache-2.0. This is a direct formal proof with one declaration of the target.
@@ -40,8 +45,7 @@ curves and visibility Ramsey, https://hexagonmath.org/2612.01655v1.
 That preprint's main result also implies Green 69. No priority claim.
 -/
 
-
-/- 1. Marked points, discrete incidence bounds and sweeping ranks -/
+/- 1. Marked points and discrete incidence bounds -/
 noncomputable section
 
 namespace Erdos211
@@ -993,7 +997,6 @@ lemma count [Fintype I] (X Y : V → ℝ) (a b : I → V) (s : I → ℝ) (S : F
 
 end Sector
 
-
 /- Shear to make all abscissae distinct and apply the sector count. -/
 set_option maxHeartbeats 600000 in
 theorem planar : H1 := by
@@ -1369,287 +1372,9 @@ theorem OMA.SzTrotterSolution : Erdos1069.Goal :=
   OMA.R_Erdos1069_erdos_1069_R1.main OMA.R_Erdos1069_erdos_1069_R1.planar
     OMA.Segments1069.drawing
 
-namespace OrchardRoots.Sweep
-open Finset
-open scoped Classical
-section
-variable {i : ℕ} {P : Type} {A : Finset P} {f : ℕ → P → ℝ}
-def below (f : ℕ → P → ℝ) (i : ℕ) (p q : P) : ℕ := if f i q < f i p then 1 else 0
-def rank (A : Finset P) (f : ℕ → P → ℝ) (i : ℕ) (p : P) : ℕ :=
-  ∑ q ∈ A, below f i p q
-lemma rank_card (A : Finset P) (f : ℕ → P → ℝ) (i : ℕ) (p : P) :
-    rank A f i p = (A.filter fun q => f i q < f i p).card := by
-  simp [rank,below]
-lemma rank_le (A : Finset P) (f : ℕ → P → ℝ) (i : ℕ) (p : P) :
-    rank A f i p ≤ A.card := by
-  rw [rank_card]
-  exact card_filter_le ..
-lemma same_level {p q : P} (eq : f i p = f i q) :
-    rank A f i p = rank A f i q := by
-  rw [rank_card,rank_card,eq]
-lemma rank_lt {p q : P} (hp : p ∈ A) (lt : f i p < f i q) :
-    rank A f i p < rank A f i q := by
-  rw [rank_card,rank_card]
-  apply card_lt_card
-  constructor
-  · intro r hr
-    obtain ⟨m,h⟩ := mem_filter.mp hr
-    exact mem_filter.mpr ⟨m,h.trans lt⟩
-  intro sub
-  exact lt_irrefl _ (mem_filter.mp (sub (mem_filter.mpr ⟨hp,lt⟩))).2
-def Once (f : ℕ → P → ℝ) := ∀ p q, Monotone (fun i => below f i p q) ∨
-  Antitone (fun i => below f i p q)
-lemma linear_once (u v : P → ℝ) {t : ℕ → ℝ} (s : Monotone t) :
-    Once (fun i p => u p+t i*v p) := by
-  intro p q
-  rcases le_total (v q) (v p) with a|a
-  · left
-    intro i j h
-    have d := mul_nonneg (sub_nonneg.mpr (s h)) (sub_nonneg.mpr a)
-    simp only [below]
-    split_ifs <;> first | omega | nlinarith
-  right
-  intro i j h
-  have d := mul_nonneg (sub_nonneg.mpr (s h)) (sub_nonneg.mpr a)
-  simp only [below]
-  split_ifs <;> first | omega | nlinarith
-def cost (g : ℕ → ℕ) (n : ℕ) := ∑ i ∈ range n, Nat.dist (g i) (g (i+1))
-lemma cost_le (g : ℕ → ℕ) (n : ℕ) (bd : ∀ i, g i ≤ 1) (h : Monotone g ∨ Antitone g) :
-    cost g n ≤ 1 := by
-  have eq : cost g n = Nat.dist (g 0) (g n) := by
-    induction n with
-    | zero => simp [cost]
-    | succ n ih =>
-      unfold cost at *
-      rw [sum_range_succ,ih]
-      have ordered (a b c : ℕ) (d : a ≤ b ∧ b ≤ c ∨ c ≤ b ∧ b ≤ a) :
-          Nat.dist a b + Nat.dist b c = Nat.dist a c := by
-        unfold Nat.dist
-        omega
-      apply ordered
-      rcases h with t|t
-      · exact Or.inl ⟨t (Nat.zero_le n), t (Nat.le_succ n)⟩
-      exact Or.inr ⟨t (Nat.le_succ n), t (Nat.zero_le n)⟩
-  rw [eq]
-  have a := bd 0
-  have b := bd n
-  unfold Nat.dist
-  omega
-lemma dist_sum (A : Finset P) (u v : P → ℕ) :
-    Nat.dist (∑ p ∈ A, u p) (∑ p ∈ A, v p) ≤ ∑ p ∈ A, Nat.dist (u p) (v p) := by
-  induction A using Finset.induction_on with
-  | empty => simp
-  | @insert p A hp ih =>
-    rw [sum_insert hp,sum_insert hp,sum_insert hp]
-    have h (a b c d : ℕ) : Nat.dist (a+c) (b+d) ≤ Nat.dist a b + Nat.dist c d := by
-      unfold Nat.dist
-      omega
-    exact (h ..).trans (Nat.add_le_add_left ih _)
-theorem rank_cost (s : Once f) (A : Finset P) (p : P) (n : ℕ) :
-    cost (fun i => rank A f i p) n ≤ A.card := by
-  unfold cost rank
-  refine (sum_le_sum (s := range n) (fun i _ => dist_sum A (below f i p) (below f (i+1) p))).trans ?_
-  rw [sum_comm]
-  refine (sum_le_sum (g := fun _ => 1) (fun q _ => cost_le (fun i => below f i p q) n ?_
-    (s p q))).trans_eq (by simp)
-  intro i
-  unfold below
-  split <;> omega
-end
-variable {P : Type} {A : Finset P} {f : ℕ → P → ℝ} {m b k n i j : ℕ}
-def tent (m b r : ℕ) := m - (m*b-r) - (r+1-(m*b+m))
-lemma tent_full (mp : 0 < m) (r : ℕ) : tent m (r/m) r = m := by
-  have a := Nat.mul_div_le r m
-  have d := Nat.lt_mul_div_succ r mp
-  rw [mul_add,mul_one] at d
-  unfold tent
-  omega
-lemma tent_move (m b r t : ℕ) : tent m b t - tent m b r ≤ Nat.dist r t := by
-  unfold tent Nat.dist
-  omega
-lemma tent_blocks (mp : 0 < m) (B : Finset ℕ) (r t : ℕ) :
-    ∑ b ∈ B, (tent m b t - tent m b r) ≤ 3 * Nat.dist r t := by
-  let U := B.filter fun b => 0 < tent m b t
-  have sub : U ⊆ Ico (t/m-1) (t/m+2) := by
-    intro a ha
-    have h := (mem_filter.mp ha).2
-    unfold tent at h
-    have l : t/m < a + 2 := by
-      rw [Nat.div_lt_iff_lt_mul mp, mul_comm, mul_add, mul_two]
-      omega
-    have d : t < m*(t/m + 1) := Nat.lt_mul_div_succ t mp
-    have u : a < t/m + 2 := by
-      apply (Nat.mul_lt_mul_left mp).mp
-      rw [mul_add,mul_one] at d
-      rw [mul_add,mul_two]
-      omega
-    exact mem_Ico.mpr ⟨by omega,u⟩
-  have sz : U.card ≤ 3 := (card_le_card sub).trans (by rw [Nat.card_Ico]; omega)
-  rw [← sum_subset (filter_subset _ B : U ⊆ B) (by
-    intro a ha no
-    have t0 : ¬ 0 < tent m a t := fun e => no (mem_filter.mpr ⟨ha,e⟩)
-    omega)]
-  exact (sum_le_sum (fun a _ => tent_move m a r t)).trans (by
-    rw [sum_const,smul_eq_mul]
-    exact Nat.mul_le_mul_right _ sz)
-def stock (A : Finset P) (f : ℕ → P → ℝ) (m b i : ℕ) (p : P) :=
-  tent m b (rank A f i p)
-def growth (A : Finset P) (f : ℕ → P → ℝ) (m b i : ℕ) (p : P) :=
-  stock A f m b (i+1) p - stock A f m b i p
-def clock (A : Finset P) (f : ℕ → P → ℝ) (m b n : ℕ) :=
-  ∑ i ∈ range n, ∑ p ∈ A, growth A f m b i p
-theorem clocks_le (mp : 0 < m) (s : Once f) (A : Finset P) (B : Finset ℕ) (n : ℕ) :
-    ∑ b ∈ B, clock A f m b n ≤ 3*A.card^2 := by
-  unfold clock
-  simp only [sum_comm (s := B)]
-  rw [sum_comm]
-  refine (sum_le_sum (g := fun _ => 3*A.card) (fun p _ => ?_)).trans (by
-    rw [sum_const,smul_eq_mul];exact le_of_eq (by ring))
-  refine (sum_le_sum (fun i _ => tent_blocks mp B (rank A f i p) (rank A f (i+1) p))).trans ?_
-  rw [← mul_sum]
-  exact Nat.mul_le_mul_left _ (rank_cost s A p n)
-def Limited (A : Finset P) (f : ℕ → P → ℝ) (k : ℕ) :=
-  ∀ i y, (A.filter (fun p => f i p = y)).card ≤ k
-lemma ranks_limited (cap : Limited A f k) (i r : ℕ) :
-    (A.filter (fun p => rank A f i p = r)).card ≤ k := by
-  let T := A.filter (fun p => rank A f i p = r)
-  change T.card ≤ k
-  rcases T.eq_empty_or_nonempty with e|⟨p,hp⟩
-  · rw [e,card_empty]
-    omega
-  have ⟨a,d⟩ := mem_filter.mp hp
-  refine (card_le_card ?_).trans (cap i (f i p))
-  intro q hq
-  obtain ⟨c,g⟩ := mem_filter.mp hq
-  refine mem_filter.mpr ⟨c,?_⟩
-  rcases lt_trichotomy (f i q) (f i p) with l | eq | l
-  · exact absurd (rank_lt c l) (by omega)
-  · exact eq
-  exact absurd (rank_lt a l) (by omega)
-lemma initial (cap : Limited A f k) (m b i : ℕ) :
-    ∑ p ∈ A, stock A f m b i p ≤ 3*k*m^2 := by
-  let T := A.filter fun p => 0 < stock A f m b i p
-  let R := Ico (m*b-m) (m*b+2*m)
-  have maps : Set.MapsTo (rank A f i) (↑T) (↑R) := by
-    intro p hp
-    have h := (mem_filter.mp hp).2
-    unfold stock tent at h
-    exact mem_Ico.mpr ⟨by omega,by omega⟩
-  have size : T.card ≤ (3*m)*k := by
-    rw [card_eq_sum_card_fiberwise maps]
-    refine (sum_le_sum (g := fun _ => k) (fun r _ =>
-      (card_le_card (filter_subset_filter _ (filter_subset ..))).trans (ranks_limited cap i r))).trans ?_
-    rw [sum_const,smul_eq_mul]
-    refine Nat.mul_le_mul_right _ ?_
-    unfold R
-    rw [Nat.card_Ico]
-    omega
-  rw [← sum_subset (filter_subset _ A : T ⊆ A) (by
-    intro p hp no
-    have h : ¬0 < stock A f m b i p := fun e => no (mem_filter.mpr ⟨hp,e⟩)
-    omega)]
-  have small (p : P) (_ : p ∈ T) : stock A f m b i p ≤ m := by
-    unfold stock tent
-    omega
-  refine (sum_le_sum small).trans ?_
-  rw [sum_const,smul_eq_mul]
-  exact (Nat.mul_le_mul_right _ size).trans_eq (by ring)
-lemma stock_le {p : P} (h : i ≤ j) :
-    stock A f m b j p ≤ stock A f m b i p + ∑ u ∈ Ico i j, growth A f m b u p := by
-  induction j, h using Nat.le_induction with
-  | base => simp
-  | succ j hj ih =>
-    rw [sum_Ico_succ_top hj]
-    unfold growth
-    unfold growth at ih
-    omega
-def tag (A : Finset P) (f : ℕ → P → ℝ) (m b i : ℕ) := clock A f m b i / m^2
-lemma clock_mono (A : Finset P) (f : ℕ → P → ℝ) (m b : ℕ) :
-    Monotone (clock A f m b) :=
-  fun _ _ hj => sum_le_sum_of_subset (range_mono hj)
-lemma between (mp : 0 < m) (h : i ≤ j) (e : tag A f m b i = tag A f m b j) :
-    ∑ u ∈ Ico i j, ∑ p ∈ A, growth A f m b u p ≤ m^2 := by
-  have low := Nat.mul_div_le (clock A f m b i) (m^2)
-  have high := Nat.lt_mul_div_succ (clock A f m b j) (pow_pos mp 2)
-  unfold tag at e
-  rw [← e,mul_add,mul_one] at high
-  have eq : clock A f m b i + (∑ u ∈ Ico i j, ∑ p ∈ A, growth A f m b u p) =
-      clock A f m b j := sum_range_add_sum_Ico _ h
-  omega
-theorem distinct_labels (cap : Limited A f k) (mp : 0 < m) (b : ℕ)
-    (T : Finset P) (sub : T ⊆ A) (idx : P → ℕ)
-    (atRank : ∀ p ∈ T, rank A f (idx p) p / m = b)
-    (same : ∀ p ∈ T, ∀ q ∈ T, tag A f m b (idx p) = tag A f m b (idx q)) :
-    T.card ≤ (3*k+1)*m := by
-  rcases T.eq_empty_or_nonempty with e|t
-  · simp [e]
-  obtain ⟨p,hp,lo⟩ := T.exists_min_image idx t
-  obtain ⟨q,hq,hi⟩ := T.exists_max_image idx t
-  have each (r : P) (hr : r ∈ T) : m ≤ stock A f m b (idx p) r +
-      ∑ u ∈ Ico (idx p) (idx q), growth A f m b u r := by
-    have full : stock A f m b (idx r) r = m := by
-      unfold stock
-      rw [← atRank r hr]
-      exact tent_full mp _
-    exact (full.ge.trans (stock_le (lo r hr))).trans (Nat.add_le_add_left
-      (sum_le_sum_of_subset (Ico_subset_Ico le_rfl (hi r hr))) _)
-  have s := (sum_le_sum each).trans (sum_le_sum_of_subset sub)
-  rw [sum_const,smul_eq_mul,sum_add_distrib,sum_comm (s := A)] at s
-  apply Nat.le_of_mul_le_mul_right _ mp
-  exact s.trans ((Nat.add_le_add (initial cap m b _) (between mp (lo q hq)
-    (same p hp q hq))).trans_eq (by ring))
-abbrev Box := ℕ × ℕ
-def box (A : Finset P) (f : ℕ → P → ℝ) (m i : ℕ) (p : P) : Box :=
-  let a := rank A f i p / m
-  (a,tag A f m a i)
-def boxes (A : Finset P) (f : ℕ → P → ℝ) (m n : ℕ) : Finset Box :=
-  (range (A.card/m+1)).biUnion (fun b => (range (tag A f m b n + 1)).image (Prod.mk b))
-lemma used {p : P} (h : i ≤ n) : box A f m i p ∈ boxes A f m n := by
-  let a := rank A f i p / m
-  refine mem_biUnion.mpr ⟨a,mem_range.mpr (Nat.lt_succ_of_le
-    (Nat.div_le_div_right (rank_le A f i p))),mem_image.mpr ⟨tag A f m a i,?_,rfl⟩⟩
-  exact mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right (clock_mono A f m a h)))
-theorem boxes_le (mp : 0 < m) (ma : m ≤ A.card) (s : Once f) (n : ℕ) :
-    (boxes A f m n).card * m^2 ≤ 5*A.card^2 := by
-  let B := range (A.card/m+1)
-  have h : (boxes A f m n).card ≤ ∑ b ∈ B, (tag A f m b n + 1) := by
-    refine card_biUnion_le.trans (sum_le_sum (fun _ _ => card_image_le.trans
-      (le_of_eq (card_range _))))
-  have div : (∑ b ∈ B, tag A f m b n) * m^2 ≤ 3*A.card^2 := by
-    rw [mul_comm,mul_sum]
-    exact (sum_le_sum (fun b _ => Nat.mul_div_le (clock A f m b n) (m^2))).trans
-      (clocks_le mp s A B n)
-  have sz : B.card * m ≤ 2*A.card := by
-    unfold B
-    rw [card_range,add_mul,one_mul,mul_comm _ m]
-    have := Nat.mul_div_le A.card m
-    omega
-  refine (Nat.mul_le_mul_right _ h).trans ?_
-  rw [sum_add_distrib,sum_const,smul_eq_mul,mul_one,add_mul]
-  have extra : B.card*m^2 ≤ 2*A.card^2 := by
-    rw [sq,sq,←mul_assoc,←mul_assoc]
-    exact Nat.mul_le_mul sz ma
-  omega
-def pool (A : Finset P) (f : ℕ → P → ℝ) (m n : ℕ) (x : Box) : Finset P :=
-  A.filter fun p => ∃ i, i ≤ n ∧ box A f m i p = x
-lemma pool_le (cap : Limited A f k) (mp : 0 < m) (n : ℕ) (x : Box) :
-    (pool A f m n x).card ≤ (3*k+1)*m := by
-  have use (p : P) (h : p ∈ pool A f m n x) : ∃ i, box A f m i p = x := by
-    obtain ⟨i,_,e⟩ := (mem_filter.mp h).2
-    exact ⟨i,e⟩
-  choose! t eq using use
-  have l (p : P) (h : p ∈ pool A f m n x) : rank A f (t p) p / m = x.1 :=
-    congrArg Prod.fst (eq p h)
-  have r (p : P) (h : p ∈ pool A f m n x) : tag A f m x.1 (t p) = x.2 := by
-    rw [← l p h]
-    exact congrArg Prod.snd (eq p h)
-  exact distinct_labels cap mp x.1 _ (filter_subset ..) t l fun p u q v => (r p u).trans (r q v).symm
-end OrchardRoots.Sweep
-
 namespace OrchardRoots.Cascade
 open Finset
 open scoped Classical
-open Sweep
 variable {P I D J : Type} {A V W : Finset P} {T U E : Finset I} {C : Finset D}
     {p : I → P × P} {c : I → D} {X : D → Finset P} {g : I → J} {i : I} {d : D}
     {m k n s R K H B : ℕ}
@@ -1692,33 +1417,11 @@ lemma local_sum (h : Separate X B C) (vol : A.card ≤ K*m) (budget : B*C.card^2
   refine (occupied_sum (h.restrict A)).trans ?_
   rw [add_mul,one_mul]
   exact Nat.add_le_add ((card_le_card he).trans vol) budget
-def onBoth (p : I → P × P) (A : Finset P) (T : Finset I) :=
-  ∀ i ∈ T, p i ∈ A ×ˢ A
-structure Colored (p : I → P × P) (c : I → D) (X : D → Finset P)
-    (T : Finset I) (B : ℕ) : Prop where
-  inj : Set.InjOn p ↑T
-  marks : ∀ i ∈ T, p i ∈ X (c i) ×ˢ X (c i)
-  sep : Separate X B (T.image c)
-lemma Colored.sub (h : Colored p c X T B) (u : U ⊆ T) : Colored p c X U B :=
-  ⟨h.inj.mono (show (↑U : Set I) ⊆ ↑T from u),fun i hi => h.marks i (u hi),h.sep.sub (image_mono c u)⟩
 def part (T : Finset I) (g : I → J) (j : J) := T.filter fun i => g i = j
 lemma all_parts {F : Finset J} (sub : T.image g ⊆ F) :
     T.card = ∑ j ∈ F, (part T g j).card :=
   card_eq_sum_card_fiberwise (show Set.MapsTo g ↑T (↑F : Set J) from
     fun _ hi => sub (mem_image_of_mem _ hi))
-lemma part_le (h : Set.InjOn p ↑T) (v : onBoth p A T) :
-    T.card ≤ A.card^2 := by
-  have le := card_le_card_of_injOn p (show Set.MapsTo p ↑T (↑(A ×ˢ A) : Set (P × P))
-    from fun _ hi => v _ hi) h
-  rwa [card_product,←sq] at le
-lemma color_bound (h : Colored p c X T B) (v : onBoth p A T) (d : D) :
-    (part T c d).card ≤ (A ∩ X d).card^2 := by
-  refine part_le (h.sub (show part T c d ⊆ T from filter_subset ..)).inj ?_
-  intro i hi
-  obtain ⟨ht,rfl⟩ := mem_filter.mp hi
-  obtain ⟨l,r⟩ := mem_product.mp (h.marks i ht)
-  obtain ⟨a,b⟩ := mem_product.mp (v i ht)
-  exact mem_product.mpr ⟨mem_inter.mpr ⟨a,l⟩,mem_inter.mpr ⟨b,r⟩⟩
 end OrchardRoots.Cascade
 end
 
@@ -4710,50 +4413,6 @@ lemma Marked.fan (marks : Marked A T p) {L R : Line} (hl : L ∈ T) (hr : R ∈ 
 def parallelLists (T S : Finset Line) (p : Marks) (j : Fin 3) (f : Line → Line) :=
   (∀ a ∈ S, f a ∈ T ∧ p (f a) j = p a j) ∧
   ∀ i, ∀ a ∈ S, ∀ b ∈ S, p (f a) i = p (f b) i ↔ p a i = p b i
-lemma joins_to_table {ι : Type} (slot : ι) (marks : Marked A T p) (st : S ⊆ T)
-    (f : ι → Line → Line) (valid : ∀ i, parallelLists T S p j (f i))
-    (apart : ∀ a ∈ S, Function.Injective (fun i => f i a)) :
-    ∃ (x z : Line → ι → P) (y : Line → P) (s : Line → ι → ℝ), Table A S x z y s := by
-  let x := fun a i => p (f i a) (j+1)
-  let z := fun a i => p (f i a) (j+1+1)
-  let y := fun a => p a j
-  have jay : j ≠ j+1 := by fin_cases j <;> decide
-  have jay' : j ≠ j+1+1 := by fin_cases j <;> decide
-  have diff : j+1+1 ≠ j+1 := by fin_cases j <;> decide
-  have data (a : Line) (ha : a ∈ S) (i : ι) :
-      f i a ∈ T ∧ x a i ∈ A ∧ z a i ∈ A ∧ x a i ∈ f i a ∧ z a i ∈ f i a ∧
-        y a ∈ f i a ∧ y a ≠ x a i ∧ y a ≠ z a i ∧ z a i ≠ x a i := by
-    obtain ⟨h,e⟩ := (valid i).1 a ha
-    obtain ⟨inj,mem,_⟩ := marks _ h
-    unfold y
-    rw [← e]
-    exact ⟨h,(mem _).1,(mem _).1,(mem _).2,(mem _).2,(mem _).2,
-      inj.ne jay,inj.ne jay',inj.ne diff⟩
-  have coef (a : Line) (ha : a ∈ S) (i : ι) :
-      ∃ t : ℝ, t ≠ 0 ∧ 1-t ≠ 0 ∧ x a i-y a = (1-t) • (x a i-z a i) ∧
-        z a i-y a = (-t) • (x a i-z a i) := by
-    obtain ⟨h,_,_,xl,zl,yl,nx,nz,n⟩ := data a ha i
-    exact coefficient nx.symm nz.symm (by rw [marks.through h zl xl n]; exact yl)
-  choose! s hs using coef
-  refine ⟨x,z,y,s,fun a ha i => (data a ha i).2.1,fun a ha i => (data a ha i).2.2.1,
-    fun a ha => ((marks a (st ha)).2.1 j).1,?_,?_,?_,?_,?_⟩
-  · intro a ha
-    refine ⟨fun i => (hs a ha i).2.2,fun i => (hs a ha i).1,fun i => (hs a ha i).2.1,?_⟩
-    intro i l il
-    obtain ⟨hi,_,_,xi,_,yi,ni,_⟩ := data a ha i
-    obtain ⟨hl,_,_,xl,_,yl,nl,_⟩ := data a ha l
-    exact marks.fan hi hl ((apart a ha).ne il) xi yi xl yl ni nl
-  · intro a ha b hb i e
-    exact funext fun l => ((valid l).2 _ a ha b hb).mpr (((valid i).2 _ a ha b hb).mp e)
-  · intro a ha b hb i e
-    exact funext fun l => ((valid l).2 _ a ha b hb).mpr (((valid i).2 _ a ha b hb).mp e)
-  · intro a ha b hb ex ez
-    exact marked_pair_unique marks (j+1) a (st ha) b (st hb)
-      (((valid slot).2 _ a ha b hb).mp (congrFun ex slot))
-      (((valid slot).2 _ a ha b hb).mp (congrFun ez slot))
-  intro a ha b hb ex ey
-  exact marked_pair_unique marks j a (st ha) b (st hb) ey
-    (((valid slot).2 _ a ha b hb).mp (congrFun ex slot))
 end OrchardRoots.Motion
 
 namespace OrchardRoots.Sections
@@ -4806,707 +4465,6 @@ lemma marked_table {ι : Type} (slot : ι) (marks : Marked A T p) (st : S ⊆ T)
   intro a ha b hb ex ey
   exact marked_pair_unique marks j a (st ha) b (st hb) ey
     (((valid slot).2 _ a ha b hb).mp (congrFun ex slot))
-end OrchardRoots.Sections
-
-namespace OrchardRoots.Sweep
-open Finset
-open scoped Classical
-abbrev Pt := ℝ × ℝ
-def coord (h : ℝ) (p : Pt) := p.1 + h*p.2
-def val (h t : ℝ) (p : Pt) := p.2 + t*coord h p
-variable {A : Finset Pt} {m k : ℕ}
-lemma shear (A : Finset Pt) : ∃ h, Set.InjOn (coord h) (↑A) := by
-  let bad (x : Pt × Pt) := (x.2.1-x.1.1)/(x.1.2-x.2.2)
-  obtain ⟨h,nh⟩ := Infinite.exists_notMem_finset ((A ×ˢ A).image bad)
-  refine ⟨h,?_⟩
-  intro p hp q hq eq
-  unfold coord at eq
-  by_cases b : p.2 = q.2
-  · rw [b] at eq
-    exact Prod.ext (add_right_cancel eq) b
-  exfalso
-  apply nh
-  refine mem_image.mpr ⟨(p,q),mem_product.mpr ⟨hp,hq⟩,?_⟩
-  exact (div_eq_iff (sub_ne_zero.mpr b)).mpr (by linarith)
-lemma fiber_cap (cap : Green69.AtMostOnLine k A) (h : ℝ) (t : ℕ → ℝ) :
-    Limited A (fun i => val h (t i)) k := by
-  intro i z
-  apply cap _ (filter_subset ..)
-  refine (collinear_iff_exists_forall_eq_smul_vadd _).mpr
-    ⟨(-h*z,z),(1+h*t i,-t i),?_⟩
-  intro p hp
-  have e := (mem_filter.mp hp).2
-  refine ⟨coord h p,?_⟩
-  rw [vadd_eq_add,← e]
-  ext <;> simp only [Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul,val,coord]
-    <;> ring
-lemma on_join {h : ℝ} (inj : Set.InjOn (coord h) (↑A)) {p q : Pt}
-    (hp : p ∈ A) (hq : q ∈ A) (ne : p ≠ q) :
-    ∃ t, ∀ x ∈ line[ℝ,p,q], val h t x = val h t p := by
-  have c : coord h q - coord h p ≠ 0 :=
-    sub_ne_zero.mpr fun e => ne (inj hp hq e.symm)
-  let t := (p.2-q.2)/(coord h q-coord h p)
-  have d : t*(coord h q-coord h p) = p.2-q.2 := div_mul_cancel₀ _ c
-  refine ⟨t,?_⟩
-  intro x hx
-  obtain ⟨s,rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp hx
-  simp only [AffineMap.lineMap_apply,vsub_eq_sub,vadd_eq_add,val,coord,Prod.fst_add,
-    Prod.snd_add,Prod.smul_fst,Prod.smul_snd,Prod.fst_sub,Prod.snd_sub,smul_eq_mul]
-  unfold coord at d
-  linear_combination s*d
-lemma timeline (T : Finset ℝ) :
-    ∃ t : ℕ → ℝ, Monotone t ∧ ∀ x ∈ T, ∃ i ≤ T.card, t i = x := by
-  by_cases e : T.card = 0
-  · exact ⟨fun _ => 0,monotone_const,by simp [card_eq_zero.mp e]⟩
-  let b := T.orderIsoOfFin rfl
-  let idx (n : ℕ) : Fin T.card := ⟨min n (T.card-1),by omega⟩
-  refine ⟨fun i => (b (idx i)).val,?_,?_⟩
-  · intro i j l
-    exact b.monotone (show idx i ≤ idx j from min_le_min_right _ l)
-  intro x hx
-  obtain ⟨i,hi⟩ := b.surjective ⟨x,hx⟩
-  have g : idx i.val = i := by
-    apply Fin.ext
-    simp only [idx]
-    omega
-  exact ⟨i.val,i.isLt.le,by dsimp only; rw [g,hi]⟩
-end OrchardRoots.Sweep
-
-namespace OrchardRoots.Sections
-open Finset
-open scoped Classical
-open Motion Sweep
-variable {A B : Finset P} {T U W : Finset Line} {p : Marks} {k C m n H L R d : ℕ}
-  {h u : ℝ} {v : Line → ℝ} {g : P → ℕ} {l j : Line} {q x y : P} {a : ℕ}
-  {F G : Curve}
-def paint (p : Marks) (g : P → ℕ) (l : Line) := g (p l 0)
-def begun (T : Finset Line) (p : Marks) (v : Line → ℝ) (g : P → ℕ) (q : P) (u : ℝ) :=
-  (T.filter fun j => q ∈ j ∧ v j ≤ u).image (paint p g)
-def live (T : Finset Line) (p : Marks) (v : Line → ℝ) (g : P → ℕ) (q : P) (u : ℝ) :=
-  (begun T p v g q u).filter fun a => ∃ j ∈ T, q ∈ j ∧ u ≤ v j ∧ paint p g j = a
-def Depth (A : Finset P) (T : Finset Line) (p : Marks) (v : Line → ℝ) (g : P → ℕ) (H : ℕ) :=
-  ∀ q ∈ A, ∀ u, (live T p v g q u).card ≤ H
-def Dates (T : Finset Line) (h : ℝ) (v : Line → ℝ) :=
-  ∀ l ∈ T, ∀ x ∈ l, ∀ y ∈ l, val h (v l) x = val h (v l) y
-lemma dates (o : Marked A T p) (inj : Set.InjOn (coord h) (↑A)) :
-    ∃ v, Dates T h v := by
-  have e (l) (a : l ∈ T) :
-      ∃ t : ℝ, ∀ x ∈ l, ∀ y ∈ l, val h t x = val h t y := by
-    obtain ⟨s,r,g⟩ := o l a
-    obtain ⟨t,w⟩ := on_join inj (r 0).1 (r 1).1 (s.ne (by decide : (0:Fin 3) ≠ 1))
-    exact ⟨t,fun x hx y hy => (w _ (g ▸ hx)).trans (w _ (g ▸ hy)).symm⟩
-  choose! v good using e
-  exact ⟨v,good⟩
-lemma begun_mono (T : Finset Line) (p : Marks) (v : Line → ℝ) (g : P → ℕ) (q : P) :
-    Monotone (begun T p v g q) := by
-  intro s t st
-  apply image_mono
-  intro i w
-  obtain ⟨a,b,c⟩ := mem_filter.mp w
-  exact mem_filter.mpr ⟨a,b,c.trans st⟩
-lemma begun_sub (o : Marked A T p) (v : Line → ℝ) (g : P → ℕ) (q : P) (u : ℝ) :
-    begun T p v g q u ⊆ A.image g := by
-  intro a ha
-  obtain ⟨l,b,rfl⟩ := mem_image.mp ha
-  exact mem_image_of_mem g ((o _ (mem_filter.mp b).1).2.1 0).1
-lemma mem_live : a ∈ live T p v g q u ↔
-    (∃ l ∈ T, q ∈ l ∧ v l ≤ u ∧ paint p g l = a) ∧
-      ∃ j ∈ T, q ∈ j ∧ u ≤ v j ∧ paint p g j = a := by
-  simp only [live,begun,mem_filter,mem_image,and_assoc]
-end OrchardRoots.Sections
-
-namespace OrchardRoots.History
-open Finset
-open scoped Classical
-section
-open Sweep
-variable {P : Type} {A : Finset P} {f : ℕ → P → ℝ} {z : P → ℕ → ℕ} {m n k i j : ℕ}
-def Meter (A : Finset P) (z : P → ℕ → ℕ) := ∀ p ∈ A, Monotone (z p) ∧ ∀ i, z p i ≤ A.card
-def progress (A : Finset P) (f : ℕ → P → ℝ) (z : P → ℕ → ℕ) (p : P) (i : ℕ) :=
-  z p i + cost (fun a => rank A f a p) i
-def period (A : Finset P) (f : ℕ → P → ℝ) (z : P → ℕ → ℕ) (m : ℕ) (p : P) (i : ℕ) :=
-  progress A f z p i / m
-lemma variation (g : ℕ → ℕ) (l : i ≤ j) :
-    cost g i + Nat.dist (g i) (g j) ≤ cost g j := by
-  induction j, l using Nat.le_induction with
-  | base => simp
-  | succ j _ ih =>
-    rw [show cost g (j+1) = cost g j + Nat.dist (g j) (g (j+1)) from sum_range_succ ..]
-    unfold Nat.dist at *
-    omega
-lemma advance {p : P} (ok : Meter A z) (hp : p ∈ A) (l : i ≤ j) :
-    progress A f z p i + (z p j-z p i) + Nat.dist (rank A f i p) (rank A f j p)
-      ≤ progress A f z p j := by
-  have a := variation (fun a => rank A f a p) l
-  have b := (ok p hp).1 l
-  unfold progress
-  omega
-lemma period_mono {p : P} (ok : Meter A z) (hp : p ∈ A) :
-    Monotone (period A f z m p) := by
-  intro i j l
-  exact Nat.div_le_div_right (by have := advance (f := f) ok hp l;omega)
-lemma period_le {p : P} (ok : Meter A z) (hp : p ∈ A) (s : Once f) :
-    period A f z m p i ≤ 2*A.card/m := by
-  unfold period progress
-  exact Nat.div_le_div_right ((Nat.add_le_add ((ok p hp).2 i) (rank_cost s A p i)).trans_eq
-    (two_mul _).symm)
-lemma small_distance (mp : 0 < m) {a b : ℕ} (e : a/m = b/m) : b < a+m := by
-  have x := Nat.lt_mul_div_succ b mp
-  rw [←e,mul_add,mul_one] at x
-  exact x.trans_le (Nat.add_le_add_right (Nat.mul_div_le ..) _)
-lemma same_period {p : P} (ok : Meter A z) (hp : p ∈ A) (mp : 0 < m)
-    (l : i ≤ j) (e : period A f z m p i = period A f z m p j) :
-    z p j < z p i + m ∧ Nat.dist (rank A f i p) (rank A f j p) < m := by
-  have h := advance (f := f) ok hp l
-  unfold period at e
-  have g := small_distance mp e
-  omega
-lemma consecutive_bands {p : P} (ok : Meter A z) (hp : p ∈ A) (mp : 0 < m)
-    (e : period A f z m p i = period A f z m p j) :
-    rank A f i p / m ≤ rank A f j p / m + 1 := by
-  have low : Nat.dist (rank A f i p) (rank A f j p) < m := by
-    rcases le_total i j with l|l
-    · exact (same_period ok hp mp l e).2
-    rw [Nat.dist_comm]
-    exact (same_period ok hp mp l e.symm).2
-  apply Nat.le_of_lt_succ
-  rw [Nat.div_lt_iff_lt_mul mp,mul_comm _ m,Nat.mul_succ]
-  have h := Nat.lt_mul_div_succ (rank A f j p) mp
-  unfold Nat.dist at low
-  omega
-end
-section
-variable {H : Type}
-def firstIn (X : Finset (H × ℕ × ℕ)) (u : H × ℕ × ℕ) :=
-  ∀ b, (u.1,u.2.1,b) ∈ X → u.2.2 ≤ b
-theorem chain_count (X : Finset (H × ℕ × ℕ)) (Y Z : Finset (H × ℕ))
-    (a : ∀ h s t, (h,s,t) ∈ X → (h,s) ∈ Y)
-    (b : ∀ h s t, (h,s,t) ∈ X → (h,t) ∈ Z)
-    (ord : ∀ h s t u v, (h,s,t) ∈ X → (h,u,v) ∈ X → s < u → t ≤ v) :
-    X.card ≤ Y.card + Z.card := by
-  rw [←card_filter_add_card_filter_not (s := X) (firstIn X)]
-  apply Nat.add_le_add
-  · refine card_le_card_of_injOn (fun x => (x.1,x.2.1)) ?_ ?_
-    · rintro ⟨h,s,t⟩ e
-      exact a h s t (mem_filter.mp e).1
-    rintro ⟨h,s,t⟩ x ⟨k,u,v⟩ y e
-    change (h,s) = (k,u) at e
-    obtain ⟨rfl,rfl⟩ := Prod.mk.inj e
-    obtain ⟨m,f⟩ := mem_filter.mp x
-    obtain ⟨n,g⟩ := mem_filter.mp y
-    rw [show t = v from le_antisymm (f v n) (g t m)]
-  refine card_le_card_of_injOn (fun x => (x.1,x.2.2)) ?_ ?_
-  · rintro ⟨h,s,t⟩ e
-    exact b h s t (mem_filter.mp e).1
-  rintro ⟨h,s,t⟩ x ⟨k,u,v⟩ y e
-  change (h,t) = (k,v) at e
-  obtain ⟨rfl,rfl⟩ := Prod.mk.inj e
-  obtain ⟨m,f⟩ := mem_filter.mp x
-  obtain ⟨n,g⟩ := mem_filter.mp y
-  rcases lt_trichotomy s u with d|d|d
-  · exact (g (fun v hv => ord h s t u v m hv d)).elim
-  · rw [d]
-  exact (f (fun v hv => ord h u t s v n hv d)).elim
-end
-open Sweep
-variable {P : Type} {A : Finset P} {f : ℕ → P → ℝ} {z : P → ℕ → ℕ} {m n k i j : ℕ}
-abbrev Key (P : Type) := (P × ℕ) × ℕ × ℕ
-def stamp (A : Finset P) (f : ℕ → P → ℝ) (z : P → ℕ → ℕ) (m : ℕ) (p : P) (i : ℕ) :
-    Key P := ((p,(box A f m i p).1),(box A f m i p).2,period A f z m p i)
-def stamps (A : Finset P) (f : ℕ → P → ℝ) (z : P → ℕ → ℕ) (m n : ℕ) :=
-  A.biUnion fun p => (range (n+1)).image (stamp A f z m p)
-lemma in_stamps {p : P} (hp : p ∈ A) (le : i ≤ n) :
-    stamp A f z m p i ∈ stamps A f z m n :=
-  mem_biUnion.mpr ⟨p,hp,mem_image.mpr ⟨i,mem_range.mpr (Nat.lt_succ_iff.mpr le),rfl⟩⟩
-lemma unstamp {p : P} {b t s : ℕ} (h : ((p,b),t,s) ∈ stamps A f z m n) :
-    p ∈ A ∧ ∃ i ≤ n, box A f m i p = (b,t) ∧ period A f z m p i = s := by
-  obtain ⟨q,hq,e⟩ := mem_biUnion.mp h
-  obtain ⟨i,hi,eq⟩ := mem_image.mp e
-  rcases Prod.mk.inj eq with ⟨a,c⟩
-  rcases Prod.mk.inj a with ⟨rfl,d⟩
-  rcases Prod.mk.inj c with ⟨f',g⟩
-  exact ⟨hq,i,Nat.lt_succ_iff.mp (mem_range.mp hi),Prod.ext d f',g⟩
-def arrivals (A : Finset P) (f : ℕ → P → ℝ) (m n : ℕ) : Finset ((P × ℕ) × ℕ) :=
-  (boxes A f m n).biUnion fun b => (pool A f m n b).image fun p => ((p,b.1),b.2)
-def bands (A : Finset P) (f : ℕ → P → ℝ) (z : P → ℕ → ℕ) (m n : ℕ) (p : P) (s : ℕ) :=
-  ((range (n+1)).filter fun i => period A f z m p i = s).image
-    fun i => rank A f i p / m
-def locations (A : Finset P) (f : ℕ → P → ℝ) (z : P → ℕ → ℕ) (m n : ℕ) :
-    Finset ((P × ℕ) × ℕ) :=
-  A.biUnion fun p => (range (2*A.card/m+1)).biUnion fun s =>
-    (bands A f z m n p s).image fun b => ((p,b),s)
-theorem two_clocks (ok : Meter A z) (s : Once f) (m n : ℕ) :
-    (stamps A f z m n).card ≤ (arrivals A f m n).card + (locations A f z m n).card := by
-  apply chain_count
-  · rintro ⟨p,b⟩ t d h
-    obtain ⟨hp,i,le,e,_⟩ := unstamp h
-    exact mem_biUnion.mpr ⟨(b,t),e ▸ used le,
-      mem_image.mpr ⟨p,mem_filter.mpr ⟨hp,i,le,e⟩,rfl⟩⟩
-  · rintro ⟨p,b⟩ t d h
-    obtain ⟨hp,i,le,e,rfl⟩ := unstamp h
-    refine mem_biUnion.mpr ⟨p,hp,mem_biUnion.mpr
-      ⟨_,mem_range.mpr (Nat.lt_succ_iff.mpr (period_le ok hp s)),mem_image.mpr ⟨b,?_,rfl⟩⟩⟩
-    exact mem_image.mpr ⟨i,mem_filter.mpr ⟨mem_range.mpr (Nat.lt_succ_iff.mpr le),rfl⟩,
-      congrArg Prod.fst e⟩
-  rintro ⟨p,b⟩ t d u v h g lt
-  obtain ⟨hp,i,_,a,rfl⟩ := unstamp h
-  obtain ⟨_,j,_,c,rfl⟩ := unstamp g
-  have tag_eq (x w : ℕ) (e : box A f m x p = (b,w)) : tag A f m b x = w := by
-    have t := congrArg Prod.snd e
-    change tag A f m (rank A f x p / m) x = w at t
-    have q : rank A f x p / m = b := congrArg Prod.fst e
-    rwa [q] at t
-  apply period_mono ok hp
-  by_contra! d
-  have e : tag A f m b j ≤ tag A f m b i := Nat.div_le_div_right ((clock_mono A f m b) d.le)
-  rw [tag_eq _ _ c,tag_eq _ _ a] at e
-  exact lt.not_ge e
-lemma arrivals_le (cap : Limited A f k) (mp : 0 < m) (ma : m ≤ A.card)
-    (s : Once f) (n : ℕ) :
-    (arrivals A f m n).card*m ≤ 5*(3*k+1)*A.card^2 := by
-  have t : (arrivals A f m n).card ≤ (boxes A f m n).card*((3*k+1)*m) := by
-    refine card_biUnion_le.trans ((sum_le_sum
-      (fun b _ => card_image_le.trans (pool_le cap mp n b))).trans ?_)
-    rw [sum_const,smul_eq_mul]
-  refine (Nat.mul_le_mul_right _ t).trans ?_
-  calc
-    _ = (3*k+1)*((boxes A f m n).card*m^2) := by ring
-    _ ≤ _ := (Nat.mul_le_mul_left _ (boxes_le mp ma s n)).trans_eq (by ring)
-lemma bands_le {p : P} (hp : p ∈ A) (ok : Meter A z) (mp : 0 < m) (n s : ℕ) :
-    (bands A f z m n p s).card ≤ 3 := by
-  rcases (bands A f z m n p s).eq_empty_or_nonempty with h|⟨b,hb⟩
-  · simp [h]
-  obtain ⟨i,hi,rfl⟩ := mem_image.mp hb
-  let a := rank A f i p / m
-  have cover : bands A f z m n p s ⊆ Ico (a-1) (a+2) := by
-    intro w hw
-    obtain ⟨j,hj,rfl⟩ := mem_image.mp hw
-    have eq := (mem_filter.mp hi).2.trans (mem_filter.mp hj).2.symm
-    have u := consecutive_bands ok hp mp eq
-    have v := consecutive_bands ok hp mp eq.symm
-    rw [mem_Ico]
-    exact ⟨Nat.sub_le_iff_le_add.mpr u,Nat.lt_succ_of_le v⟩
-  exact (card_le_card cover).trans (by rw [Nat.card_Ico];omega)
-lemma locations_le (ok : Meter A z) (mp : 0 < m) (ma : m ≤ A.card) (n : ℕ) :
-    (locations A f z m n).card*m ≤ 9*A.card^2 := by
-  let e := 2*A.card/m+1
-  have t : (locations A f z m n).card ≤ A.card*(e*3) := by
-    refine card_biUnion_le.trans ((sum_le_sum (g := fun _ => e*3) (fun p hp =>
-      card_biUnion_le.trans ((sum_le_sum (fun s _ =>
-        card_image_le.trans (bands_le hp ok mp n s))).trans ?_))).trans ?_)
-    · rw [sum_const,smul_eq_mul,card_range]
-    rw [sum_const,smul_eq_mul]
-  have a : m*e ≤ 3*A.card := by
-    unfold e
-    rw [mul_add,mul_one]
-    have := Nat.mul_div_le (2*A.card) m
-    omega
-  refine (Nat.mul_le_mul_right _ t).trans ?_
-  calc
-    _ = A.card * 3 * (m * e) := by ring
-    _ ≤ _ := (Nat.mul_le_mul_left _ a).trans_eq (by ring)
-theorem stamp_count (cap : Limited A f k) (mp : 0 < m) (ma : m ≤ A.card)
-    (s : Once f) (ok : Meter A z) (n : ℕ) :
-    (stamps A f z m n).card*m ≤ (5*(3*k+1)+9)*A.card^2 := by
-  refine (Nat.mul_le_mul_right _ (two_clocks ok s m n)).trans ?_
-  rw [add_mul,add_mul]
-  exact Nat.add_le_add (arrivals_le cap mp ma s n) (locations_le ok mp ma n)
-end OrchardRoots.History
-
-namespace OrchardRoots.Sections
-open Finset
-open scoped Classical
-open Motion Sweep
-variable {A B : Finset P} {T U W : Finset Line} {p : Marks} {k C m n H L R d : ℕ}
-  {h u : ℝ} {v : Line → ℝ} {g : P → ℕ} {l j : Line} {q x y : P} {a : ℕ}
-  {F G : Curve}
-section
-open OrchardRoots.History
-variable {t : ℕ → ℝ} {i i' : ℕ} {f : ℕ → P → ℝ}
-def starts (T : Finset Line) (p : Marks) (v : Line → ℝ) (g : P → ℕ) (m : ℕ)
-    (t : ℕ → ℝ) (q : P) (i : ℕ) := m*(begun T p v g q (t i)).card
-lemma meter (o : Marked A T p) (cost : m*(A.image g).card ≤ A.card)
-    (v : Line → ℝ) (mt : Monotone t) : Meter A (starts T p v g m t) := by
-  intro q _
-  exact ⟨fun _ _ le => Nat.mul_le_mul_left _
-    (card_le_card (begun_mono _ _ _ _ _ (mt le))), fun i =>
-    (Nat.mul_le_mul_left _ (card_le_card (begun_sub o v g q (t i)))).trans cost⟩
-lemma unchanged (o : Marked A T p) (cost : m*(A.image g).card ≤ A.card)
-    (mp : 0 < m) (mt : Monotone t) (mem : q ∈ A) (le : i ≤ i')
-    (e : period A f (starts T p v g m t) m q i = period A f (starts T p v g m t) m q i') :
-    begun T p v g q (t i) = begun T p v g q (t i') := by
-  have a := (same_period (meter o cost v mt) mem mp le e).1
-  apply eq_of_subset_of_card_le (begun_mono _ _ _ _ _ (mt le))
-  by_contra! bad
-  have b := Nat.mul_le_mul_left m (Nat.succ_le_of_lt bad)
-  rw [Nat.mul_succ] at b
-  exact a.not_ge b
-variable {s : Key P} {z : P → ℕ → ℕ} {δ : Line → ℕ} {w : Line → Box × ℕ}
-def first (A : Finset P) (f : ℕ → P → ℝ) (z : P → ℕ → ℕ) (m : ℕ) (s : Key P) :=
-  Nat.find (p := fun i => stamp A f z m s.1.1 i = s ∨ ¬ ∃ j, stamp A f z m s.1.1 j = s)
-    (by
-      by_cases a : ∃ j, stamp A f z m s.1.1 j = s
-      · obtain ⟨j,e⟩ := a
-        exact ⟨j,Or.inl e⟩
-      exact ⟨0,Or.inr a⟩)
-lemma first_ok (eq : stamp A f z m q i = s) :
-    first A f z m s ≤ i ∧ stamp A f z m q (first A f z m s) = s := by
-  subst s
-  unfold first
-  refine ⟨Nat.find_min' _ (Or.inl rfl),?_⟩
-  let a := stamp A f z m q
-  have has : ∃ j, a j = a i ∨ ¬ ∃ b, a b = a i := ⟨i,Or.inl rfl⟩
-  exact (Nat.find_spec has).resolve_right fun no => no ⟨i,rfl⟩
-def options (A : Finset P) (T : Finset Line) (p : Marks) (v : Line → ℝ) (g : P → ℕ)
-    (m : ℕ) (t : ℕ → ℝ) (f : ℕ → P → ℝ) (s : Key P) :=
-  live T p v g s.1.1 (t (first A f (starts T p v g m t) m s))
-lemma pay (o : Marked A T p) (cost : m*(A.image g).card ≤ A.card)
-    (mp : 0 < m) (mt : Monotone t) (mem : q ∈ A) (r : l ∈ T) (j : q ∈ l)
-    (time : t i = v l) (e : stamp A f (starts T p v g m t) m q i = s) :
-    paint p g l ∈ options A T p v g m t f s := by
-  obtain ⟨le,at0⟩ := first_ok e
-  have key : s.1.1 = q := congrArg (fun a : Key P => a.1.1) e.symm
-  have eq := unchanged (f := f) o cost mp mt mem le
-    (congrArg (fun a : Key P => a.2.2) (at0.trans e.symm))
-  unfold options
-  rw [key,live,eq]
-  exact mem_filter.mpr ⟨mem_image_of_mem _ (mem_filter.mpr ⟨r,j,time.ge⟩),
-    l,r,j,(mt le).trans_eq time,rfl⟩
-def account (A : Finset P) (T : Finset Line) (p : Marks) (v : Line → ℝ)
-    (g : P → ℕ) (m n : ℕ) (t : ℕ → ℝ) (f : ℕ → P → ℝ) :=
-  (stamps A f (starts T p v g m t) m n).biUnion fun s =>
-    (options A T p v g m t f s).image
-      (fun a => (s.1.1,(s.1.2,s.2.1),a))
-def fee (k H : ℕ) := H*(5*(3*k+1)+9)
-lemma account_size (o : Marked A T p) (cost : m*(A.image g).card ≤ A.card)
-    (mp : 0 < m) (ma : m ≤ A.card) (mt : Monotone t)
-    (lim : Limited A f k) (s : Once f) (dep : Depth A T p v g H) (n : ℕ) :
-    (account A T p v g m n t f).card*m ≤ fee k H*A.card^2 := by
-  let z := starts T p v g m t
-  have each (a) (e : a ∈ stamps A f z m n) :
-      (options A T p v g m t f a).card ≤ H :=
-    dep _ (unstamp e).1 _
-  have b : (account A T p v g m n t f).card ≤ (stamps A f z m n).card*H := by
-    refine card_biUnion_le.trans ((sum_le_sum (fun a e =>
-      card_image_le.trans (each a e))).trans_eq ?_)
-    rw [sum_const,smul_eq_mul]
-  refine (Nat.mul_le_mul_right m b).trans ?_
-  rw [mul_comm _ H,mul_assoc,fee,mul_assoc]
-  exact Nat.mul_le_mul_left _ (stamp_count lim mp ma s (meter o cost v mt) n)
-lemma entry (o : Marked A T p) (cost : m*(A.image g).card ≤ A.card)
-    (mp : 0 < m) (mt : Monotone t) (mem : q ∈ A) (r : l ∈ T) (j : q ∈ l)
-    (time : t i = v l) (le : i ≤ n) (f : ℕ → P → ℝ) :
-    (q,box A f m i q,paint p g l) ∈ account A T p v g m n t f :=
-  mem_biUnion.mpr ⟨_,in_stamps mem le,mem_image.mpr
-    ⟨_,pay o cost mp mt mem r j time rfl,rfl⟩⟩
-end
-abbrev SectionID := Box × ℕ
-section
-variable {w : Line → SectionID} {r : SectionID}
-def part (T : Finset Line) (w : Line → SectionID) (r : SectionID) :=
-  T.filter fun l => w l = r
-def support (p : Marks) (T : Finset Line) : Finset P :=
-  T.biUnion fun l => univ.image (p l)
-lemma in_support {x : P} :
-    x ∈ support p T ↔ ∃ l ∈ T, ∃ i, p l i = x := by
-  simp only [support,mem_biUnion,mem_image,mem_univ,true_and]
-lemma supported (p : Marks) (e : l ∈ T) (i : Fin 3) : p l i ∈ support p T :=
-  in_support.mpr ⟨l,e,i,rfl⟩
-lemma support_sub (o : Marked A T p) (s : U ⊆ T) : support p U ⊆ A := by
-  intro x a
-  obtain ⟨l,b,i,rfl⟩ := in_support.mp a
-  exact ((o _ (s b)).2.1 i).1
-lemma support_bound (o : Marked A T p) (s : U ⊆ T) : U.card ≤ (support p U).card^2 := by
-  rw [sq,← card_product]
-  apply card_le_card_of_injOn (fun l => (p l 0,p l 1))
-  · exact fun l a => mem_product.mpr ⟨supported _ a _,supported _ a _⟩
-  intro i a j b e
-  obtain ⟨g,u⟩ := Prod.mk.inj e
-  exact OMA.R_Green69_green_69_R1_H2_R1.marked_pair_unique o 0 i (s a) j (s b) g u
-def visits (T : Finset Line) (w : Line → SectionID) (p : Marks) : Finset (P × SectionID) :=
-  (T.image w).biUnion fun r => (support p (part T w r)).image fun q => (q,r)
-lemma visit_card (T : Finset Line) (w : Line → SectionID) (p : Marks) :
-    (visits T w p).card = ∑ r ∈ T.image w, (support p (part T w r)).card := by
-  unfold visits
-  rw [card_biUnion]
-  · exact sum_congr rfl fun r _ => card_image_of_injective _ fun _ _ eq => (Prod.mk.inj eq).1
-  intro a _ b _ ne
-  apply Finset.disjoint_left.mpr
-  intro v i j
-  obtain ⟨u,_,rfl⟩ := mem_image.mp i
-  obtain ⟨u',_,eq⟩ := mem_image.mp j
-  exact ne (Prod.mk.inj eq).2.symm
-lemma visit_mem {u : P × SectionID} (e : u ∈ visits T w p) :
-    ∃ l ∈ T, ∃ i, (p l i,w l) = u := by
-  obtain ⟨r,_,m⟩ := mem_biUnion.mp e
-  obtain ⟨a,b,rfl⟩ := mem_image.mp m
-  obtain ⟨l,c,i,rfl⟩ := in_support.mp b
-  obtain ⟨t,h⟩ := mem_filter.mp c
-  exact ⟨l,t,i,congrArg (fun r => (p l i,r)) h⟩
-end
-section
-open OrchardRoots.History
-variable {t : ℕ → ℝ} {i i' : ℕ} {f : ℕ → P → ℝ}
-variable {s : Key P} {z : P → ℕ → ℕ} {δ : Line → ℕ} {w : Line → Box × ℕ}
-variable {r : SectionID}
-structure Partition (A : Finset P) (T : Finset Line) (p : Marks)
-    (g : P → ℕ) (k m L : ℕ) where
-  idx : Line → SectionID
-  size : ∀ r, (support p (part T idx r)).card ≤ (3*k+1)*m
-  group : ∀ l ∈ T, (idx l).2 = g (p l 0)
-  cost : (visits T idx p).card*m ≤ L*A.card^2
-theorem partition (o : Marked A T p) (cap : Green69.AtMostOnLine k A) (e : Dates T h v)
-    (cost : m*(A.image g).card ≤ A.card)
-    (mp : 0 < m) (ma : m ≤ A.card) (dep : Depth A T p v g H) :
-    Nonempty (Partition A T p g k m (fee k H)) := by
-  obtain ⟨t,mono,all⟩ := timeline (T.image v)
-  let n := (T.image v).card
-  have dates' (l) (j : l ∈ T) := all _ (mem_image_of_mem v j)
-  choose! u le time using dates'
-  let f : ℕ → P → ℝ := fun i => val h (t i)
-  let w (l : Line) := (box A f m (u l) (p l 0),paint p g l)
-  have lim : Limited A f k := fiber_cap cap h t
-  have once : Once f := linear_once Prod.snd (coord h) mono
-  have eq (l) (j : l ∈ T) (i : Fin 3) : box A f m (u l) (p l i) = (w l).1 := by
-    have a : f (u l) (p l i) = f (u l) (p l 0) := by
-      unfold f
-      rw [time _ j]
-      exact e l j _ ((o _ j).2.1 i).2 _ ((o _ j).2.1 0).2
-    unfold w Sweep.box
-    rw [same_level a]
-  refine ⟨w,?_,fun _ _ => rfl,?_⟩
-  · intro r
-    refine (card_le_card ?_).trans (pool_le lim mp n r.1)
-    intro q hq
-    obtain ⟨l,b,i,rfl⟩ := in_support.mp hq
-    obtain ⟨s,idx⟩ := mem_filter.mp b
-    exact mem_filter.mpr ⟨((o l s).2.1 i).1,u l,le l s,(eq l s i).trans (congrArg Prod.fst idx)⟩
-  refine le_trans (Nat.mul_le_mul_right _ (card_le_card ?_))
-    (account_size o cost mp ma mono lim once dep n)
-  intro a ha
-  obtain ⟨l,b,i,rfl⟩ := visit_mem ha
-  have s := ((o l b).2.1 i)
-  have z := entry o cost mp mono s.1 b s.2 (time l b) (le l b) f
-  rw [eq l b i] at z
-  exact z
-end
-variable {w : Line → SectionID} {r : SectionID}
-abbrev Word (n : ℕ) := Fin 3 → Fin (n+1)
-lemma number (A : Finset P) (s : A.card ≤ n) :
-    ∃ f : P → Fin (n+1), Set.InjOn f A := by
-  obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le
-    (show Fintype.card ↥A ≤ Fintype.card (Fin (n+1)) by
-      simpa using s.trans (Nat.le_succ n))
-  let f (x : P) := if w : x ∈ A then e ⟨x,w⟩ else 0
-  refine ⟨f,?_⟩
-  intro x a y b h
-  change x ∈ A at a
-  change y ∈ A at b
-  have eq : e ⟨x,a⟩ = e ⟨y,b⟩ := by simpa only [f,dif_pos a,dif_pos b] using h
-  exact congrArg Subtype.val (e.injective eq)
-structure Names (T : Finset Line) (p : Marks) (w : Line → SectionID)
-    (f : Line → Word n) : Prop where
-  across : ∀ l ∈ T, ∀ j ∈ T, (w l).2 = (w j).2 →
-    (f l 0 = f j 0 ↔ p l 0 = p j 0)
-  here : ∀ l ∈ T, ∀ j ∈ T, w l = w j → ∀ i, f l i = f j i ↔ p l i = p j i
-lemma family {J : Type} (B : J → Finset P) (sz : ∀ i, (B i).card ≤ n) :
-    ∃ e : J → P → Fin (n+1), ∀ i j x y, i = j → x ∈ B i → y ∈ B j →
-      (e i x = e j y ↔ x = y) := by
-  choose e b using fun i => number (B i) (sz i)
-  refine ⟨e,?_⟩
-  rintro i j x y rfl hx hy
-  exact ⟨fun eq => b i hx hy eq,congrArg (e i)⟩
-lemma names (o : Marked A T p) (d : Partition A T p g k m L)
-    (small : ∀ a : ℕ, (A.filter fun q => g q = a).card ≤ n)
-    (lo : (3*k+1)*m ≤ n) : ∃ f : Line → Word n, Names T p d.idx f := by
-  let B (a : ℕ) := A.filter fun q => g q = a
-  let Y (r : SectionID) := support p (part T d.idx r)
-  obtain ⟨f,x⟩ := family B small
-  obtain ⟨g',y⟩ := family Y (fun r => (d.size r).trans lo)
-  let s (l : Line) (i : Fin 3) :=
-    if i = 0 then f (d.idx l).2 (p l i) else g' (d.idx l) (p l i)
-  have u (l) (a : l ∈ T) : p l 0 ∈ B (d.idx l).2 :=
-    mem_filter.mpr ⟨((o _ a).2.1 0).1,(d.group l a).symm⟩
-  have v (l) (a : l ∈ T) (i) : p l i ∈ Y (d.idx l) := by
-    apply supported p (l := l) _ i
-    exact mem_filter.mpr ⟨a,rfl⟩
-  have fix (l) (a : l ∈ T) (j) (b : j ∈ T) (e : (d.idx l).2 = (d.idx j).2) :
-      s l 0 = s j 0 ↔ p l 0 = p j 0 := by
-    simp only [s,if_true]
-    exact x _ _ _ _ e (u l a) (u j b)
-  refine ⟨s,fix,?_⟩
-  intro l a j b eq i
-  by_cases z : i = 0
-  · subst i
-    exact fix _ a _ b (congrArg Prod.snd eq)
-  simp only [s,if_neg z]
-  exact y _ _ _ _ eq (v l a i) (v j b i)
-def rich (T : Finset Line) (w : Line → SectionID) (p : Marks) (m R : ℕ) :=
-  (T.image w).filter fun r => (support p (part T w r)).card*m ≤ R*(part T w r).card
-lemma weight (cost : (visits T w p).card*m ≤ L*A.card^2)
-    (mass : A.card^2 ≤ C*T.card) (cp : 0 < C) (lp : 0 < L) :
-    T.card ≤ 2*∑ r ∈ rich T w p m (2*L*C), (part T w r).card := by
-  let R := 2*L*C
-  have reduce (r : SectionID) (_ : r ∈ T.image w) :
-      R*(part T w r).card ≤
-        R*(if (support p (part T w r)).card*m ≤ R*(part T w r).card
-          then (part T w r).card else 0) + (support p (part T w r)).card*m := by
-    split_ifs with h
-    · exact Nat.le_add_right ..
-    rw [mul_zero,zero_add]
-    exact (le_of_not_ge h)
-  have q := sum_le_sum reduce
-  have maps : Set.MapsTo w (↑T) (↑(T.image w)) := fun _ i => mem_image_of_mem w i
-  have eq : ∑ r ∈ T.image w, (part T w r).card = T.card :=
-    (card_eq_sum_card_fiberwise maps).symm
-  rw [← mul_sum,eq,sum_add_distrib,← mul_sum,← sum_filter,← sum_mul,← visit_card] at q
-  have lo := cost.trans (Nat.mul_le_mul_left _ mass)
-  change R*T.card ≤ R*(∑ r ∈ rich T w p m R, (part T w r).card) + _ at q
-  apply Nat.le_of_mul_le_mul_left _ (show 0 < L*C by positivity)
-  unfold R at q
-  rw [mul_assoc,mul_assoc,mul_assoc,mul_assoc] at q
-  rw [mul_left_comm (L*C) 2,mul_assoc L C,mul_assoc L C]
-  omega
-lemma exists_part (a : r ∈ T.image w) : (part T w r).Nonempty := by
-  obtain ⟨l,h,rfl⟩ := mem_image.mp a
-  exact ⟨l,mem_filter.mpr ⟨h,rfl⟩⟩
-lemma rich_size (o : Marked A T p) (e : r ∈ rich T w p m R) :
-    m^2 ≤ R^2*(part T w r).card := by
-  obtain ⟨a,h⟩ := mem_filter.mp e
-  have good := card_pos.mpr (exists_part a)
-  have size := support_bound o (show part T w r ⊆ T from filter_subset ..)
-  apply Nat.le_of_mul_le_mul_left _ good
-  calc
-    _ ≤ (support p (part T w r)).card^2*m^2 := Nat.mul_le_mul_right _ size
-    _ = ((support p (part T w r)).card*m)^2 := by ring
-    _ ≤ (R*(part T w r).card)^2 := Nat.pow_le_pow_left h _
-    _ = _ := by ring
-section
-variable {ι : Type} [Fintype ι] {e : ι ↪ SectionID}
-open OMA.R_Green69_green_69_R1_H2_R1
-def combined (T : Finset Line) (w : Line → SectionID) (e : ι ↪ SectionID) :=
-  univ.biUnion fun i => part T w (e i)
-lemma included (w : Line → SectionID) (T : Finset Line) (e : ι ↪ SectionID) (i : ι) :
-    part T w (e i) ⊆ combined T w e :=
-  fun _ a => mem_biUnion.mpr ⟨i,mem_univ _,a⟩
-lemma sub_lines (T : Finset Line) (w : Line → SectionID) (e : ι ↪ SectionID) :
-    combined T w e ⊆ T := by
-  intro l a
-  obtain ⟨i,_,b⟩ := mem_biUnion.mp a
-  exact (mem_filter.mp b).1
-lemma on_support (o : Marked A T p) (s : U ⊆ T) : Marked (support p U) U p :=
-  fun _ a => ⟨(o _ (s a)).1,fun i => ⟨supported p a i,((o _ (s a)).2.1 i).2⟩,(o _ (s a)).2.2⟩
-lemma combined_small (e : ι ↪ SectionID)
-    (h : ∀ r, (support p (part T w r)).card ≤ (3*k+1)*m) :
-    (support p (combined T w e)).card ≤ Fintype.card ι*(3*k+1)*m := by
-  let U (i) := support p (part T w (e i))
-  have sub : support p (combined T w e) ⊆ univ.biUnion U := by
-    intro q b
-    obtain ⟨l,i,j,rfl⟩ := in_support.mp b
-    obtain ⟨a,_,s⟩ := mem_biUnion.mp i
-    exact mem_biUnion.mpr ⟨a,mem_univ _,supported p s j⟩
-  refine (card_le_card sub).trans (card_biUnion_le.trans ((sum_le_sum
-    (fun i _ => h (e i))).trans_eq ?_))
-  rw [sum_const,smul_eq_mul,card_univ,mul_assoc]
-lemma bounds (o : Marked A T p) (e : ι ↪ SectionID) (i : ι)
-    (r : e i ∈ rich T w p m R)
-    (s : ∀ r, (support p (part T w r)).card ≤ (3*k+1)*m) :
-    m ≤ R*(support p (combined T w e)).card ∧
-    (support p (combined T w e)).card^2 ≤ (Fintype.card ι*(3*k+1)*R)^2*
-      (part T w (e i)).card := by
-  have a := rich_size o r
-  constructor
-  · by_contra! bad
-    have sub : support p (part T w (e i)) ⊆ support p (combined T w e) :=
-      support_sub (on_support o (sub_lines T w e)) (included w T e i)
-    have b := (support_bound o (show part T w (e i) ⊆ T from filter_subset ..)).trans
-      (Nat.pow_le_pow_left (card_le_card sub) 2)
-    exact (Nat.pow_lt_pow_left bad (by decide : 2 ≠ 0)).not_ge
-      (a.trans ((Nat.mul_le_mul_left _ b).trans_eq (mul_pow ..).symm))
-  have u := Nat.pow_le_pow_left (combined_small e s) 2
-  rw [mul_pow] at u
-  rw [mul_pow (Fintype.card ι*(3*k+1)) R,mul_assoc]
-  exact u.trans (Nat.mul_le_mul_left _ a)
-end
-section
-variable {β : Type} [Fintype β]
-def expense (C k m : ℕ) (β : Type) [Fintype β] :=
-  C*(2*((k+3)*Fintype.card β*((3*k+1)*m)^2))+1
-lemma many_parts (o : Marked A T p) (mass : A.card^2 ≤ C*T.card)
-    (pl : L > 0) (pc : C > 0) (cost : (visits T w p).card*m ≤ L*A.card^2)
-    (small : ∀ r, (support p (part T w r)).card ≤ (3*k+1)*m)
-    (big : expense C k m β ≤ A.card) :
-    (k+3)*(A.card*Fintype.card β) < (rich T w p m (2*L*C)).card := by
-  have upper (r : SectionID) (_ : r ∈ rich T w p m (2*L*C)) :
-      (part T w r).card ≤ ((3*k+1)*m)^2 :=
-    (support_bound o (filter_subset ..)).trans (Nat.pow_le_pow_left (small _) _)
-  have h := (weight cost mass pc pl).trans (Nat.mul_le_mul_left _ (sum_le_sum upper))
-  rw [sum_const,smul_eq_mul] at h
-  by_contra! r
-  have pos : 0 < A.card := lt_of_lt_of_le (Nat.succ_pos _) big
-  unfold expense at big
-  exact (Nat.not_lt_of_ge (show A.card^2 ≤ C*(2*((k+3)*Fintype.card β*((3*k+1)*m)^2))*A.card by
-    calc
-      _ ≤ _ := mass.trans (Nat.mul_le_mul_left _ (h.trans (Nat.mul_le_mul_left _
-        (Nat.mul_le_mul_right _ r))))
-      _ = _ := by ring)) (by rw [sq A.card];exact Nat.mul_lt_mul_of_pos_right (Nat.lt_of_succ_le big) pos)
-lemma duplicates {D : Finset SectionID}
-    (a : D.card > (k+3)*(A.card*Fintype.card β)) (c : SectionID → β)
-    (s : ∀ r ∈ D, r.2 ∈ A.image g) :
-    ∃ e : Fin (k+3) ↪ SectionID, (∀ i, e i ∈ D) ∧
-      (∀ i j, (e i).2 = (e j).2) ∧ ∀ i j, c (e i) = c (e j) := by
-  let f (r : SectionID) := (r.2,c r)
-  have sub : D.image f ⊆ A.image g ×ˢ univ :=
-    image_subset_iff.mpr fun r h => mem_product.mpr ⟨s r h,mem_univ _⟩
-  have b : (D.image f).card ≤ A.card*Fintype.card β :=
-    (card_le_card sub).trans (by rw [card_product,card_univ];exact Nat.mul_le_mul_right _ card_image_le)
-  have found : ∃ x, k+3 ≤ (D.filter fun j => f j = x).card := by
-    by_contra! bad
-    exact a.not_ge ((card_le_mul_card_image D (f := f) (k+3)
-      (fun j _ => (bad j).le)).trans (Nat.mul_le_mul_left _ b))
-  obtain ⟨x,h⟩ := found
-  let E := D.filter fun j => f j = x
-  obtain ⟨u⟩ := Function.Embedding.nonempty_of_card_le
-    (show Fintype.card (Fin (k+3)) ≤ Fintype.card ↥E by simpa using h)
-  let e : Fin (k+3) ↪ SectionID := u.trans (Function.Embedding.subtype _)
-  have b (i) : e i ∈ D ∧ f (e i) = x := mem_filter.mp (u i).property
-  exact ⟨e,fun i => (b i).1,fun i j => congrArg Prod.fst ((b i).2.trans (b j).2.symm),
-    fun i j => congrArg Prod.snd ((b i).2.trans (b j).2.symm)⟩
-end
-variable {ι : Type} [Fintype ι] {e : ι ↪ SectionID}
-open OMA.R_Green69_green_69_R1_H2_R1
-variable {f : Line → Word n}
-structure Pattern (T : Finset Line) (w : Line → SectionID) (f : Line → Word n)
-    (e : ι ↪ SectionID) : Prop where
-  one : ∀ i j, (e i).2 = (e j).2
-  same : ∀ i j, (part T w (e i)).image f = (part T w (e j)).image f
-theorem concurrent (o : Names T p w f) (pattern : Pattern T w f e) (i₀ : ι) :
-    ∃ v : ι → Line → Line,
-      (∀ i, parallelLists (combined T w e) (part T w (e i₀)) p 0 (v i)) ∧
-      ∀ l ∈ part T w (e i₀), Function.Injective (fun i => v i l) := by
-  let U (i) := part T w (e i)
-  have recover (i) (l) (a : l ∈ U i₀) : ∃ j ∈ U i, f j = f l :=
-    mem_image.mp ((pattern.same i₀ i) ▸ (show f l ∈ (part T w (e i₀)).image f from
-      mem_image_of_mem _ a))
-  choose! v which exactF using recover
-  have inT (i) (l) (a : l ∈ U i₀) : v i l ∈ T := (mem_filter.mp (which i l a)).1
-  have idx (i) (l) (a : l ∈ U i₀) : w (v i l) = e i :=
-    (mem_filter.mp (which i l a)).2
-  refine ⟨v,fun i => ⟨?_,?_⟩,?_⟩
-  · intro l a
-    refine ⟨included _ _ _ i (which i l a),?_⟩
-    have k : (w (v i l)).2 = (w l).2 := by
-      rw [idx _ _ a,show w l = e i₀ from (mem_filter.mp a).2]
-      exact pattern.one ..
-    exact (o.across _ (inT i l a) _ (mem_filter.mp a).1 k).mp (congrFun (exactF i l a) 0)
-  · intro s l a j b
-    have k := (idx i l a).trans (idx i j b).symm
-    have u : w l = w j :=
-      (show w l = e i₀ from (mem_filter.mp a).2).trans (mem_filter.mp b).2.symm
-    rw [←o.here _ (inT i l a) _ (inT i j b) k s,
-      ←o.here _ (mem_filter.mp a).1 _ (mem_filter.mp b).1 u s,exactF i l a,exactF i j b]
-  intro l a i j eq
-  exact e.injective ((idx i l a).symm.trans ((congrArg w eq).trans (idx j l a)))
 end OrchardRoots.Sections
 
 namespace OrchardRoots.Spatial.Speed
@@ -6114,49 +5072,8 @@ end
 section
 open Derivation
 variable {K L : Type*} [Field K] [Field L] [Algebra K L]
-def CubicAt (K : Type*) [Field K] [Algebra K L] (x y : L) :=
-  ∃ a b c d e f g h i j : L,
-    Fixed K a ∧ Fixed K b ∧ Fixed K c ∧ Fixed K d ∧ Fixed K e ∧ Fixed K f ∧
-    Fixed K g ∧ Fixed K h ∧ Fixed K i ∧ Fixed K j ∧
-    (g ≠ 0 ∨ h ≠ 0 ∨ i ≠ 0 ∨ j ≠ 0) ∧
-    a + b*x + c*y + d*x^2 + e*x*y + f*y^2 + g*x^3 + h*x^2*y + i*x*y^2 + j*y^3 = 0
 lemma vanish_ofNat (H : Derivation K L L) (n : ℕ) [n.AtLeastTwo] :
     H (OfNat.ofNat n : L) = 0 := H.map_natCast n
-set_option maxHeartbeats 2000000 in
-theorem descend [CharZero L] {a b c d u v x : L} {E : Derivation K L L}
-    (ev : Vertical u v E) (du : ∃ H : Derivation K L L, H u = 1)
-    (ha : Link u v E 0 a) (hb : Link u v E a b) (hc : Link u v E b c)
-    (hd : Link u v E c d) (ed : E d = 0) (nd : d ≠ 0)
-    (root : a + b*x + c*x^2 + d*x^3 = 0) : CubicAt K x (u*x+v) := by
-  have ec := hd.stop ev du ed
-  have eb := (hc.shift ev).stop ev du ec
-  have ea := ((hb.shift ev).shift ev).stop ev du eb
-  have ha' := ha.shift ev
-  have ha'' := ha'.shift ev
-  have ha''' := ha''.shift ev
-  have hb' := hb.shift ev
-  have hb'' := hb'.shift ev
-  have hc' := hc.shift ev
-  refine ⟨6*a - 6*v*E a + 3*v*v*E (E a) - v*v*v*E (E (E a)),
-    6*b - 6*v*E b + 3*v*v*E (E b) - 6*u*E a + 6*u*v*E (E a) - 3*u*v*v*E (E (E a)),
-    6*E a - 6*v*E (E a) + 3*v*v*E (E (E a)),
-    6*c - 6*v*E c - 6*u*E b + 6*u*v*E (E b) + 3*u*u*E (E a) - 3*u*u*v*E (E (E a)),
-    6*E b - 6*v*E (E b) - 6*u*E (E a) + 6*u*v*E (E (E a)),
-    3*E (E a) - 3*v*E (E (E a)),
-    6*d - 6*u*E c + 3*u*u*E (E b) - u*u*u*E (E (E a)),
-    6*E c - 6*u*E (E b) + 3*u*u*E (E (E a)),
-    3*E (E b) - 3*u*E (E (E a)), E (E (E a)), ?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_,?_⟩
-  case refine_11 =>
-    by_contra! h
-    obtain ⟨g,h,i,j⟩ := h
-    apply nd
-    linear_combination g/6 + u*h/6 + u^2*i/6 + u^3*j/6
-  case refine_12 => linear_combination 6 * root
-  all_goals
-    intro H
-    simp only [map_add,map_sub,leibniz,smul_eq_mul,vanish_ofNat H 6,vanish_ofNat H 3,ha H,ha' H,ha'' H,
-      ha''' H,hb H,hb' H,hb'' H,hc H,hc' H,hd H,ed,ec,eb,ea,map_zero]
-    ring
 section
 variable {E : Derivation K L L} {u v p q r s t w : L}
 def Along (u v : L) (E : Derivation K L L) (p : L) :=
@@ -6218,24 +5135,6 @@ lemma last_weight (a : Link u v E (p*s) s) (b : Link u v E (r*w) w)
   have g := congrArg E one
   simp only [map_add,map_zero] at e e' g
   linear_combination e - H u * g - H v * e' - a H - b H
-set_option maxHeartbeats 1250000 in
-theorem inverse_abel [CharZero L] (ev : Vertical u v E)
-    (du : ∃ H : Derivation K L L, H u = 1)
-    (l : Along u v E p) (m : Along u v E q) (n : Along u v E r)
-    (pq : p ≠ q) (pr : p ≠ r) (nz : s ≠ 0)
-    (a : Link u v E (p*s) s) (c : Link u v E (r*w) w)
-    (balance : (p-q)*s + (r-q)*w = 0) : CubicAt K p (u*p+v) := by
-  let t := -s-w
-  have zero : s+t+w=0 := by unfold t; ring
-  have one : p*s+q*t+r*w=0 := by unfold t; linear_combination balance
-  obtain ⟨d,nd,ed,hd⟩ := scale_exists du l m n pq pr nz a
-    (last_weight a c zero one) c zero one
-  refine descend (a := -(d*p*q*r)) (b := d*(p*q+p*r+q*r)) (c := -(d*(p+q+r)))
-    ev du ?_ ?_ ?_ ?_ ed nd (by ring)
-  all_goals
-    intro H
-    simp only [map_add,map_neg,map_zero,leibniz,smul_eq_mul,l H,m H,n H,hd H,ed]
-    ring
 end
 abbrev Mark (F : Type*) := (F × F) × (F × F)
 def area (p q r : Mark L) :=
@@ -6448,25 +5347,6 @@ lemma Match.balance (a : Match p q r s t)
   rw [pitch_eq _ cq cr,pitch_eq _ cq cp] at a
   field_simp
   linear_combination -a
-theorem cubic_of_match [CharZero L] (j : Join p q r)
-    (x : AssignPair K p.1.1 r.1.1) (g : Guided K p) (l : Guided K q) (m : Guided K r)
-    (ns : s ≠ 0) (nt : t ≠ 0) (a : attached K p s) (b : attached K r t)
-    (e : Match p q r s t) : CubicAt K p.1.1 p.1.2 := by
-  obtain ⟨u,v,cp,cq,cr⟩ := j.chart
-  have pair := assign_line x j g m cp cq cr
-  obtain ⟨E,eu,ev⟩ := pair 0 1
-  obtain ⟨D,du,_⟩ := pair 1 0
-  have vert : Vertical u v E := ⟨eu,ev⟩
-  have np := normal_ne j.left cq cr
-  have nq := normal_ne j.center cp cr
-  have nr := normal_ne j.right cq cp
-  have bc := e.balance j cp cq cr ns nt
-  have d := (link_cut vert cr m nr b nt).neg
-  rw [← mul_neg] at d
-  rw [show p.1.2 = u*p.1.1+v from cp]
-  exact inverse_abel vert ⟨D,du⟩ (along_cut vert cp g np)
-    (along_cut vert cq l nq) (along_cut vert cr m nr) j.pq j.pr
-    (inv_ne_zero (mul_ne_zero np ns)) (link_cut vert cp g np a ns) d bc
 structure Corner (p q r d b w z : Mark L) (s t i j : L) : Prop where
   base : Join p q r
   west : Join p d w
@@ -6476,15 +5356,6 @@ structure Corner (p q r d b w z : Mark L) (s t i j : L) : Prop where
   agree : Match p q r s t
   left : Match p d w s i
   right : Match r b z t j
-theorem Corner.cubic [CharZero L] {d b z : Mark L} {i j : L}
-    (o : Corner p q r d b w z s t i j)
-    (x : AssignPair K p.1.1 r.1.1) (g : Guided K p) (l : Guided K q) (m : Guided K r)
-    (gd : Guided K d) (gb : Guided K b)
-    (cw : ∀ H : Derivation K L L, Quiet H w)
-    (cz : ∀ H : Derivation K L L, Quiet H z)
-    (ci : Fixed K i) (cj : Fixed K j) : CubicAt K p.1.1 p.1.2 :=
-  cubic_of_match o.base x g l m o.ns o.nt (o.left.attach o.west g gd cw ci)
-    (o.right.attach o.east m gb cz cj) o.agree
 end
 open Motion Filter MvPolynomial
 open scoped Classical
@@ -6527,45 +5398,6 @@ lemma cubic_ne {a b c d e f g h i j : ℝ} (n : g ≠ 0 ∨ h ≠ 0 ∨ i ≠ 0 
   have u := v (-1)
   have w := v 2
   rcases n with n|n|n|n <;> apply n <;> linarith
-lemma pass_cubic {x y : Tests → ℝ} (h : CubicAt Base (sample x) (sample y)) :
-    ∃ F : Family, F.totalDegree ≤ 3 ∧
-      ∀ᶠ s in along, spec F (cost s) ≠ 0 ∧ value (spec F (cost s)) (x s,y s) = 0 := by
-  obtain ⟨a,b,c,d,e,f,g,h,i,j,fa,fb,fc,fd,fe,ff,fg,fh,fi,fj,nz,eq⟩ := h
-  obtain ⟨a,rfl⟩ := fixed_down fa
-  obtain ⟨b,rfl⟩ := fixed_down fb
-  obtain ⟨c,rfl⟩ := fixed_down fc
-  obtain ⟨d,rfl⟩ := fixed_down fd
-  obtain ⟨e,rfl⟩ := fixed_down fe
-  obtain ⟨f,rfl⟩ := fixed_down ff
-  obtain ⟨g,rfl⟩ := fixed_down fg
-  obtain ⟨h,rfl⟩ := fixed_down fh
-  obtain ⟨i,rfl⟩ := fixed_down fi
-  obtain ⟨j,rfl⟩ := fixed_down fj
-  refine ⟨cubic a b c d e f g h i j,deg3 ..,?_⟩
-  have ev : ∀ᶠ s in along,
-      a (cost s) + b (cost s)*x s + c (cost s)*y s + d (cost s)*x s^2 +
-      e (cost s)*x s*y s + f (cost s)*y s^2 + g (cost s)*x s^3 +
-      h (cost s)*x s^2*y s + i (cost s)*x s*y s^2 + j (cost s)*y s^3 = 0 :=
-    (Germ.coe_eq (g := fun _ => 0)).mp eq
-  have nt (f : ℕ → ℝ) (h : sample (f ∘ cost) ≠ 0) :
-      ∀ᶠ s in along, f (cost s) ≠ 0 := by
-    apply (Ultrafilter.eventually_not (f := observer)).mpr
-    intro e
-    apply h
-    exact (Germ.coe_eq (g := fun _ => 0)).mpr e
-  have n : ∀ᶠ s in along, g (cost s) ≠ 0 ∨ h (cost s) ≠ 0 ∨ i (cost s) ≠ 0 ∨ j (cost s) ≠ 0 := by
-    rcases nz with n|n|n|n
-    · exact (nt _ n).mono fun _ hs => .inl hs
-    · exact (nt _ n).mono fun _ hs => .inr (.inl hs)
-    · exact (nt _ n).mono fun _ hs => .inr (.inr (.inl hs))
-    exact (nt _ n).mono fun _ hs => .inr (.inr (.inr hs))
-  filter_upwards [n,ev] with s ns es
-  have hs : spec (cubic a b c d e f g h i j) (cost s) =
-      cubic (a (cost s)) (b (cost s)) (c (cost s)) (d (cost s)) (e (cost s))
-        (f (cost s)) (g (cost s)) (h (cost s)) (i (cost s)) (j (cost s)) := by
-    simp [spec,cubic]
-  rw [hs,val_cubic]
-  exact ⟨cubic_ne ns, es⟩
 end OrchardRoots.Web
 
 namespace OrchardRoots.Local
@@ -6730,10 +5562,6 @@ open Motion Filter MvPolynomial
 open scoped Classical
 section
 variable {I : Type} {X : Set I} {m : ℕ}
-def Cover (m : ℕ) (S : Set I) (p r : I → P) :=
-  ∃ F : Curve, F ≠ 0 ∧ F.totalDegree ≤ m ∧
-    ∃ B : Finset Curve, B.card ≤ m ∧ (∀ G ∈ B, G ≠ 0 ∧ G.totalDegree ≤ 3) ∧
-      ∀ a ∈ S, value F ((p a).1,(r a).1) = 0 ∨ ∃ G ∈ B, value G (p a) = 0
 def smallList (s : Tests) : Tests :=
   s.filter fun F => 0 < F.totalDegree ∧ F.totalDegree ≤ 3 ∧ spec F (cost s) ≠ 0
 lemma small_bound (s : Tests) : (smallList s).card ≤ cost s := by
@@ -6742,74 +5570,6 @@ lemma small_bound (s : Tests) : (smallList s).card ≤ cost s := by
     _ = ∑ _ ∈ smallList s, 1 := by simp
     _ ≤ ∑ F ∈ smallList s, F.totalDegree := Finset.sum_le_sum h
     _ ≤ cost s := Finset.sum_le_sum_of_subset (Finset.filter_subset ..)
-lemma select_pair (p r : I → P) (s : Tests) (h : ¬ Cover (cost s) X p r) :
-    ∃ a ∈ X, ∀ F ∈ s, spec F (cost s) ≠ 0 →
-      value (spec F (cost s)) ((p a).1,(r a).1) ≠ 0 ∧
-      (F.totalDegree ≤ 3 → value (spec F (cost s)) (p a) ≠ 0) := by
-  let T := s.filter fun F => spec F (cost s) ≠ 0
-  let A := ∏ F ∈ T, spec F (cost s)
-  let B := (smallList s).image fun F => spec F (cost s)
-  have deg (F : Family) : (spec F (cost s)).totalDegree ≤ F.totalDegree :=
-    Finset.sup_mono (support_map_subset (Pi.evalRingHom (fun _ : ℕ => ℝ) (cost s)) F)
-  have nz : A ≠ 0 := Finset.prod_ne_zero_iff.mpr fun _ h => (Finset.mem_filter.mp h).2
-  have small : A.totalDegree ≤ cost s := by
-    refine (totalDegree_finsetProd T _).trans ?_
-    exact (Finset.sum_le_sum (fun i _ => deg i)).trans
-      (Finset.sum_le_sum_of_subset (Finset.filter_subset ..))
-  by_contra! bad
-  refine h ⟨A,nz,small,B,Finset.card_image_le.trans (small_bound s),?_,?_⟩
-  · intro G hG
-    obtain ⟨F,hF,rfl⟩ := Finset.mem_image.mp hG
-    obtain ⟨_,_,sf,ng⟩ := Finset.mem_filter.mp hF
-    exact ⟨ng,(deg F).trans sf⟩
-  intro a ha
-  obtain ⟨F,hF,nF,e⟩ := bad a ha
-  by_cases v : value (spec F (cost s)) ((p a).1,(r a).1) = 0
-  · left
-    unfold value A
-    rw [map_prod]
-    exact Finset.prod_eq_zero (Finset.mem_filter.mpr ⟨hF,nF⟩) v
-  obtain ⟨sd,hit⟩ := e v
-  have pos : 0 < F.totalDegree := by
-    by_contra! t
-    have hz := totalDegree_eq_zero_iff_eq_C.mp ((deg F).trans t |>.antisymm (Nat.zero_le _))
-    rw [hz] at hit nF
-    simp only [value,eval_C] at hit
-    exact nF (by rw [hit,map_zero])
-  exact .inr ⟨_,Finset.mem_image.mpr ⟨F,Finset.mem_filter.mpr ⟨hF,pos,sd,nF⟩,rfl⟩,hit⟩
-theorem escape_pair (p r : I → P) (S : ℕ → Set I)
-    (h : ∀ m, ¬ Cover m (S m) p r) :
-    ∃ a : Tests → I, (∀ s, a s ∈ S (cost s)) ∧
-      AssignPair Base (sample fun s => (p (a s)).1) (sample fun s => (r (a s)).1) ∧
-      ¬ CubicAt Base (sample fun s => (p (a s)).1) (sample fun s => (p (a s)).2) := by
-  choose a ha good using fun s => select_pair p r s (h (cost s))
-  refine ⟨a,ha,?_,?_⟩
-  · let x (s : Tests) := atPt ((p (a s)).1,(r (a s)).1)
-    have ind : AlgebraicIndependent Base (fun i => sample fun s => x s i) := by
-      refine algebraicIndependent_iff.mpr ?_
-      intro F zero
-      obtain ⟨F,rfl⟩ := map_surjective param onto F
-      rw [pass x] at zero
-      have he : ∀ᶠ s in along, eval (x s) (spec F (cost s)) = 0 :=
-        (Germ.coe_eq (g := fun _ => 0)).mp zero
-      ext m
-      rw [coeff_map,coeff_zero]
-      change sample (coeff m F ∘ cost) = sample (fun _ => 0)
-      apply Germ.coe_eq.mpr
-      filter_upwards [he,test F] with s hs hf
-      have e : spec F (cost s) = 0 := by
-        by_contra ns
-        exact (good s F hf ns).1 hs
-      have h' := congrArg (coeff m) e
-      rw [spec,coeff_map,coeff_zero] at h'
-      exact h'
-    intro v w
-    obtain ⟨H,hH⟩ := assign ind ![v,w]
-    exact ⟨H,hH 0,hH 1⟩
-  intro ca
-  obtain ⟨F,sm,hf⟩ := pass_cubic ca
-  obtain ⟨s,⟨ng,eg⟩,mem⟩ := (hf.and (test F)).exists
-  exact (good s F mem ng).2 sm eg
 end
 lemma fixed_support (d : ℕ) : ∃ S : Finset (Fin 2 →₀ ℕ), ∀ f : Curve,
     f.totalDegree ≤ d → f.support ⊆ S := by
@@ -6947,24 +5707,6 @@ structure Tip where
 def tips (P Q R D B : Curve) (w z : Mark ℝ) (i j : ℝ) : Set Tip :=
   {a | Corner a.p a.q a.r a.d a.b w z a.s a.t i j ∧
     meets P a.p ∧ meets Q a.q ∧ meets R a.r ∧ meets D a.d ∧ meets B a.b}
-theorem cover_corners (k : ℕ) : ∃ m : ℕ, ∀ P Q R D B : Curve,
-    P.totalDegree ≤ k → Q.totalDegree ≤ k → R.totalDegree ≤ k →
-    D.totalDegree ≤ k → B.totalDegree ≤ k →
-    ∀ (w z : Mark ℝ) (i j : ℝ),
-      Cover m (tips P Q R D B w z i j) (fun a => a.p.1) (fun a => a.r.1) := by
-  by_contra! h
-  choose P Q R D B hp hq hr hd hb w z i j H using h
-  obtain ⟨a,ha,x,nc⟩ :=
-    escape_pair _ _ (fun m => tips (P m) (Q m) (R m) (D m) (B m) (w m) (z m) (i m) (j m)) H
-  have c : Corner (takeMark fun s => (a s).p) (takeMark fun s => (a s).q)
-      (takeMark fun s => (a s).r) (takeMark fun s => (a s).d) (takeMark fun s => (a s).b)
-      (takeMark (w ∘ cost)) (takeMark (z ∘ cost)) (sample fun s => (a s).s)
-      (sample fun s => (a s).t) (sample (i ∘ cost)) (sample (j ∘ cost)) :=
-    across_corner fun s => (ha s).1
-  exact nc (c.cubic x (guide P hp fun s => (ha s).2.1) (guide Q hq fun s => (ha s).2.2.1)
-    (guide R hr fun s => (ha s).2.2.2.1) (guide D hd fun s => (ha s).2.2.2.2.1)
-    (guide B hb fun s => (ha s).2.2.2.2.2) (quiet_const w) (quiet_const z)
-    (fixed_sample i) (fixed_sample j))
 end OrchardRoots.Web
 
 namespace OrchardRoots.Local
@@ -7284,38 +6026,6 @@ lemma grid_count (cap : Capped A k) (an : A.card ≤ n) {F : Curve}
   apply (card_le_card incl).trans
   rw [card_product,sq]
   exact Nat.mul_le_mul (Spatial.vertical_bound cap _) (Spatial.vertical_bound cap _)
-lemma cubic_cost (A : Finset P) (an : A.card ≤ n) (av : avoids A n K 3)
-    (B : Finset Curve) (bl : B.card ≤ m) (good : ∀ G ∈ B, G ≠ 0 ∧ G.totalDegree ≤ 3) :
-    K * ((B.biUnion fun G => A.filter fun p => value G p = 0) ×ˢ A).card ≤ m*n^2 := by
-  rw [card_product,← mul_assoc,sq,← mul_assoc]
-  apply Nat.mul_le_mul _ an
-  refine (Nat.mul_le_mul_left K card_biUnion_le).trans ?_
-  rw [mul_sum]
-  refine (sum_le_sum (g := fun _ => n)
-    (fun i hi => av i (good i hi).1 (good i hi).2)).trans ?_
-  rw [sum_const,smul_eq_mul]
-  exact Nat.mul_le_mul_right _ bl
-theorem Cover.count {J : Type} {S : Finset J} {T : Set I}
-    {p r : I → P} (h : Cover m T p r)
-    (cap : Capped A k) (an : A.card ≤ n) (av : avoids A n K 3)
-    (f : J → I) (sub : ∀ a ∈ S, f a ∈ T)
-    (mem : ∀ a ∈ S, p (f a) ∈ A ∧ r (f a) ∈ A)
-    (inj : Set.InjOn (fun a => (p (f a),r (f a))) (↑S)) :
-    K*S.card ≤ K*(m*n*k^2)+m*n^2 := by
-  obtain ⟨F,nf,df,B,bl,good,cover⟩ := h
-  let U := (B.biUnion fun G => A.filter fun p => value G p = 0) ×ˢ A
-  have maps : Set.MapsTo (fun a => (p (f a),r (f a))) (↑S) (↑(gridPairs A F ∪ U)) := by
-    intro a ha
-    obtain ⟨x,y⟩ := mem a ha
-    apply mem_union.mpr
-    rcases cover _ (sub a ha) with e|⟨G,hg,e⟩
-    · exact .inl (mem_filter.mpr ⟨mem_product.mpr ⟨x,y⟩,e⟩)
-    exact .inr (mem_product.mpr ⟨mem_biUnion.mpr ⟨G,hg,mem_filter.mpr ⟨x,e⟩⟩,y⟩)
-  have b := (card_le_card_of_injOn _ maps inj).trans (card_union_le ..)
-  refine (Nat.mul_le_mul_left _ b).trans ?_
-  rw [mul_add]
-  exact Nat.add_le_add (Nat.mul_le_mul_left _ (grid_count cap an nf df))
-    (cubic_cost A an av B bl good)
 end OrchardRoots.Web
 
 namespace OrchardRoots.Cross
@@ -8442,41 +7152,10 @@ section
 open Motion Finset MvPolynomial
 open scoped Classical
 variable {r : ℕ}
-abbrev Q := restrictTotalDegree (Fin 2) ℝ 2
-def conics (Y : Fin r → P) : Submodule ℝ Curve :=
-  Q ⊓ ⨅ i, LinearMap.ker (aeval (atPt (Y i)) : Curve →ₐ[ℝ] ℝ).toLinearMap
-lemma conics_le (Y : Fin r → P) : conics Y ≤ Q := inf_le_left
-instance finite_conics (Y : Fin r → P) : Module.Finite ℝ (conics Y) :=
-  Module.Finite.of_injective (Submodule.inclusion (conics_le Y))
-    (Submodule.inclusion_injective _)
-lemma mem_conics {F : Curve} {Y : Fin r → P} :
-    F ∈ conics Y ↔ F.totalDegree ≤ 2 ∧ ∀ i, value F (Y i) = 0 := by
-  simp only [conics,Q,Submodule.mem_inf,mem_restrictTotalDegree,Submodule.mem_iInf,
-    LinearMap.mem_ker,AlgHom.toLinearMap_apply,aeval_eq_eval,value]
-def restDim (Y : Fin r → P) := Module.finrank ℝ (conics Y)
-def dimQ := Module.finrank ℝ Q
 def push {α : Type} (v : α) (V : Fin r → α) : Fin (r+1) → α := Fin.cons v V
 lemma push_head {α : Type} (v : α) (V : Fin r → α) : push v V 0 = v := rfl
 lemma push_tail {α : Type} (v : α) (V : Fin r → α) (i : Fin r) : push v V i.succ = V i :=
   Fin.cons_succ ..
-lemma test_conic (Y : Fin r → P) :
-    ∃ F : Curve, F ≠ 0 ∧ F.totalDegree ≤ 2 ∧ ∀ p, value F p ≠ 0 →
-      restDim (push p Y) = 0 ∨ restDim (push p Y) < restDim Y := by
-  have sub (p : P) : conics (push p Y) ≤ conics Y := by
-    intro G hg
-    obtain ⟨gd,h⟩ := mem_conics.mp hg
-    exact mem_conics.mpr ⟨gd,fun i => by simpa only [push_tail] using h i.succ⟩
-  by_cases e : conics Y = ⊥
-  · refine ⟨1,one_ne_zero,by simp,fun p _ => Or.inl (Submodule.finrank_eq_zero.mpr ?_)⟩
-    exact bot_unique ((sub _).trans_eq e)
-  obtain ⟨F,hf,nf⟩ := (Submodule.ne_bot_iff _).mp e
-  refine ⟨F,nf,(mem_conics.mp hf).1,fun p h => Or.inr
-    (Submodule.finrank_lt_finrank_of_lt (lt_of_le_not_ge (sub p) ?_))⟩
-  intro rev
-  exact h ((mem_conics.mp (rev hf)).2 0)
-lemma conic_zero {Y : Fin r → P} (e : restDim Y = 0) {F : Curve} (d : F.totalDegree ≤ 2)
-    (van : ∀ i, value F (Y i) = 0) : F = 0 :=
-  (Submodule.finrank_eq_zero.mp e).le (mem_conics.mpr ⟨d,van⟩)
 end
 open Motion Finset
 open scoped Classical
@@ -8492,56 +7171,6 @@ lemma count_scaled {I X : Type} [DecidableEq X] {S : Finset I} (f : I → X) (k 
     exact one b hb _ (filter_subset ..) fun _ ha => (mem_filter.mp ha).2
   rw [sum_const,smul_eq_mul]
   exact Nat.mul_le_mul_right _ h
-theorem count_good (D : ℕ) : ∃ m : ℕ, ∀ {L : Latin} {A : Finset P} {n k K : ℕ}
-    {F : Curves} {S : Finset Diagram}, Belongs A L → A.card ≤ n → Capped A k →
-    (∀ i, (F i).totalDegree ≤ D) → (∀ a ∈ S, Fits L a) →
-    (∀ a ∈ S, Signed F a) → (∀ a ∈ S, Drawn F a) → avoids A n K 3 →
-    (∀ a ∈ S, Sound F a) → K*S.card ≤ n^3 * (K*(m*n*k^2)+m*n^2) := by
-  obtain ⟨m,lim⟩ := cover_corners D
-  refine ⟨m,?_⟩
-  intro L A n k K F S inA le cap size g ok f av good
-  apply count_scaled Diagram.key _ _ _ (key_size inA le g)
-  intro c hc T ts same
-  have h := lim (F 0) (F 1) (F 2) (F 3) (F 4) (size 0) (size 1) (size 2) (size 3) (size 4)
-    (sign F c 6) (sign F c 7) (step (sign F c 6) (sign F c 5) (sign F c 7)) 1
-  refine h.count cap le av (tipOf F) ?_ ?_ ?_
-  · exact fun _ ha => good_tip (g _ (ts ha)) (g _ hc) (same _ ha)
-      (ok _ (ts ha)) (f _ (ts ha)) (good _ (ts ha))
-  · intro a ha
-    have z := inA (g a (ts ha)).near₀
-    exact ⟨z.1,z.2.2⟩
-  intro a ha b hb e
-  exact (g _ (ts ha)).by_key (g _ (ts hb))
-    ((same _ ha).trans (same _ hb).symm) (congrArg Prod.fst e) (congrArg Prod.snd e)
-theorem sparse_drawn (D k C : ℕ) : ∃ K N : ℕ, 0 < K ∧ ∀ {L : Latin} {A : Finset P} {n : ℕ}
-    {F : Curves} {S : Finset Diagram}, N ≤ n → Belongs A L → A.card ≤ n → Capped A k →
-    (∀ i, (F i).totalDegree ≤ D) → (∀ a ∈ S, Fits L a) →
-    (∀ a ∈ S, Signed F a) → (∀ a ∈ S, Drawn F a) → avoids A n K 3 → C*S.card < n^5 := by
-  obtain ⟨m,good⟩ := count_good D
-  obtain ⟨b,bad⟩ := count_bad D
-  let K := C*m+1
-  have kp : 0 < K := by unfold K; omega
-  refine ⟨K,C*K*(m*k^2+b*k)+1,kp,?_⟩
-  intro L A n F S hn inA le cap size g ok f av
-  have n0 : 0 < n := by omega
-  have tot : K*S.card ≤ n^3*(K*(m*n*k^2)+m*n^2) + K*(n^4*(b*k)) := by
-    let U := S.filter fun a => Sound F a
-    let V := S.filter fun a => ¬Sound F a
-    have u : U ⊆ S := filter_subset ..
-    have v : V ⊆ S := filter_subset ..
-    rw [← show U.card + V.card = S.card from card_filter_add_card_filter_not (Sound F),mul_add]
-    exact Nat.add_le_add (good inA le cap size (fun _ h => g _ (u h)) (fun _ h => ok _ (u h))
-      (fun _ h => f _ (u h)) av (fun _ h => (mem_filter.mp h).2))
-      (Nat.mul_le_mul_left _ (bad inA le cap size (fun _ h => g _ (v h))
-        (fun _ h => ok _ (v h)) (fun _ h => f _ (v h)) (fun _ h => (mem_filter.mp h).2)))
-  apply lt_of_mul_lt_mul_left (a := K) _ (by omega)
-  calc
-    K*(C*S.card) = C*(K*S.card) := by ring
-    _ ≤ _ := Nat.mul_le_mul_left _ tot
-    _ = C*m*n^5 + (C*K*(m*k^2+b*k))*n^4 := by ring
-    _ < C*m*n^5 + n*n^4 := Nat.add_lt_add_left
-      (Nat.mul_lt_mul_of_pos_right (show C*K*(m*k^2+b*k) < n by omega) (by positivity)) _
-    _ = K*n^5 := by unfold K;ring
 
 namespace Diagram
 def switchI (a : Diagram) : Diagram :=
@@ -8626,27 +7255,6 @@ theorem count_flat_face {F : Curves} (cap : Capped A k) (inA : Belongs A L)
   apply fail _ (vs ha)
   exact ⟨not_not.mp (h0 _ (ut (vu ha))),not_not.mp (h1 _ (vu ha)),
     Join.flip (not_not.mp (h2 _ ha)),Join.flip h3⟩
-theorem sparse_regular (D k C : ℕ) : ∃ K N : ℕ, 0 < K ∧ ∀ {L : Latin} {A : Finset P}
-    {F : Curves} {S : Finset Diagram}, N ≤ A.card → Belongs A L → Capped A k → straight L →
-    (∀ i, (F i).totalDegree ≤ D) → (∀ a ∈ S, Fits L a) →
-    (∀ a ∈ S, PreparedFace F a) → avoids A A.card K 3 → C*S.card < A.card^5 := by
-  obtain ⟨K,N,kp,few⟩ := sparse_drawn D k (2*C)
-  refine ⟨K,max N (2*C*(24*k)),kp,?_⟩
-  intro L A F S hn inA cap col size g ok av
-  let T := S.filter fun a => Drawn F a
-  let U := S.filter fun a => ¬Drawn F a
-  have ts : T ⊆ S := filter_subset ..
-  have us : U ⊆ S := filter_subset ..
-  have t : 2*C*T.card < A.card^5 := few ((le_max_left ..).trans hn) inA le_rfl cap
-    size (fun _ h => g _ (ts h)) (fun _ h => (ok _ (ts h)).signs)
-    (fun _ h => (mem_filter.mp h).2) av
-  have u : 2*C*U.card ≤ A.card^5 := calc
-    _ ≤ 2*C*(24*k*A.card^4) := Nat.mul_le_mul_left _ (count_flat_face cap inA col
-      (fun _ h => g _ (us h)) (fun _ h => ok _ (us h)) (fun _ h => (mem_filter.mp h).2))
-    _ = 2*C*(24*k)*A.card^4 := by ring
-    _ ≤ _ := (Nat.mul_le_mul_right _ ((le_max_right ..).trans hn)).trans_eq (by ring)
-  rw [← show T.card+U.card = S.card from card_filter_add_card_filter_not (Drawn F)]
-  nlinarith only [t,u]
 end OrchardRoots.Web
 
 namespace OrchardRoots
@@ -8986,158 +7594,17 @@ lemma valid_lines (H : Energy.Planar A k L) : straight L := by
     Prod.snd_sub,Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_eq_mul]
   ring
 end
-def First (k : ℕ) : Prop :=
-  ∀ C : ℕ, 0 < C → ∃ D B K N : ℕ, 0 < B ∧ 0 < K ∧ ∀ {A : Finset P} {L : Latin}
-    {S : Finset Diagram}, N ≤ A.card → Energy.Planar A k L → avoids A A.card K 3 →
-    (∀ a ∈ S, Fits L a) → A.card^5 ≤ C*S.card →
-    ∃ F : Curve, F.totalDegree ≤ D ∧ ∃ T ⊆ S, A.card^5 ≤ B*T.card ∧
-      ∀ a ∈ T, Regular F a.p
-lemma weaken {A : Finset P} {n K K' d : ℕ} (h : avoids A n K d) (e : K' ≤ K) :
-    avoids A n K' d :=
-  fun f f0 fd => (Nat.mul_le_mul_right _ e).trans (h f f0 fd)
-lemma collect {k : ℕ} (h : First k) (I : Finset (Fin 8)) :
-    ∀ C : ℕ, 0 < C → ∃ D B K N : ℕ, 0 < B ∧ 0 < K ∧ ∀ {A : Finset P} {L : Latin}
-      {S : Finset Diagram}, N ≤ A.card → Energy.Planar A k L → avoids A A.card K 3 →
-      (∀ a ∈ S, Fits L a) → A.card^5 ≤ C*S.card →
-      ∃ F : Curves, (∀ i, (F i).totalDegree ≤ D) ∧ ∃ T ⊆ S, A.card^5 ≤ B*T.card ∧
-        ∀ a ∈ T, ∀ i ∈ I, Regular (F i) (a.point i) := by
-  induction I using Finset.induction_on with
-  | empty =>
-    intro C cp
-    refine ⟨0,C,1,0,cp,by decide,?_⟩
-    intro A L S _ _ _ _ big
-    exact ⟨fun _ => 0,by simp,S,Subset.rfl,big,by simp⟩
-  | @insert i I ni ih =>
-    intro C cp
-    obtain ⟨d,b,k₀,n,bp,kp,step⟩ := ih C cp
-    obtain ⟨D,B,K,N,Bp,_,more⟩ := h b bp
-    refine ⟨max d D,B,max k₀ K,max n N,Bp,kp.trans_le (le_max_left ..),?_⟩
-    intro A L S hn g av good big
-    obtain ⟨F,fd,T,ts,tb,reg⟩ := step ((le_max_left ..).trans hn) g
-      (weaken av (le_max_left ..)) good big
-    obtain ⟨M,f,gm,inj,ok,eq⟩ := rotate g i
-    have sub : ∀ a ∈ T.image f, Fits M a := by
-      intro b hb
-      obtain ⟨a,ha,rfl⟩ := mem_image.mp hb
-      exact ok _ (good _ (ts ha))
-    rw [← card_image_of_injective T inj] at tb
-    obtain ⟨G,gd,V,vt,vb,vreg⟩ := more ((le_max_right ..).trans hn) gm
-      (weaken av (le_max_right ..)) sub tb
-    let U := T.filter fun a => f a ∈ V
-    have ut : U ⊆ T := filter_subset ..
-    have vu : V ⊆ U.image f := by
-      intro a ha
-      obtain ⟨t,ht,rfl⟩ := mem_image.mp (vt ha)
-      exact mem_image_of_mem _ (mem_filter.mpr ⟨ht,ha⟩)
-    refine ⟨Function.update F i G,?_,U,ut.trans ts,
-      vb.trans (Nat.mul_le_mul_left _ ((card_le_card vu).trans card_image_le)),?_⟩
-    · intro j
-      by_cases e : j = i
-      · rw [e,Function.update_self]
-        exact gd.trans (le_max_right ..)
-      rw [Function.update_of_ne e]
-      exact (fd j).trans (le_max_left ..)
-    intro a ha j hj
-    rcases mem_insert.mp hj with e|l
-    · rw [e,Function.update_self,← eq]
-      exact vreg _ (mem_filter.mp ha).2
-    rw [Function.update_of_ne (show j ≠ i from by
-      intro e
-      subst j
-      exact ni l)]
-    exact reg _ (ut ha) _ l
-theorem cubes_sparse {k : ℕ} (h : First k) (C : ℕ) (cp : 0 < C) :
-    ∃ K N : ℕ, 0 < K ∧ ∀ {A : Finset P} {L : Latin} {S : Finset Diagram},
-      N ≤ A.card → Energy.Planar A k L → avoids A A.card K 3 →
-      (∀ a ∈ S, Fits L a) → C*S.card < A.card^5 := by
-  obtain ⟨D,B,k₀,n,_,kp,extract⟩ := collect h univ C cp
-  obtain ⟨K,N,_,sparse⟩ := sparse_regular D k B
-  refine ⟨max k₀ K,max n N,kp.trans_le (le_max_left ..),?_⟩
-  intro A L S hn g av good
-  by_contra! big
-  obtain ⟨F,fd,T,ts,tb,reg⟩ := extract ((le_max_left ..).trans hn) g
-    (weaken av (le_max_left ..)) good big
-  exact tb.not_gt (sparse ((le_max_right ..).trans hn) (valid_all g)
-    (capped_of_green g.cap) (valid_lines g) fd (fun _ ha => good _ (ts ha))
-    (fun _ ha i => reg _ ha i (mem_univ i)) (weaken av (le_max_right ..)))
 section
 variable {I ι : Type} {A : Finset P} {S : Finset I} {x z : I → ι → P} {y : I → P}
   {s : I → ι → ℝ} {K n r : ℕ}
 def price (K : ℕ) : ℕ → ℕ
   | 0 => K
   | r+1 => (2*price K r)^2
-lemma price_pos (r : ℕ) (kp : 0 < K) : 0 < price K r := by
-  induction r with
-  | zero => exact kp
-  | succ r ih => rw [price]; positivity
 lemma price_up (K r : ℕ) : price K r ≤ price K (r+1) := by
   rw [price]
   nlinarith [Nat.le_mul_self (2*price K r)]
 def Frame (G : Curve) (b : Fin r → ι → P) (w : ι → P) (Y : Fin r → P) :=
   ∀ j, Regular G (Y j) ∧ ∃ t, Cell w (b j) (Y j) t
-lemma cut_rows (o : Table A S x z y s) (i : ι) (an : A.card ≤ n) (hn : 0 < n)
-    (dense : n^2 ≤ K*S.card) (av : avoids A n (2*K) 3) (Y : (ι → P) → Fin r → P) :
-    ∃ b : ι → P, ∃ p : (ι → P) → P, ∃ T ⊆ S, n^2 ≤ (2*K)^2*T.card ∧
-      ∀ a ∈ T, (∃ c ∈ S, x c = x a ∧ z c = b ∧ y c = p (x a)) ∧
-        (restDim (push (p (x a)) (Y (x a))) = 0 ∨
-        restDim (push (p (x a)) (Y (x a))) < restDim (Y (x a))) := by
-  choose F nf fd cut using fun w => test_conic (Y w)
-  let keep := fun a => value (F (x a)) (y a) ≠ 0
-  let R := S.filter keep
-  have rs : R ⊆ S := filter_subset ..
-  have many : n^2 ≤ 2*K*R.card := by
-    apply survive x keep ((o.xn i).trans an) dense
-    intro w _
-    refine av.few le_rfl _ (nf w) ((fd w).trans (by decide)) y
-      ((section_inj o w).mono (coe_subset.mpr (filter_subset ..)))
-      (fun a ha => o.my a (row_mem.mp (mem_filter.mp ha).1).1) ?_
-    intro a ha
-    obtain ⟨h,e⟩ := mem_filter.mp ha
-    rw [← (row_mem.mp h).2]
-    exact not_not.mp e
-  obtain ⟨b,_,T,tr,dt,hb⟩ := many_neighbors x z (dense_nonempty hn many)
-    (((o.sub rs).xn i).trans an) (((o.sub rs).zn i).trans an) (o.sub rs).pair
-  have get (w : ι → P) (h : ∃ a ∈ T, x a = w) :
-      ∃ p : P, ∃ c ∈ R, x c = w ∧ z c = b ∧ y c = p := by
-    obtain ⟨a,ha,rfl⟩ := h
-    obtain ⟨c,hc,xc,zc⟩ := hb a ha
-    exact ⟨y c,c,hc,xc,zc,rfl⟩
-  choose! p hp using get
-  refine ⟨b,p,T,tr.trans rs,kept_size hn many dt,?_⟩
-  intro a ha
-  obtain ⟨c,hc,xc,zc,yc⟩ := hp (x a) ⟨a,ha,rfl⟩
-  refine ⟨⟨c,rs hc,xc,zc,yc⟩,cut _ _ ?_⟩
-  rw [← xc,← show y c = p (x c) by rw [xc,yc]]
-  exact (mem_filter.mp hc).2
-theorem choose_pivots (o : Table A S x z y s) (i : ι) (an : A.card ≤ n) (hn : 0 < n)
-    (dense : n^2 ≤ K*S.card) (G : Curve) (reg : ∀ a ∈ S, Regular G (y a))
-    (r : ℕ) (av : avoids A n (2*price K r) 3) :
-    ∃ (b : Fin r → ι → P) (Y : (ι → P) → Fin r → P), ∃ T ⊆ S, n^2 ≤ price K r*T.card ∧
-      ∀ a ∈ T, Frame G b (x a) (Y (x a)) ∧ restDim (Y (x a)) ≤ dimQ-r := by
-  induction r with
-  | zero =>
-    refine ⟨0,0,S,Subset.rfl,dense,fun a _ => ⟨fun j => Fin.elim0 j,?_⟩⟩
-    exact Submodule.finrank_mono (conics_le _)
-  | succ r ih =>
-    have av' := weaken av (Nat.mul_le_mul_left 2 (price_up K r))
-    obtain ⟨b,Y,T,ts,dt,h⟩ := ih av'
-    obtain ⟨c,p,U,ut,du,u⟩ := cut_rows (o.sub ts) i an hn dt av' Y
-    refine ⟨push c b,fun w => push (p w) (Y w),U,ut.trans ts,du,?_⟩
-    intro a ha
-    obtain ⟨fr,dim⟩ := h a (ut ha)
-    obtain ⟨⟨e,he,ex,ez,ey⟩,de⟩ := u a ha
-    refine ⟨?_,by
-      change restDim (push (p (x a)) (Y (x a))) ≤ dimQ-(r+1)
-      rcases de with h0|h0 <;> omega⟩
-    intro j
-    cases j using Fin.cases with
-    | zero =>
-      simp only [push_head,← ex,← ez]
-      rw [show p (x e) = y e by rw [ex,ey]]
-      exact ⟨reg e (ts he),_,o.cell e (ts he)⟩
-    | succ j =>
-      simp only [push_tail]
-      exact fr j
 end
 variable {ι : Type} {x z u v : ι → P} {s : ι → ℝ} {p : Mark ℝ} {w : P}
 def Reply (x z : ι → P) (p : Mark ℝ) (u : ι → P) : Prop :=
@@ -9185,26 +7652,6 @@ lemma silent (o : Cell x z p.1 s) (e : Reply x z p u)
   have z0 (v : P) : wedge v 0 = 0 := by simp [wedge]
   simp only [z0,mul_zero,zero_mul,add_zero] at a
   exact (mul_eq_zero.mp ((mul_eq_zero.mp a).resolve_right (o.sep j l jl))).resolve_left (o.nz i)
-lemma no_pair {r : ℕ} {G : Curve} {b : Fin (r+1) → ι → P} {Y : Fin (r+1) → P}
-    (i j l : ι) (ij : i ≠ j) (il : i ≠ l) (jl : j ≠ l)
-    (fr : Frame G b x Y) (zero : restDim Y = 0) (du : u i = (1,0)) (dv : v i = (0,1))
-    (a : ∀ t, Reply x (b t) (mark G (Y t)) u)
-    (c : ∀ t, Reply x (b t) (mark G (Y t)) v) : False := by
-  have gone (t : ι) : quad x u v i t = 0 := by
-    apply conic_zero zero (quad_degree ..)
-    intro h
-    obtain ⟨reg,_,o⟩ := fr h
-    exact vanishes o reg.2 (a h) (c h) i t
-  obtain ⟨_,_,o⟩ := fr 0
-  obtain ⟨ju,jv⟩ := frozen (o.distinct.ne ij) du dv (gone j)
-  obtain ⟨lu,lv⟩ := frozen (o.distinct.ne il) du dv (gone l)
-  have h := silent o (a 0) i j l jl ju lu
-  have g := silent o (c 0) i j l jl jv lv
-  rw [du] at h
-  rw [dv] at g
-  change wedge (x i-Y 0) _ = _ at h g
-  simp only [wedge,mul_zero,mul_one,sub_zero,zero_sub,neg_eq_zero] at h g
-  exact o.apart ij (sub_eq_zero.mp (Prod.ext g h))
 end
 section
 open Motion Finset Filter
@@ -9273,25 +7720,6 @@ lemma frame_motion [Finite ι] (x : Tests → ι → P) (Y : Tests → Fin r →
     obtain ⟨_,_,o⟩ := fr s j
     exact o.on.col k
   exact guide G deg (p := p) (fun s => ⟨(fr s j).1.1,rfl⟩)
-theorem framed_curve [Finite ι] (r d : ℕ) (i j l : ι) (ij : i ≠ j) (il : i ≠ l)
-    (jl : j ≠ l) :
-    ∃ D : ℕ, ∀ G : Curve, G.totalDegree ≤ d → ∀ b : Fin (r+1) → ι → P,
-      ∃ F : Curve, F ≠ 0 ∧ F.totalDegree ≤ D ∧
-        ∀ x Y, Frame G b x Y → restDim Y = 0 → value F (x i) = 0 := by
-  by_contra! fail
-  choose G deg b h using fail
-  let S := fun n => {x | ∃ Y, Frame (G n) (b n) x Y ∧ restDim Y = 0}
-  have esc (n : ℕ) (F : Curve) (nf : F ≠ 0) (fd : F.totalDegree ≤ n) :
-      ∃ x ∈ S n, value F (x i) ≠ 0 := by
-    obtain ⟨x,Y,fr,eq,w⟩ := h n F nf fd
-    exact ⟨x,⟨Y,fr,eq⟩,w⟩
-  obtain ⟨x,hx,g⟩ := generic S (fun x => atPt (x i)) esc
-  change ∀ s, ∃ Y, Frame (G (cost s)) (b (cost s)) (x s) Y ∧ restDim Y = 0 at hx
-  choose Y fr eq using hx
-  obtain ⟨u,hu⟩ := frame_motion x Y G b deg fr i g (1,0)
-  obtain ⟨v,hv⟩ := frame_motion x Y G b deg fr i g (0,1)
-  obtain ⟨s,⟨a,e⟩,c,f⟩ := (hu.and hv).exists
-  exact no_pair i j l ij il jl (fr s) (eq s) a c e f
 end
 section
 open Motion Finset
@@ -9605,32 +8033,6 @@ theorem endpoint_or_pivot (ι : Type) [Fintype ι] (k K : ℕ)
     exact Or.inr ⟨G,gd,T,tu.trans us,dt,reg⟩
   exact Or.inl ((held_of_fail hx ax).enlarge (le_max_left ..) le_rfl)
 end
-theorem endpoint (ι : Type) [Fintype ι] (k C : ℕ)
-    (i j l : ι) (ij : i ≠ j) (il : i ≠ l) (jl : j ≠ l)
-    (hk : 0 < k) (hc : 0 < C) (m : k+3 ≤ Fintype.card ι) :
-    ∃ D B K N : ℕ, 0 < B ∧ 0 < K ∧ ∀ {I : Type} {n : ℕ} {A : Finset P} {S : Finset I}
-      {x z : I → ι → P} {y : I → P} {s : I → ι → ℝ},
-      N ≤ n → A.card ≤ n → Capped A k → avoids A n K 3 → Table A S x z y s →
-      n^2 ≤ C*S.card → Held S (fun a => x a i) n B D := by
-  obtain ⟨d,B,N,bp,either⟩ := endpoint_or_pivot ι k C i j l ij il jl hk hc m
-  obtain ⟨D,uniform⟩ := framed_curve dimQ 6 i j l ij il jl
-  let R := price B (dimQ+1)
-  have rp : 0 < R := price_pos _ bp
-  refine ⟨max d D,max B (R*2^D),2*R,N+1,bp.trans_le (le_max_left ..),by omega,?_⟩
-  intro I n A S x z y s hn an cap av o mass
-  rcases either (by omega : N ≤ n) an cap o mass with h|⟨G,gd,T,ts,dt,reg⟩
-  · exact h.enlarge (le_max_left ..) (le_max_left ..)
-  obtain ⟨b,Y,U,ut,du,frame⟩ := choose_pivots (o.sub ts) i an (by omega) dt G reg (dimQ+1) av
-  obtain ⟨F,nf,fd,van⟩ := uniform G gd b
-  have all (a : I) (ha : a ∈ U) : value F (x a i) = 0 := by
-    obtain ⟨fr,rank⟩ := frame a ha
-    exact van _ _ fr (by omega)
-  obtain ⟨H,hd,V,vu,dv,good⟩ := regularize (fun a => x a i) D nf fd all
-  refine ⟨H,hd.trans (le_max_right ..),V,vu.trans (ut.trans ts),?_,good⟩
-  calc
-    _ ≤ R*(2^D*V.card) := du.trans (Nat.mul_le_mul_left _ dv)
-    _ = R*2^D*V.card := (mul_assoc ..).symm
-    _ ≤ _ := Nat.mul_le_mul_right _ (le_max_right ..)
 section
 open Energy (Aligned Key lineOf transfer slots slot_some slot_none Planar)
 variable {A : Finset P} {L : Latin} {k m : ℕ} {F : Finset Key} {S : Finset Triple}
@@ -9809,28 +8211,6 @@ theorem rich_bases (k m C : ℕ) (cp : 0 < C) :
 end
 open Motion Finset LatinTable
 open scoped Classical
-theorem first_endpoint {k : ℕ} (hk : 0 < k) : First k := by
-  intro C cp
-  obtain ⟨E,M,ep,bases⟩ := rich_bases k (k+2) C cp
-  let i : Fin (k+3) := 0
-  let j : Fin (k+3) := ⟨1,by omega⟩
-  let l : Fin (k+3) := ⟨2,by omega⟩
-  obtain ⟨D,B,K,N,bp,kp,finish⟩ := endpoint (Fin (k+3)) k E i j l
-    (fun e => (by decide : (0:ℕ) ≠ 1) (congrArg Fin.val e))
-    (fun e => (by decide : (0:ℕ) ≠ 2) (congrArg Fin.val e))
-    (fun e => (by decide : (1:ℕ) ≠ 2) (congrArg Fin.val e)) hk ep (by simp)
-  refine ⟨D,B*(2*C),K,max M N,by positivity,kp,?_⟩
-  intro A L S big planar av g mass
-  obtain ⟨R,F,hF,dR,p,rich⟩ := bases ((le_max_left ..).trans big) planar g mass
-  obtain ⟨x,z,y,s,o,base⟩ := aligned_table planar p hF
-  obtain ⟨G,gd,U,ur,dU,reg⟩ := finish ((le_max_right ..).trans big) le_rfl
-    (capped_of_green planar.cap) av o dR
-  exact ⟨G,gd,S.filter fun a => a.base ∈ U,filter_subset ..,
-    lift_bases (fun _ ht => rich _ (ur ht)) dU,fun a ha => by
-      have e := reg a.base (mem_filter.mp ha).2
-      change Regular G (x a.base 0) at e
-      rw [base] at e
-      exact e⟩
 end OrchardRoots.Web
 
 namespace OrchardRoots.Cross
@@ -9947,18 +8327,6 @@ theorem guided_cubes (k d C : ℕ) : ∃ R N : ℕ, 0 < R ∧
     (card_le_card planar.cols) (card_le_card planar.out) labels many).trans
     (Nat.mul_le_mul_left _ (card_le_card (restrict_cubes ts)))
 end
-lemma no_guides (k d C : ℕ) (hk : 0 < k) :
-    ∃ K N : ℕ, 0 < K ∧ ∀ {A : Finset P} {L : Latin} {S : Finset Triple} {F H : Curve},
-      N ≤ A.card → Energy.Planar A k L → avoids A A.card K 3 →
-      S ⊆ L.T → A.card^2 ≤ C*S.card → F.totalDegree ≤ d → H.totalDegree ≤ d →
-      (∀ a ∈ S, Regular F a.1 ∧ Regular H a.2.2) → False := by
-  obtain ⟨R,M,rp,force⟩ := guided_cubes k d C
-  obtain ⟨K,N,kp,few⟩ := cubes_sparse (first_endpoint hk) R rp
-  refine ⟨K,max M N,kp,?_⟩
-  intro A L S F H big planar av sub mass df dh reg
-  obtain ⟨U,l,fit⟩ := diagrams_of_cubes L
-  exact (few ((le_max_right ..).trans big) planar av fit).not_ge
-    ((force ((le_max_left ..).trans big) planar sub mass df dh reg).trans (Nat.mul_le_mul_left _ l))
 end OrchardRoots.Cross
 
 namespace OrchardRoots.Local
@@ -10636,571 +9004,19 @@ theorem aligned_slot (ι : Type) [Fintype ι] (k C : ℕ)
 end OrchardRoots.Local
 end
 
-/- 4. Irreducible components, full lines and the selection lemma -/
+/- 4. Counting lines by roles and cubic intersections -/
 noncomputable section
 
 namespace OrchardRoots.Sections
 open Finset
 open scoped Classical
-open Motion Sweep
+open Motion
 variable {A B : Finset P} {T U W : Finset Line} {p : Marks} {k C m n H L R d : ℕ}
   {h u : ℝ} {v : Line → ℝ} {g : P → ℕ} {l j : Line} {q x y : P} {a : ℕ}
   {F G : Curve}
-section
 open OrchardRoots.Web OrchardRoots.Cross OrchardRoots.Local
 open OMA.R_Green69_green_69_R1_H2_R1
-variable {K b : ℕ} {D : Finset Triple}
 def observed (p : Marks) (l : Line) : Triple := (p l 1,p l 0,p l 2)
-def Scarce (T : Finset Line) (p : Marks) (b : ℕ) :=
-  ∀ B : Finset P, ∀ U ⊆ T, Marked B U p →
-    ∀ G : Curve, G ≠ 0 → G.totalDegree ≤ 3 →
-      (U.filter fun l => full G (observed p l)).card ≤ b*B.card
-lemma Scarce.sub (a : Scarce T p b) (e : W ⊆ T) : Scarce W p b :=
-  fun B U u => a B U (u.trans e)
-lemma Scarce.rare (a : Scarce T p b) (e : W ⊆ T) (o : Marked B W p)
-    (high : K*b ≤ B.card) : Rare (W.image (observed p)) B.card K := by
-  intro G nz h
-  have eq : ((W.image (observed p)).filter (full G)).card ≤
-      (W.filter fun l => full G (observed p l)).card := by
-    refine le_trans (card_le_card ?_) (card_image_le (f := observed p)
-      (s := W.filter fun l => full G (observed p l)))
-    intro t h
-    obtain ⟨u,y⟩ := mem_filter.mp h
-    obtain ⟨l,w,rfl⟩ := mem_image.mp u
-    exact mem_image_of_mem _ (mem_filter.mpr ⟨w,y⟩)
-  refine (Nat.mul_le_mul_left K (eq.trans (a B W e o G nz h))).trans ?_
-  rw [←mul_assoc,sq]
-  exact Nat.mul_le_mul_right _ high
-def NoCopies (k C b n : ℕ) :=
-  ∀ {B : Finset P} {W U : Finset Line} {p : Marks} {v : Fin (k+3) → Line → Line},
-    n ≤ B.card → Green69.AtMostOnLine k B → Marked B W p → Scarce W p b →
-    U ⊆ W → (∀ i, parallelLists W U p 0 (v i)) →
-    (∀ l ∈ U, Function.Injective fun i => v i l) → B.card^2 ≤ C*U.card → False
-theorem no_copies (k C b : ℕ) (kp : 0 < k) (cp : 0 < C) :
-    ∃ N, NoCopies k C b N := by
-  let i : Fin (k+3) := ⟨0, by omega⟩
-  let j : Fin (k+3) := ⟨1, by omega⟩
-  let l : Fin (k+3) := ⟨2, by omega⟩
-  have ij : i ≠ j := by simp [i,j]
-  have il : i ≠ l := by simp [i,l]
-  have jl : j ≠ l := by simp [j,l]
-  obtain ⟨K,N,hK,force⟩ :=
-    aligned_slot (Fin (k+3)) k C i j l ij il jl kp cp (by simp)
-  obtain ⟨R,M,_,few⟩ := few_cubes kp K hK
-  refine ⟨max N (max M (R*b)),?_⟩
-  intro B W U p v big cap o sc sub val apart mass
-  obtain ⟨s,table⟩ := marked_table i o sub v val apart
-  obtain ⟨L,planar,subT,dense⟩ := force (by omega) cap table mass
-  have seen : L.T ⊆ W.image (observed p) := by
-    refine subT.trans (image_subset_iff.mpr ?_)
-    intro a g
-    refine mem_image.mpr ⟨v i a,((val i).1 a g).1,?_⟩
-    change (p (v i a) 1,p (v i a) 0,p (v i a) 2) =
-      (p (v i a) 1,p a 0,p (v i a) 2)
-    rw [((val i).1 a g).2]
-  have rare := sc.rare (Subset.refl _) o (show R*b ≤ B.card by omega)
-  exact dense.not_gt (few (by omega) planar (rare.mono seen le_rfl))
-end
-section
-variable {w : Line → SectionID} {r : SectionID}
-variable {ι : Type} [Fintype ι] {e : ι ↪ SectionID}
-open OMA.R_Green69_green_69_R1_H2_R1
-abbrev codeLength (k m : ℕ) := (3*k+3)*m
-def threshold (k C m : ℕ) := expense C k m (Finset (Word (codeLength k m)))
-lemma twins (o : Marked A T p) (d : Partition A T p g k m L)
-    (mass : A.card^2 ≤ C*T.card) (pl : 0 < L) (pc : 0 < C)
-    (small : ∀ a, (A.filter fun q => g q = a).card ≤ 2*m)
-    (big : threshold k C m ≤ A.card) :
-    ∃ (f : Line → Word (codeLength k m)) (e : Fin (k+3) ↪ SectionID),
-      Names T p d.idx f ∧ Pattern T d.idx f e ∧
-      ∀ i, e i ∈ rich T d.idx p m (2*L*C) := by
-  obtain ⟨f,nf⟩ := names (n := codeLength k m) o d
-    (fun a => (small a).trans (Nat.mul_le_mul_right _ (by omega)))
-    (Nat.mul_le_mul_right _ (by omega))
-  have a := many_parts (β := Finset (Word (codeLength k m))) o mass pl pc d.cost d.size big
-  have s : ∀ r ∈ rich T d.idx p m (2*L*C), r.2 ∈ A.image g := by
-    intro r hr
-    obtain ⟨l,e⟩ := exists_part (mem_filter.mp hr).1
-    obtain ⟨lt,lr⟩ := mem_filter.mp e
-    rw [←lr, d.group l lt]
-    exact mem_image_of_mem _ (((o l lt).2.1 0).1)
-  obtain ⟨e,i,j,r⟩ := duplicates a (fun r => (part T d.idx r).image f) s
-  exact ⟨f,e,nf,⟨j,r⟩,i⟩
-end
-section
-open OrchardRoots.Web OrchardRoots.Cross OrchardRoots.Local
-open OMA.R_Green69_green_69_R1_H2_R1
-variable {K b : ℕ} {D : Finset Triple}
-def copyPrice (k R : ℕ) := ((k+3)*(3*k+1)*R)^2
-theorem rigid (o : Marked A T p) (cap : Green69.AtMostOnLine k A) (sc : Scarce T p b)
-    (z : Partition A T p g k m L) (pl : 0 < L) (pc : 0 < C)
-    (small : ∀ a, (A.filter fun q => g q = a).card ≤ 2*m)
-    (big : threshold k C m ≤ A.card)
-    (lo : 2*L*C*n < m) (none : NoCopies k (copyPrice k (2*L*C)) b n) :
-    C*T.card < A.card^2 := by
-  by_contra! mass
-  obtain ⟨f,e,nf,pat,r⟩ := twins o z mass pl pc small big
-  obtain ⟨v,val,apart⟩ := concurrent nf pat 0
-  obtain ⟨le,dense⟩ := bounds o e 0 (r 0) z.size
-  rw [Fintype.card_fin] at dense
-  have st := sub_lines T z.idx e
-  have low : n ≤ (support p (combined T z.idx e)).card := by
-    by_contra! low
-    exact lo.not_ge (le.trans (Nat.mul_le_mul_left _ low.le))
-  exact none low (fun V u => cap V (u.trans (support_sub o st))) (on_support o st)
-    (sc.sub st) (included _ _ e 0) val apart dense
-theorem depth_sparse (k C H b : ℕ) (kp : 0 < k) (cp : 0 < C) (hp : 0 < H) :
-    ∃ m N : ℕ, 0 < m ∧ 2*m ≤ N ∧
-      ∀ {A : Finset P} {T : Finset Line} {p : Marks} {h : ℝ} {v : Line → ℝ} {g : P → ℕ},
-      N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p → Dates T h v →
-      m*(A.image g).card ≤ A.card → (∀ a, (A.filter fun q => g q = a).card ≤ 2*m) →
-      Depth A T p v g H → Scarce T p b → C*T.card < A.card^2 := by
-  have pl : 0 < fee k H := by unfold fee; positivity
-  obtain ⟨n,none⟩ := no_copies k (copyPrice k (2*fee k H*C)) b kp
-    (by unfold copyPrice; positivity)
-  let m := 2*fee k H*C*n+1
-  have mp : 0 < m := Nat.succ_pos _
-  refine ⟨m,max (2*m) (threshold k C m),mp,le_max_left ..,?_⟩
-  intro A T p h v g big cap o dt cost small dep sc
-  obtain ⟨z⟩ := partition o cap dt cost mp (by omega) dep
-  exact rigid o cap sc z pl cp small (by omega) (Nat.lt_succ_self _) none
-end
-def rankBefore (A : Finset P) (h t : ℝ) :=
-  (A.filter fun x => coord h x < t).card
-def band (A : Finset P) (h : ℝ) (m : ℕ) (t : ℝ) :=
-  rankBefore A h t / (2*m)
-lemma band_mono (A : Finset P) (h : ℝ) (m : ℕ) : Monotone (band A h m) := by
-  intro a b ab
-  apply Nat.div_le_div_right
-  apply card_le_card
-  exact fun _ e => mem_filter.mpr ⟨(mem_filter.mp e).1,(mem_filter.mp e).2.trans_le ab⟩
-lemma rankBefore_strict (s : x ∈ A) (lt : coord h x < coord h y) :
-    rankBefore A h (coord h x) < rankBefore A h (coord h y) := by
-  apply card_lt_card
-  refine ⟨fun _ e => mem_filter.mpr ⟨(mem_filter.mp e).1,
-    (mem_filter.mp e).2.trans lt⟩,fun bad => ?_⟩
-  exact lt_irrefl _ (mem_filter.mp (bad (mem_filter.mpr ⟨s,lt⟩))).2
-lemma band_size (inj : Set.InjOn (coord h) (↑A)) (mp : 0 < m) (a : ℕ) :
-    (A.filter fun x => (band A h m ∘ coord h) x = a).card ≤ 2*m := by
-  refine le_trans (b := (Ico (2*m*a) (2*m*a+2*m)).card) ?_ (by rw [Nat.card_Ico];omega)
-  apply card_le_card_of_injOn (rankBefore A h ∘ coord h)
-  · intro x ex
-    obtain ⟨_,e⟩ := mem_filter.mp ex
-    apply mem_Ico.mpr
-    rw [←e,← Nat.mul_succ]
-    exact ⟨Nat.mul_div_le ..,Nat.lt_mul_div_succ _ (by positivity : 0 < 2*m)⟩
-  intro i ei j ej eq
-  have pi := (mem_filter.mp ei).1
-  have pj := (mem_filter.mp ej).1
-  rcases lt_trichotomy (coord h i) (coord h j) with lt|s|lt
-  · exact ((rankBefore_strict pi lt).ne eq).elim
-  · exact inj pi pj s
-  exact ((rankBefore_strict pj lt).ne eq.symm).elim
-lemma band_count (h : ℝ) (lo : 2*m ≤ A.card) :
-    m*(A.image (band A h m ∘ coord h)).card ≤ A.card := by
-  have sub : A.image (band A h m ∘ coord h) ⊆ range (A.card/(2*m)+1) := by
-    intro i e
-    obtain ⟨j,_,rfl⟩ := mem_image.mp e
-    exact mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right (card_filter_le ..)))
-  have c := Nat.mul_le_mul_left m (card_le_card sub)
-  rw [card_range,Nat.mul_succ] at c
-  have b := Nat.mul_div_le A.card (2*m)
-  rw [mul_assoc] at b
-  omega
-variable {b : ℝ → ℕ}
-lemma line_change (o : Marked A T p) (e : Dates T h v) (s : l ∈ T) (mbr : q ∈ l)
-    (u : ℝ) : val h u (p l 0) - val h u q =
-      (u-v l)*(coord h (p l 0) - coord h q) := by
-  have a := e _ s _ ((o _ s).2.1 0).2 _ mbr
-  unfold Sweep.val at a ⊢
-  linear_combination a
-lemma span (o : Marked A T p) (e : Dates T h v) (mono : Monotone b)
-    (i : a ∈ live T p v (b ∘ coord h) q u) (diff : a ≠ b (coord h q)) :
-    ∃ l ∈ T, ∃ j ∈ T, b (coord h (p l 0)) = a ∧ b (coord h (p j 0)) = a ∧
-      val h u (p l 0) ≤ val h u q ∧ val h u q ≤ val h u (p j 0) := by
-  obtain ⟨⟨l,r,c,g,eq⟩,j,s,w,f,eq'⟩ := mem_live.mp i
-  change b (coord h (p l 0)) = a at eq
-  change b (coord h (p j 0)) = a at eq'
-  have z := line_change o e r c u
-  have t := line_change o e s w u
-  rcases lt_or_gt_of_ne diff with lt|gt
-  · have d := lt_of_not_ge fun h' => lt.not_ge ((mono h').trans_eq eq)
-    have k := lt_of_not_ge fun h' => lt.not_ge ((mono h').trans_eq eq')
-    exact ⟨l,r,j,s,eq,eq',sub_nonpos.mp
-      (z.trans_le (mul_nonpos_of_nonneg_of_nonpos (sub_nonneg.mpr g) (sub_nonpos.mpr d.le))),
-      sub_nonneg.mp ((mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr f)
-        (sub_nonpos.mpr k.le)).trans_eq t.symm)⟩
-  have d := lt_of_not_ge fun h' => gt.not_ge (eq.symm.trans_le (mono h'))
-  have k := lt_of_not_ge fun h' => gt.not_ge (eq'.symm.trans_le (mono h'))
-  exact ⟨j,s,l,r,eq',eq,sub_nonpos.mp
-    (t.trans_le (mul_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr f) (sub_nonneg.mpr k.le))),
-    sub_nonneg.mp ((mul_nonneg (sub_nonneg.mpr g) (sub_nonneg.mpr d.le)).trans_eq z.symm)⟩
-end OrchardRoots.Sections
-
-namespace OrchardRoots.OneCurve
-open Finset
-open scoped Classical
-section
-open Polynomial
-variable {p q : Polynomial ℝ} {a b c w t : ℝ} {d : ℕ}
-def sg (x : ℝ) : Fin 3 := if x < 0 then 0 else if x = 0 then 1 else 2
-lemma sg_mono : Monotone sg := by
-  intro x y h
-  unfold sg
-  split_ifs <;> first | decide | grind
-@[simp] lemma sg_zero : sg a = 1 ↔ a = 0 := by
-  unfold sg
-  split_ifs <;> simp_all
-  linarith
-lemma sg_nonneg (e : 1 ≤ sg a) : 0 ≤ a := by
-  by_contra! h
-  simp only [sg,if_pos h] at e
-  exact (by decide : ¬ (1 : Fin 3) ≤ 0) e
-lemma sg_nonpos (e : sg a ≤ 1) : a ≤ 0 := by
-  by_contra! h
-  simp only [sg,if_neg h.not_gt,if_neg h.ne'] at e
-  exact (by decide : ¬ (2 : Fin 3) ≤ 1) e
-def traceSign (p : Polynomial ℝ) (x : ℝ) := sg (p.eval x)
-lemma sign_mono (ab : a ≤ b)
-    (pos : ∀ x ∈ Set.Icc a b, 1 ≤ traceSign (derivative p) x) :
-    traceSign p a ≤ traceSign p b := by
-  apply sg_mono
-  rcases ab.eq_or_lt with eq|lt
-  · rw [eq]
-  obtain ⟨x,hx,r⟩ := exists_hasDerivAt_eq_slope _ _ lt p.continuous.continuousOn
-    (fun t _ => p.hasDerivAt t)
-  have d := sg_nonneg (pos x ⟨hx.1.le,hx.2.le⟩)
-  rw [r] at d
-  have e := (le_div_iff₀ (sub_pos.mpr lt)).mp d
-  rw [zero_mul] at e
-  exact sub_nonneg.mp e
-lemma sign_anti (ab : a ≤ b)
-    (neg : ∀ x ∈ Set.Icc a b, traceSign (derivative p) x ≤ 1) :
-    traceSign p b ≤ traceSign p a := by
-  apply sg_mono
-  rcases ab.eq_or_lt with eq|lt
-  · rw [eq]
-  obtain ⟨x,hx,r⟩ := exists_hasDerivAt_eq_slope _ _ lt p.continuous.continuousOn
-    (fun t _ => p.hasDerivAt t)
-  have d := sg_nonpos (neg x ⟨hx.1.le,hx.2.le⟩)
-  rw [r] at d
-  have e := (div_le_iff₀ (sub_pos.mpr lt)).mp d
-  rw [zero_mul] at e
-  exact sub_nonpos.mp e
-def Same (p q : Polynomial ℝ) (a b c w : ℝ) :=
-  ∀ x ∈ Set.Icc a b, ∀ y ∈ Set.Icc c w, traceSign p x = traceSign q y
-lemma reverse_step (ab : a ≤ b) (cw : c ≤ w)
-    (h : Same (derivative p) (derivative q) a b c w)
-    (e : traceSign p a = traceSign q w) (f : traceSign p b = traceSign q c) :
-    Same p q a b c w := by
-  intro x hx y hy
-  have left (s) (hs : s ∈ Set.Icc a b) := h s hs c (Set.left_mem_Icc.mpr cw)
-  have right (s) (hs : s ∈ Set.Icc c w) :
-      traceSign (derivative q) s = traceSign (derivative q) c :=
-    (h a (Set.left_mem_Icc.mpr ab) s hs).symm.trans (left a (Set.left_mem_Icc.mpr ab))
-  rcases le_total 1 (traceSign (derivative q) c) with pos|neg
-  · have hp (s) (hs : s ∈ Set.Icc a b) := pos.trans_eq (left s hs).symm
-    have hq (s) (hs : s ∈ Set.Icc c w) := pos.trans_eq (right s hs).symm
-    exact le_antisymm
-      ((sign_mono hx.2 (fun _ ht => hp _ ⟨hx.1.trans ht.1,ht.2⟩)).trans
-        (f.le.trans (sign_mono hy.1 (fun _ ht => hq _ ⟨ht.1,ht.2.trans hy.2⟩))))
-      ((sign_mono hy.2 (fun _ ht => hq _ ⟨hy.1.trans ht.1,ht.2⟩)).trans
-        (e.ge.trans (sign_mono hx.1 (fun _ ht => hp _ ⟨ht.1,ht.2.trans hx.2⟩))))
-  have hp (s) (hs : s ∈ Set.Icc a b) := (left s hs).trans_le neg
-  have hq (s) (hs : s ∈ Set.Icc c w) := (right s hs).trans_le neg
-  exact le_antisymm
-    ((sign_anti hx.1 (fun _ ht => hp _ ⟨ht.1,ht.2.trans hx.2⟩)).trans
-      (e.le.trans (sign_anti hy.2 (fun _ ht => hq _ ⟨hy.1.trans ht.1,ht.2⟩))))
-    ((sign_anti hy.1 (fun _ ht => hq _ ⟨ht.1,ht.2.trans hy.2⟩)).trans
-      (f.ge.trans (sign_anti hx.2 (fun _ ht => hp _ ⟨hx.1.trans ht.1,ht.2⟩))))
-def code (p : Polynomial ℝ) (x : ℝ) (d : ℕ) (i : Fin (d+1)) :=
-  traceSign (derivative^[i.val] p) x
-lemma shorten (e : code p a (d+1) = code q w (d+1)) :
-    code (derivative p) a d = code (derivative q) w d := by
-  funext i
-  have f := congrFun e i.succ
-  simpa only [code,Fin.val_succ,Function.iterate_succ_apply] using f
-lemma reverse_signs (ab : a ≤ b) (cw : c ≤ w)
-    (dp : p.natDegree ≤ d) (dq : q.natDegree ≤ d)
-    (h : code p a d = code q w d) (g : code p b d = code q c d) :
-    Same p q a b c w := by
-  induction d generalizing p q with
-  | zero =>
-    have h₀ : traceSign p a = traceSign q w := congrFun h 0
-    intro x _ y _
-    rw [eq_C_of_natDegree_eq_zero (Nat.eq_zero_of_le_zero dp),
-      eq_C_of_natDegree_eq_zero (Nat.eq_zero_of_le_zero dq)] at h₀ ⊢
-    simpa only [traceSign,eval_C] using h₀
-  | succ d ih =>
-    refine reverse_step ab cw (ih ?_ ?_ (shorten h) (shorten g)) (congrFun h 0) (congrFun g 0)
-    · exact (natDegree_derivative_le p).trans (by omega)
-    exact (natDegree_derivative_le q).trans (by omega)
-lemma thom (ab : a < b) (cw : c ≤ w)
-    (dp : p.natDegree ≤ d) (dq : q.natDegree ≤ d)
-    (nz : p ≠ 0) (zero : p.eval a = 0)
-    (h : code p a d = code q w d) : code p b d ≠ code q c d := by
-  intro g
-  have s := reverse_signs ab.le cw dp dq h g
-  apply nz
-  apply eq_zero_of_infinite_isRoot
-  refine Set.Infinite.mono ?_ (Set.Icc_infinite ab)
-  intro x hx
-  have h₀ : traceSign p a = traceSign q w := congrFun h 0
-  have e := (s x hx w (Set.right_mem_Icc.mpr cw)).trans h₀.symm
-  change p.eval x = 0
-  exact sg_zero.mp (e.trans (sg_zero.mpr zero))
-end
-section
-open MvPolynomial
-abbrev Form := MvPolynomial (Fin 2) ℝ
-variable {F : Form} {d : ℕ} {h u v t : ℝ}
-lemma linear_degree (P : Form) (g : Fin 2 → Polynomial ℝ)
-    (low : ∀ i, (g i).natDegree ≤ 1) :
-    (aeval g P).natDegree ≤ P.totalDegree := by
-  conv_lhs => rw [P.as_sum,map_sum]
-  refine Polynomial.natDegree_sum_le_of_forall_le _ _ ?_
-  intro m hm
-  rw [aeval_monomial]
-  refine Polynomial.natDegree_mul_le.trans ?_
-  rw [Polynomial.algebraMap_eq,Polynomial.natDegree_C,zero_add]
-  exact (Polynomial.natDegree_prod_le ..).trans ((sum_le_sum (fun i _ =>
-    Polynomial.natDegree_pow_le.trans ((Nat.mul_le_mul_left _ (low i)).trans_eq
-      (mul_one _)))).trans (le_totalDegree hm))
-lemma eval_slice (P : Form) (g : Fin 2 → Polynomial ℝ) (x : ℝ) :
-    Polynomial.eval x (aeval g P) = eval (fun i => Polynomial.eval x (g i)) P := by
-  induction P using MvPolynomial.induction_on with
-  | C a => simp
-  | add p q hp hq => rw [map_add,Polynomial.eval_add,hp,hq,map_add]
-  | mul_X p i hp => rw [map_mul,Polynomial.eval_mul,hp,map_mul];simp
-def slice (h t : ℝ) (F : Form) : Polynomial ℝ :=
-  aeval ![Polynomial.C t-Polynomial.C h*Polynomial.X,Polynomial.X] F
-def probe (h u v : ℝ) (F : Form) : Polynomial ℝ :=
-  let y := Polynomial.C u-Polynomial.C v*Polynomial.X
-  aeval ![Polynomial.X-Polynomial.C h*y,y] F
-lemma low_slice (h t : ℝ) (F : Form) :
-    (slice h t F).natDegree ≤ F.totalDegree := by
-  refine linear_degree _ _ ?_
-  intro i
-  fin_cases i
-  · refine (Polynomial.natDegree_sub_le ..).trans (max_le (by simp) ?_)
-    exact Polynomial.natDegree_mul_le.trans (by simp)
-  simp
-lemma low_probe (h u v : ℝ) (F : Form) :
-    (probe h u v F).natDegree ≤ F.totalDegree := by
-  let y := Polynomial.C u-Polynomial.C v*Polynomial.X
-  have z : y.natDegree ≤ 1 :=
-    (Polynomial.natDegree_sub_le ..).trans (max_le (by simp)
-      (Polynomial.natDegree_mul_le.trans (by simp)))
-  refine linear_degree _ _ ?_
-  intro i
-  fin_cases i
-  · refine (Polynomial.natDegree_sub_le ..).trans (max_le (by simp) ?_)
-    exact Polynomial.natDegree_mul_le.trans (by simpa only [Polynomial.natDegree_C,zero_add] using z)
-  exact z
-lemma slice_value (h t y : ℝ) (F : Form) :
-    (slice h t F).eval y = eval ![t-h*y,y] F := by
-  unfold slice
-  rw [eval_slice]
-  congr 2
-  funext i
-  fin_cases i <;> simp
-lemma probe_value (h u v t : ℝ) (F : Form) :
-    (probe h u v F).eval t = (slice h t F).eval (u-v*t) := by
-  unfold probe
-  rw [eval_slice,slice_value]
-  congr 2
-  funext i
-  fin_cases i <;> simp
-lemma partial_le (i : Fin 2) (P : Form) : (pderiv i P).totalDegree ≤ P.totalDegree := by
-  apply Finset.sup_le_iff.mpr
-  intro m hm
-  have c := MvPolynomial.mem_support_iff.mp hm
-  rw [MvPolynomial.coeff_pderiv] at c
-  have w : m + Finsupp.single i 1 ∈ P.support := mem_support_iff.mpr
-    (fun z => c (by rw [z,zero_mul]))
-  have add : (m + Finsupp.single i 1).sum (fun _ e => e) = m.sum (fun _ e => e) + 1 := by
-    rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)]
-    simp
-  exact (Nat.le_succ _).trans (add.symm.trans_le (le_totalDegree w))
-def diff (h : ℝ) (F : Form) := pderiv 1 F - C h*pderiv 0 F
-lemma diff_le (h : ℝ) (F : Form) : (diff h F).totalDegree ≤ F.totalDegree := by
-  refine (totalDegree_sub ..).trans (max_le (partial_le ..) ((totalDegree_mul ..).trans ?_))
-  rw [totalDegree_C,zero_add]
-  exact partial_le ..
-lemma iterated_low (h : ℝ) (F : Form) (i : ℕ) :
-    ((diff h)^[i] F).totalDegree ≤ F.totalDegree := by
-  induction i with
-  | zero => exact le_rfl
-  | succ i ih =>
-    rw [Function.iterate_succ_apply']
-    exact (diff_le ..).trans ih
-lemma derivative_slice (h t : ℝ) (F : Form) :
-    Polynomial.derivative (slice h t F) = slice h t (diff h F) := by
-  unfold slice diff
-  induction F using MvPolynomial.induction_on with
-  | C a => simp
-  | add p q hp hq =>
-    simp only [map_add,map_sub,map_mul] at *
-    rw [hp,hq]
-    ring
-  | mul_X p i ih =>
-    simp only [map_sub,map_mul] at ih
-    fin_cases i <;>
-      simp only [Fin.zero_eta,Fin.mk_one,pderiv_X_self,
-        pderiv_X_of_ne (by decide : (0:Fin 2) ≠ 1),
-        pderiv_X_of_ne (by decide : (1:Fin 2) ≠ 0),Derivation.leibniz,
-        smul_eq_mul,map_add,map_sub,map_mul,map_zero,map_one,Polynomial.derivative_mul,
-        ih,aeval_X,Matrix.cons_val_zero,Matrix.cons_val_one,
-        Polynomial.derivative_X,Polynomial.derivative_C,aeval_C,Polynomial.algebraMap_eq] <;>
-      ring
-lemma iterated_slice (h t : ℝ) (F : Form) (i : ℕ) :
-    Polynomial.derivative^[i] (slice h t F) = slice h t ((diff h)^[i] F) := by
-  induction i with
-  | zero => rfl
-  | succ i ih =>
-    rw [Function.iterate_succ_apply',Function.iterate_succ_apply',ih,derivative_slice]
-end
-variable {F : Form} {d : ℕ} {h u v t a b w s : ℝ} {g : ℝ → ℕ}
-lemma cross_sign (e : sg a ≠ sg b) : (0 : ℝ) ∈ Set.uIcc a b := by
-  rw [Set.mem_uIcc]
-  by_contra! z
-  unfold sg at e
-  split_ifs at e <;> grind
-lemma source_root {p : Polynomial ℝ} (mg : Monotone g) (eq : g a = g b)
-    (ne : sg (p.eval a) ≠ sg (p.eval b)) : g a ∈ p.roots.toFinset.image g := by
-  obtain ⟨r,inside,at0⟩ := intermediate_value_uIcc (a := a) (b := b)
-    p.continuous.continuousOn (cross_sign ne)
-  have nz : p ≠ 0 := by rintro rfl;exact ne (by simp)
-  refine mem_image.mpr ⟨r,Multiset.mem_toFinset.mpr ((Polynomial.mem_roots nz).mpr at0),?_⟩
-  rcases Set.mem_uIcc.mp inside with e|e
-  · exact le_antisymm ((mg e.2).trans_eq eq.symm) (mg e.1)
-  exact le_antisymm (mg e.2) (eq.trans_le (mg e.1))
-def switches (F : Form) (d : ℕ) (h u v : ℝ) (g : ℝ → ℕ) :=
-  (univ : Finset (Fin (d+1))).biUnion fun i =>
-    (probe h u v ((diff h)^[i.val] F)).roots.toFinset.image g
-lemma switches_card (low : F.totalDegree ≤ d) (h u v : ℝ) (g : ℝ → ℕ) :
-    (switches F d h u v g).card ≤ (d+1)*d := by
-  refine card_biUnion_le.trans ((sum_le_sum (g := fun _ => d) ?_).trans_eq ?_)
-  · intro i _
-    exact card_image_le.trans ((Multiset.toFinset_card_le _).trans
-      ((Polynomial.card_roots' _).trans ((low_probe ..).trans ((iterated_low ..).trans low))))
-  rw [sum_const,smul_eq_mul,card_univ,Fintype.card_fin]
-lemma switch_at (low : F.totalDegree ≤ d) (mg : Monotone g) (eq : g a = g b)
-    (nz : slice h a F ≠ 0) (zero : (slice h a F).eval s = 0)
-    (same : code (slice h a F) s d = code (slice h b F) w d)
-    (below : s < u-v*a) (above : u-v*b ≤ w) : g a ∈ switches F d h u v g := by
-  have ne := thom below above ((low_slice ..).trans low) ((low_slice ..).trans low)
-    nz zero same
-  obtain ⟨i,hi⟩ := Function.ne_iff.mp ne
-  refine mem_biUnion.mpr ⟨i,mem_univ _,source_root mg eq ?_⟩
-  simpa only [code,traceSign,iterated_slice,probe_value] using hi
-lemma regular_probe (nz : F ≠ 0) (h : ℝ) : ∃ c : ℝ, probe h c 0 F ≠ 0 := by
-  by_contra! all
-  apply nz
-  apply MvPolynomial.funext
-  intro x
-  have z := probe_value h (x 1) 0 (x 0 + h*x 1) F
-  rw [all,Polynomial.eval_zero,slice_value,zero_mul,sub_zero,add_sub_cancel_right] at z
-  rw [show ![x 0,x 1] = x by funext i;fin_cases i <;> rfl] at z
-  rw [map_zero]
-  exact z.symm
-lemma cut_groups (nz : F ≠ 0) (low : F.totalDegree ≤ d) (h u v : ℝ) (mg : Monotone g) :
-    ∃ R : Finset ℕ, R.card ≤ (d+2)*d ∧
-      ∀ a b s w : ℝ, g a = g b → (slice h a F).eval s = 0 →
-        code (slice h a F) s d = code (slice h b F) w d →
-        s < u-v*a → u-v*b ≤ w → g a ∈ R := by
-  obtain ⟨c,ne⟩ := regular_probe nz h
-  let P := probe h c 0 F
-  refine ⟨switches F d h u v g ∪ P.roots.toFinset.image g,?_,?_⟩
-  · refine (card_union_le ..).trans ((Nat.add_le_add (switches_card low h u v g)
-      (card_image_le.trans ((Multiset.toFinset_card_le _).trans
-        ((Polynomial.card_roots' _).trans ((low_probe ..).trans low))))).trans_eq ?_)
-    ring
-  intro a b s w eq zero same below above
-  apply mem_union.mpr
-  by_cases e : slice h a F = 0
-  · have z : P.eval a = 0 := by unfold P;rw [probe_value,e,Polynomial.eval_zero]
-    exact Or.inr (mem_image_of_mem g (Multiset.mem_toFinset.mpr
-      ((Polynomial.mem_roots ne).mpr z)))
-  exact Or.inl (switch_at low mg eq e zero same below above)
-end OrchardRoots.OneCurve
-
-namespace OrchardRoots.Sections
-open Finset
-open scoped Classical
-open Motion Sweep
-variable {A B : Finset P} {T U W : Finset Line} {p : Marks} {k C m n H L R d : ℕ}
-  {h u : ℝ} {v : Line → ℝ} {g : P → ℕ} {l j : Line} {q x y : P} {a : ℕ}
-  {F G : Curve}
-section
-variable {b : ℝ → ℕ}
-open OrchardRoots.OneCurve (slice slice_value code cut_groups)
-def signs (F : Curve) (h : ℝ) (d : ℕ) (x : P) :=
-  code (slice h (coord h x) F) x.2 d
-lemma sign_class (T : Finset Line) (p : Marks) (F : Curve) (h : ℝ) (d : ℕ) :
-    ∃ U ⊆ T, T.card ≤ 3^(d+1)*U.card ∧
-      ∀ j ∈ U, ∀ l ∈ U, signs F h d (p j 0) = signs F h d (p l 0) := by
-  let I := (univ : Finset (Fin (d+1) → Fin 3))
-  let f (j) := signs F h d (p j 0)
-  let B (r) := T.filter fun l => f l = r
-  have maps : Set.MapsTo f (↑T) (↑I) := fun _ _ => mem_univ _
-  obtain ⟨c,_,best⟩ := exists_max_image I (fun r => (B r).card) univ_nonempty
-  refine ⟨B c,filter_subset ..,?_,fun _ ej _ ek =>
-    (mem_filter.mp ej).2.trans (mem_filter.mp ek).2.symm⟩
-  rw [card_eq_sum_card_fiberwise maps]
-  refine (sum_le_sum best).trans_eq ?_
-  rw [sum_const,smul_eq_mul]
-  simp only [I,card_univ,Fintype.card_fun,Fintype.card_fin]
-def limit (k d : ℕ) := (d+2)*d+k+1
-lemma bounded (cap : Green69.AtMostOnLine k A) (o : Marked A T p)
-    (e : Dates T h v) (mono : Monotone b) (nz : F ≠ 0) (lo : F.totalDegree ≤ d)
-    (onF : ∀ l ∈ T, value F (p l 0) = 0)
-    (fixed : ∀ j ∈ T, ∀ l ∈ T, signs F h d (p j 0) = signs F h d (p l 0)) :
-    Depth A T p v (b ∘ coord h) (limit k d) := by
-  intro q _ u
-  let R := (A.filter fun x => val h u x = val h u q).image (b ∘ coord h)
-  have small : R.card ≤ k := card_image_le.trans (fiber_cap cap h (fun _ => u) 0 (val h u q))
-  obtain ⟨D,a,must⟩ := cut_groups nz lo h (val h u q) u mono
-  refine le_trans (b := (insert (b (coord h q)) (D ∪ R)).card) (card_le_card ?_)
-    ((card_insert_le ..).trans (Nat.add_le_add_right
-      ((card_union_le ..).trans (Nat.add_le_add a small)) _))
-  intro i w
-  by_cases diff : i = b (coord h q)
-  · rw [diff];exact mem_insert_self ..
-  obtain ⟨l,s,j,t,lg,jg,low,high⟩ := span o e mono w diff
-  apply mem_insert_of_mem
-  apply mem_union.mpr
-  rcases low.eq_or_lt with eq|lt
-  · exact Or.inr (mem_image.mpr ⟨p l 0,mem_filter.mpr ⟨((o _ s).2.1 0).1,eq⟩,lg⟩)
-  have root : (slice h (coord h (p l 0)) F).eval (p l 0).2 = 0 := by
-    rw [slice_value,Sweep.coord,add_sub_cancel_right]
-    exact onF l s
-  left
-  rw [←lg]
-  exact must _ _ _ _ (lg.trans jg.symm) root (fixed _ s _ t)
-    (lt_sub_iff_add_lt.mpr lt) (sub_le_iff_le_add.mpr high)
-end
-open OrchardRoots.Web OrchardRoots.Cross OrchardRoots.Local
-open OMA.R_Green69_green_69_R1_H2_R1
-variable {K b : ℕ} {D : Finset Triple}
-theorem curve_sparse (k C d b : ℕ) (kp : 0 < k) (cp : 0 < C) :
-    ∃ N : ℕ, ∀ {A : Finset P} {T : Finset Line} {p : Marks} {F : Curve},
-    N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p →
-    F ≠ 0 → F.totalDegree ≤ d → (∀ l ∈ T, value F (p l 0) = 0) →
-    Scarce T p b → C*T.card < A.card^2 := by
-  obtain ⟨m,N,mp,ml,force⟩ := depth_sparse k (C*3^(d+1)) (limit k d) b kp
-    (by positivity) (by unfold limit; omega)
-  refine ⟨N,?_⟩
-  intro A T p F big cap o nz fd van sc
-  obtain ⟨h,inj⟩ := shear A
-  obtain ⟨U,ut,price,sign⟩ := sign_class T p F h d
-  have ou : Marked A U p := fun l u => o l (ut u)
-  obtain ⟨v,dt⟩ := dates ou inj
-  have dep := bounded cap ou dt (band_mono A h m) nz fd (fun l a => van l (ut a)) sign
-  have bound := force big cap ou dt (band_count h (ml.trans big))
-    (band_size inj mp) dep (sc.sub ut)
-  rw [mul_assoc] at bound
-  exact lt_of_le_of_lt (Nat.mul_le_mul_left _ price) bound
 def role (W : Finset Line) (p : Marks) (i : Fin 3) := W.image fun l => p l i
 lemma role_sub (o : Marked A T p) (s : W ⊆ T) (i : Fin 3) :
     role W p i ⊆ A := by
@@ -11214,54 +9030,6 @@ lemma role_count (o : Marked B U p) (s : W ⊆ U) (i : Fin 3) :
   · exact fun l a => mem_product.mpr ⟨mem_image_of_mem _ a,((o l (s a)).2.1 _).1⟩
   intro l a j c e
   exact marked_pair_unique o i l (s a) j (s c) (Prod.mk.inj e).1 (Prod.mk.inj e).2
-lemma pin_count (cap : Green69.AtMostOnLine k A) (kp : 0 < k) (o : Marked A T p)
-    (w : W ⊆ T) (irr : Irreducible F) (lo : F.totalDegree ≤ d)
-    (pin : ∀ l ∈ W, value F (p l 0) = 0)
-    (away : 2 ≤ F.totalDegree → F.totalDegree ≤ 3 → ∀ l ∈ W, value F (p l 1) ≠ 0)
-    (nz : G ≠ 0) (dc : G.totalDegree ≤ 3) (all : ∀ l ∈ W, full G (observed p l)) :
-    ∃ i, (role W p i).card ≤ d*3+k := by
-  have x : ∀ a ∈ role W p 0, value F a = 0 := by
-    intro a h
-    obtain ⟨l,e,rfl⟩ := mem_image.mp h
-    exact pin l e
-  by_cases small : F.totalDegree ≤ 1
-  · exact ⟨0, (linear_bound (cap_subset (capped_of_green cap) (role_sub o w 0))
-      kp irr.ne_zero small x).trans (Nat.le_add_left _ _)⟩
-  by_cases div : F ∣ G
-  · obtain ⟨J,rfl⟩ := div
-    have jnz := right_ne_zero_of_mul nz
-    rw [MvPolynomial.totalDegree_mul_of_isDomain irr.ne_zero jnz] at dc
-    have y : ∀ a ∈ role W p 1, value J a = 0 := by
-      intro a h
-      obtain ⟨l,e,rfl⟩ := mem_image.mp h
-      have eq : value (F*J) (p l 1) = 0 := (all l e).1
-      rw [show value (F*J) (p l 1) = value F (p l 1) * value J (p l 1) from
-        map_mul (MvPolynomial.eval (atPt (p l 1))) _ _] at eq
-      exact (mul_eq_zero.mp eq).resolve_left (away (by omega) (by omega) l e)
-    exact ⟨1, (linear_bound (cap_subset (capped_of_green cap) (role_sub o w 1))
-      kp jnz (by omega) y).trans (Nat.le_add_left _ _)⟩
-  have y : ∀ a ∈ role W p 0, value G a = 0 := by
-    intro a h
-    obtain ⟨l,e,rfl⟩ := mem_image.mp h
-    exact (all l e).2.1
-  exact ⟨0, (bezout irr div x y).trans ((Nat.mul_le_mul lo dc).trans (Nat.le_add_right _ _))⟩
-theorem irreducible_sparse (k C d : ℕ) (kp : 0 < k) (cp : 0 < C) :
-    ∃ N : ℕ, ∀ {A : Finset P} {T : Finset Line} {p : Marks} {F : Curve},
-    N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p →
-    Irreducible F → F.totalDegree ≤ d → (∀ l ∈ T, value F (p l 0) = 0) →
-    (2 ≤ F.totalDegree → F.totalDegree ≤ 3 → ∀ l ∈ T, value F (p l 1) ≠ 0) →
-    C*T.card < A.card^2 := by
-  obtain ⟨N,sparse⟩ := curve_sparse k C d (d*3+k) kp cp
-  refine ⟨N,?_⟩
-  intro A T p F big cap o irr lo pin away
-  apply sparse big cap o irr.ne_zero lo pin
-  intro B U u marked G nz dc
-  let W := U.filter fun l => full G (observed p l)
-  have s : W ⊆ U := filter_subset ..
-  have w := s.trans u
-  obtain ⟨i,b⟩ := pin_count cap kp o w irr lo (fun l a => pin l (w a))
-    (fun h j l a => away h j l (w a)) nz dc (fun _ e => (mem_filter.mp e).2)
-  exact (role_count marked s i).trans (Nat.mul_le_mul_right _ b)
 lemma on_line (a : q ∈ line[ℝ,x,y]) : value (edge x y) q = 0 := by
   rw [edge_value]
   obtain ⟨r,rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp a
@@ -11285,274 +9053,11 @@ lemma intersections (irr : Irreducible F) (hi : 2 ≤ F.totalDegree)
     intro x a
     exact on_line ((o l lt).2.2 ▸ s x a)
   exact (bezout irr div onF van).trans_eq (by rw [de,mul_one])
-lemma three (irr : Irreducible F) (hi : 2 ≤ F.totalDegree)
-    (o : Marked A T p) (lt : l ∈ T)
-    (onF : ∀ x ∈ A, x ∈ l → value F x = 0) :
-    3 ≤ F.totalDegree := by
-  let B := univ.image (p l)
-  have hit : ∀ x ∈ B, x ∈ A ∧ x ∈ l := by
-    intro x a
-    obtain ⟨i,_,rfl⟩ := mem_image.mp a
-    exact (o l lt).2.1 i
-  have h := intersections irr hi o lt (fun x a => (hit x a).2)
-    (fun x a => onF x (hit x a).1 (hit x a).2)
-  unfold B at h
-  rw [card_image_of_injective _ (o l lt).1,card_univ,Fintype.card_fin] at h
-  exact h
-def Meets (A : Finset P) (F : Curve) (l : Line) :=
-  ∃ x ∈ A, x ∈ l ∧ value F x = 0
 def Contains (A : Finset P) (F : Curve) (l : Line) :=
   ∀ x ∈ A, x ∈ l → value F x = 0
-def Carries (A : Finset P) (F : Curve) (l : Line) :=
-  ∃ G : Curve, G ∣ F ∧ Irreducible G ∧ G.totalDegree = 3 ∧ Contains A G l
-lemma third (o : Marked A T p) (lt : l ∈ T) (x y : P) :
-    ∃ z ∈ A, z ∈ l ∧ z ≠ x ∧ z ≠ y := by
-  by_contra! fail
-  have sub : univ.image (p l) ⊆ ({x,y} : Finset P) := by
-    intro z e
-    obtain ⟨i,_,rfl⟩ := mem_image.mp e
-    obtain ⟨u,v⟩ := (o l lt).2.1 i
-    exact mem_insert.mpr (or_iff_not_imp_left.mpr fun a =>
-      mem_singleton.mpr (fail (p l i) u v a))
-  have h := card_le_card sub
-  rw [card_image_of_injective _ (o l lt).1,card_univ,Fintype.card_fin] at h
-  have b := card_insert_le x ({y} : Finset P)
-  rw [card_singleton] at b
-  omega
-lemma second (irr : Irreducible F) (o : Marked A T p) (lt : l ∈ T)
-    (bad : ¬ Carries A F l) (x : P) (z : value F x = 0) :
-    ∃ y ∈ A, y ∈ l ∧ x ≠ y ∧ (2 ≤ F.totalDegree → F.totalDegree ≤ 3 → value F y ≠ 0) := by
-  by_cases h : 2 ≤ F.totalDegree ∧ F.totalDegree ≤ 3
-  · have off : ¬ Contains A F l := fun all => bad ⟨F,dvd_refl _,irr,
-      le_antisymm h.2 (three irr h.1 o lt all),all⟩
-    unfold Contains at off
-    push Not at off
-    obtain ⟨y,u,v,f⟩ := off
-    exact ⟨y,u,v,fun e => f (e ▸ z),fun _ _ => f⟩
-  obtain ⟨y,u,v,ne,_⟩ := third o lt x x
-  exact ⟨y,u,v,ne.symm,fun a b => (h ⟨a,b⟩).elim⟩
-lemma remark (irr : Irreducible F) (o : Marked A T p) (hit : ∀ l ∈ T, Meets A F l)
-    (bad : ∀ l ∈ T, ¬ Carries A F l) :
-    ∃ q : Marks, Marked A T q ∧ (∀ l ∈ T, value F (q l 0) = 0) ∧
-      (2 ≤ F.totalDegree → F.totalDegree ≤ 3 → ∀ l ∈ T, value F (q l 1) ≠ 0) := by
-  have pick (l : Line) (lt : l ∈ T) :
-      ∃ u : Fin 3 → P, (Function.Injective u ∧ (∀ i, u i ∈ A ∧ u i ∈ l) ∧
-        l = line[ℝ,u 0,u 1]) ∧ value F (u 0) = 0 ∧
-        (2 ≤ F.totalDegree → F.totalDegree ≤ 3 → value F (u 1) ≠ 0) := by
-    obtain ⟨x,xa,xl,z⟩ := hit l lt
-    obtain ⟨y,ya,yl,xy,off⟩ := second irr o lt (bad l lt) x z
-    obtain ⟨w,wa,wl,wx,wy⟩ := third o lt x y
-    refine ⟨![x,y,w],⟨?_,?_,(o.through lt xl yl xy).symm⟩,z,off⟩
-    · intro i j
-      fin_cases i <;> fin_cases j <;> simp [xy,xy.symm,wx,wx.symm,wy,wy.symm]
-    · intro i
-      fin_cases i <;> simp [xa,xl,ya,yl,wa,wl]
-  choose! q ok a b using pick
-  exact ⟨q,ok,a,fun u v l e => b l e u v⟩
-lemma hit_factor (nz : F ≠ 0) (ne : T.Nonempty) (hit : ∀ l ∈ T, Meets A F l) :
-    ∃ G : Curve, G ∣ F ∧ Irreducible G ∧ G.totalDegree ≤ F.totalDegree ∧
-      ∃ U ⊆ T, U.Nonempty ∧ (∀ l ∈ U, Meets A G l) ∧ T.card ≤ F.totalDegree*U.card := by
-  induction F using (measure (fun H : Curve => H.totalDegree)).wf.induction generalizing T with
-  | h F ih =>
-    have unit : ¬ IsUnit F := by
-      obtain ⟨l,a⟩ := ne
-      obtain ⟨x,_,_,e⟩ := hit l a
-      exact fun u => (u.map (MvPolynomial.eval (atPt x))).ne_zero e
-    have pos : 0 < F.totalDegree := Nat.pos_of_ne_zero (fun e => unit (const_unit nz e))
-    by_cases irr : Irreducible F
-    · exact ⟨F,dvd_refl _,irr,le_rfl,T,Subset.rfl,ne,hit,Nat.le_mul_of_pos_left _ pos⟩
-    have split : ∃ L R : Curve, F = L*R ∧ ¬ IsUnit L ∧ ¬ IsUnit R := by
-      by_contra! bad
-      exact irr ⟨unit,fun {L R} e => or_iff_not_imp_left.mpr (bad L R e)⟩
-    obtain ⟨L,R,rfl,ul,ur⟩ := split
-    have nl := left_ne_zero_of_mul nz
-    have nr := right_ne_zero_of_mul nz
-    have pl : L.totalDegree ≠ 0 := fun e => ul (const_unit nl e)
-    have pr : R.totalDegree ≠ 0 := fun e => ur (const_unit nr e)
-    have deg := MvPolynomial.totalDegree_mul_of_isDomain nl nr
-    let V := T.filter (Meets A L)
-    let W := T.filter (Meets A R)
-    have add : T.card ≤ V.card + W.card := by
-      apply le_trans _ (card_union_le V W)
-      apply card_le_card
-      intro l a
-      obtain ⟨x,u,v,e⟩ := hit l a
-      unfold value at e
-      rw [map_mul] at e
-      rcases mul_eq_zero.mp e with m|m
-      · exact mem_union_left _ (mem_filter.mpr ⟨a,x,u,v,m⟩)
-      · exact mem_union_right _ (mem_filter.mpr ⟨a,x,u,v,m⟩)
-    have nt := card_pos.mpr ne
-    by_cases c : V.card*R.totalDegree ≤ W.card*L.totalDegree
-    · have w : W.Nonempty := by
-        by_contra! fail
-        rw [fail,card_empty,zero_mul] at c
-        rw [fail,card_empty] at add
-        exact (Nat.mul_pos (show 0 < V.card by omega) (Nat.pos_of_ne_zero pr)).not_ge c
-      have rel : R.totalDegree < (L*R).totalDegree := by omega
-      obtain ⟨G,e,i,d,U,u,n,s,b⟩ := ih R rel nr w (fun _ a => (mem_filter.mp a).2)
-      refine ⟨G,dvd_mul_of_dvd_right e L,i,d.trans rel.le,U,u.trans (filter_subset ..),n,s,?_⟩
-      rw [deg,add_mul]
-      have a : V.card ≤ L.totalDegree*U.card := by
-        apply Nat.le_of_mul_le_mul_right _ (Nat.pos_of_ne_zero pr)
-        exact c.trans ((Nat.mul_le_mul_right _ b).trans_eq (by ring))
-      omega
-    have v : V.Nonempty := card_pos.mp (Nat.pos_of_ne_zero fun e => c (by rw [e,zero_mul];omega))
-    have rel : L.totalDegree < (L*R).totalDegree := by omega
-    obtain ⟨G,e,i,d,U,u,n,s,b⟩ := ih L rel nl v (fun _ a => (mem_filter.mp a).2)
-    refine ⟨G,dvd_mul_of_dvd_left e R,i,d.trans rel.le,U,u.trans (filter_subset ..),n,s,?_⟩
-    rw [deg,add_mul]
-    have a : W.card ≤ R.totalDegree*U.card := by
-      apply Nat.le_of_mul_le_mul_right _ (Nat.pos_of_ne_zero pl)
-      exact (le_of_not_ge c).trans ((Nat.mul_le_mul_right _ b).trans_eq (by ring))
-    omega
-theorem scarce_failures (k C d : ℕ) (kp : 0 < k) (cp : 0 < C) :
-    ∃ N : ℕ, 0 < N ∧ ∀ {A : Finset P} {T : Finset Line} {p : Marks} {F : Curve},
-    N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p →
-    Irreducible F → F.totalDegree ≤ d → (∀ l ∈ T, Meets A F l) →
-    (∀ l ∈ T, ¬ Carries A F l) → C*T.card < A.card^2 := by
-  obtain ⟨N,h⟩ := irreducible_sparse k C d kp cp
-  refine ⟨N+1,by omega,?_⟩
-  intro A T p F big cap o irr lo hit bad
-  obtain ⟨q,t,pin,away⟩ := remark irr o hit bad
-  exact h (by omega) cap t irr lo pin away
-lemma of_irreducible (irr : Irreducible F) (has : Carries A F l) :
-    F.totalDegree = 3 ∧ Contains A F l := by
-  obtain ⟨G,dv,ig,d,c⟩ := has
-  refine ⟨?_,fun x a h => value_of_dvd dv (c x a h)⟩
-  obtain ⟨H,eq⟩ := dv
-  have u := (irr.isUnit_or_isUnit eq).resolve_left ig.not_isUnit
-  have z := (MvPolynomial.isUnit_iff_totalDegree_of_isReduced.mp u).2
-  rw [eq,MvPolynomial.totalDegree_mul_of_isDomain ig.ne_zero u.ne_zero,z,d,add_zero]
-theorem component (k C d : ℕ) (kp : 0 < k) (cp : 0 < C) :
-    ∃ N : ℕ, ∀ {A : Finset P} {T : Finset Line} {p : Marks} {F : Curve},
-    N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p →
-    F ≠ 0 → F.totalDegree ≤ d → (∀ l ∈ T, Meets A F l) → A.card^2 ≤ C*T.card →
-    ∃ G : Curve, G ∣ F ∧ Irreducible G ∧ G.totalDegree = 3 ∧
-      ∃ U ⊆ T, T.card ≤ 2*d*U.card ∧ ∀ l ∈ U, Contains A G l := by
-  obtain ⟨N,np,few⟩ := scarce_failures k (2*C*(d+1)) d kp (by positivity)
-  refine ⟨N,?_⟩
-  intro A T p F big cap o nz fd hit mass
-  have ne : T.Nonempty := card_pos.mp (Nat.pos_of_ne_zero fun e =>
-    (pow_pos (np.trans_le big) 2).not_ge (mass.trans_eq (by rw [e,mul_zero])))
-  obtain ⟨G,dv,irr,lo,V,s,n,h,b⟩ := hit_factor nz ne hit
-  let U := V.filter (Carries A G)
-  let W := V.filter fun l => ¬ Carries A G l
-  have split : U.card + W.card = V.card := card_filter_add_card_filter_not ..
-  have w : W ⊆ V := filter_subset ..
-  have u : U ⊆ V := filter_subset ..
-  have ow : Marked A W p := fun l a => o _ (s (w a))
-  have price := few big cap ow irr (lo.trans fd)
-    (fun _ a => h _ (w a)) (fun _ a => (mem_filter.mp a).2)
-  have bound : T.card ≤ (d+1)*V.card := b.trans (Nat.mul_le_mul_right _ (by omega))
-  have small : 2*W.card < V.card := by
-    by_contra! bad
-    apply price.not_ge
-    calc
-      _ ≤ _ := mass
-      _ ≤ C*((d+1)*V.card) := Nat.mul_le_mul_left _ bound
-      _ ≤ C*((d+1)*(2*W.card)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ bad)
-      _ = _ := by ring
-  have all (l) (a : l ∈ U) := of_irreducible irr (A := A) (l := l) (mem_filter.mp a).2
-  obtain ⟨l,a⟩ := card_pos.mp (show 0 < U.card by omega)
-  refine ⟨G,dv,irr,(all l a).1,U,u.trans s,?_,fun r e => (all r e).2⟩
-  exact b.trans ((Nat.mul_le_mul fd (show V.card ≤ 2*U.card by omega)).trans_eq (by ring))
-def Within (B : Finset P) (T : Finset Line) (p : Marks) :=
-  T.filter fun l => ∀ i, p l i ∈ B
-def Strikes (T : Finset Line) (p : Marks) (B : Finset P) :=
-  T.filter fun l => ∃ i, p l i ∈ B
-structure Core (n R : ℕ) (B : Finset P) (W : Finset Line) (p : Marks) : Prop where
-  good : Marked B W p
-  count : n^2 ≤ R*W.card
-  size : n ≤ R*B.card
-  cost : ∀ D ⊆ B, n*D.card ≤ R*(Strikes W p D).card
-lemma cut (B D : Finset P) (T : Finset Line) (p : Marks) :
-    (Strikes (Within B T p) p D).card + (Within (B \ D) T p).card =
-      (Within B T p).card := by
-  have e : Within (B \ D) T p =
-      (Within B T p).filter fun l => ¬ ∃ i, p l i ∈ D := by
-    ext l
-    simp only [Within,mem_filter,mem_sdiff,forall_and,not_exists]
-    tauto
-  rw [e]
-  exact card_filter_add_card_filter_not ..
-theorem core (o : Marked A T p) (pos : 0 < A.card) (mass : A.card^2 ≤ C*T.card) :
-    ∃ B ⊆ A, ∃ W ⊆ T, Core A.card (2*C) B W p := by
-  let cost (D : Finset P) : ℤ := ↑(2*C*(Within D T p).card)-↑(A.card*D.card)
-  obtain ⟨B,b,top⟩ := A.powerset.exists_max_image cost (powerset_nonempty A)
-  have ba := mem_powerset.mp b
-  have all : Within A T p = T := Subset.antisymm (filter_subset ..)
-    (fun l a => mem_filter.mpr ⟨a,fun i => ((o l a).2.1 i).1⟩)
-  have h := top A (mem_powerset.mpr Subset.rfl)
-  unfold cost at h
-  rw [all,show 2*C*T.card = 2*(C*T.card) by ring] at h
-  have den : A.card^2 ≤ 2*C*(Within B T p).card := by
-    rw [sq] at mass ⊢
-    omega
-  have sub : Within B T p ⊆ T := filter_subset ..
-  have good : Marked B (Within B T p) p := by
-    intro l a
-    obtain ⟨inj,u,e⟩ := o l (sub a)
-    exact ⟨inj,fun i => ⟨(mem_filter.mp a).2 i,(u i).2⟩,e⟩
-  refine ⟨B,ba,_,sub,good,den,?_,?_⟩
-  · have m := role_count good (Subset.refl _) 0
-    have c := card_le_card ((role_sub good (Subset.refl _) 0).trans ba)
-    apply Nat.le_of_mul_le_mul_right _ pos
-    rw [←sq,mul_assoc,mul_comm B.card]
-    exact den.trans (Nat.mul_le_mul_left _ (m.trans (Nat.mul_le_mul_right _ c)))
-  intro D db
-  have cutCost := top (B \ D) (mem_powerset.mpr (Subset.trans sdiff_subset ba))
-  unfold cost at cutCost
-  have d := congrArg (A.card * ·) (card_sdiff_add_card_eq_card db)
-  have e := congrArg (2*C * ·) (cut B D T p)
-  rw [mul_add] at d e
-  omega
 def Loaded (A : Finset P) (T : Finset Line) (M : ℕ) :=
   ∃ G : Curve, Irreducible G ∧ G.totalDegree = 3 ∧
     ∃ U ⊆ T, A.card^2 ≤ M*U.card ∧ ∀ l ∈ U, Contains A G l
-lemma Core.touch (c : Core A.card R B W p) (fail : ¬ avoids B B.card K d) :
-    ∃ F : Curve, F ≠ 0 ∧ F.totalDegree ≤ d ∧
-      ∃ U ⊆ W, A.card^2 ≤ R^2*K*U.card ∧ ∀ l ∈ U, Meets B F l := by
-  unfold avoids at fail
-  push Not at fail
-  obtain ⟨F,nz,fd,m⟩ := fail
-  let V := B.filter fun q => value F q = 0
-  have cost := c.cost V (filter_subset ..)
-  refine ⟨F,nz,fd,Strikes W p V,filter_subset ..,?_,?_⟩
-  · calc
-      _ = A.card*A.card := sq _
-      _ ≤ A.card*(R*B.card) := Nat.mul_le_mul_left _ c.size
-      _ ≤ A.card*(R*(K*V.card)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ m.le)
-      _ = R*K*(A.card*V.card) := by ring
-      _ ≤ R*K*(R*(Strikes W p V).card) := Nat.mul_le_mul_left _ cost
-      _ = _ := by ring
-  intro l e
-  obtain ⟨h,i,a⟩ := mem_filter.mp e
-  exact ⟨p l i,(mem_filter.mp a).1,((c.good l h).2.1 i).2,(mem_filter.mp a).2⟩
-theorem alternatives (k C K d : ℕ) (kp : 0 < k) (cp : 0 < C) (Kp : 0 < K) :
-    ∃ M N : ℕ, 0 < M ∧ ∀ {A : Finset P} {T : Finset Line} {p : Marks},
-      N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p → A.card^2 ≤ C*T.card →
-      Loaded A T M ∨ ∃ B ⊆ A, ∃ W ⊆ T, Core A.card (2*C) B W p ∧ avoids B B.card K d := by
-  let R := (2*C)^2*K
-  have rp : 0 < R := by unfold R; positivity
-  obtain ⟨N,force⟩ := component k R d kp rp
-  refine ⟨R*(2*(d+1)),N+1,by positivity,?_⟩
-  intro A T p big cap o mass
-  obtain ⟨B,ba,W,wt,c⟩ := core o (by omega) mass
-  by_cases av : avoids B B.card K d
-  · exact Or.inr ⟨B,ba,W,wt,c,av⟩
-  obtain ⟨F,nz,fd,U,u,a,hit⟩ := c.touch av
-  have ut := u.trans wt
-  have ou : Marked A U p := fun l e => o _ (ut e)
-  have hit' : ∀ l ∈ U, Meets A F l := by
-    intro l e
-    obtain ⟨x,b,h,g⟩ := hit l e
-    exact ⟨x,ba b,h,g⟩
-  obtain ⟨G,_,i,j,V,v,b,h⟩ := force (by omega) cap ou nz fd hit' a
-  refine Or.inl ⟨G,i,j,V,v.trans ut,?_,h⟩
-  rw [mul_assoc]
-  exact a.trans (Nat.mul_le_mul_left R
-    (b.trans (Nat.mul_le_mul_right _ (by omega : 2*d ≤ 2*(d+1)))))
 def Strong (k : ℕ) :=
   ∀ C : ℕ, 0 < C → ∃ M N : ℕ, 0 < M ∧ ∀ {A : Finset P} {T : Finset Line} {p : Marks},
     N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p → A.card^2 ≤ C*T.card →
@@ -11599,12 +9104,12 @@ namespace OrchardRoots.Cascade
 open Finset
 open scoped Classical
 section
-open Sweep Motion Sections
+open Motion Sections
 open OMA.R_Green69_green_69_R1_H2_R1
 open OrchardRoots.Cross OrchardRoots.Web
 variable {A V W : Finset Motion.P} {T U E : Finset Motion.Line} {p : Marks}
   {f : ℕ → Motion.P → ℝ} {t : Motion.Line → ℕ}
-  {l j : Motion.Line} {a : Box} {m k n s R K H B C d L : ℕ} {F G : Curve}
+  {l j : Motion.Line} {m k n s R K H B C d L : ℕ} {F G : Curve}
 def trace (A : Finset Motion.P) (F : Curve) :=
   A.filter fun x => value F x = 0
 lemma trace_bound (i : Irreducible F) (j : Irreducible G)
@@ -11631,7 +9136,6 @@ lemma trace_bound (i : Irreducible F) (j : Irreducible G)
   simp only [trace,mem_filter]
   exact and_congr_right' ⟨value_of_dvd one,value_of_dvd two⟩
 end
-open Sweep
 variable {P I D J : Type} {A V W : Finset P} {T U E : Finset I} {C : Finset D}
     {p : I → P × P} {c : I → D} {X : D → Finset P} {g : I → J} {i : I} {d : D}
     {m k n s R K H B : ℕ}
@@ -11647,332 +9151,6 @@ lemma rich_list (h : Separate X B C) (big : B*(2*R)^2 ≤ A.card) (rp : 0 < R)
     (by rwa [sz] : B*L.card^2 ≤ A.card)
   exact high.not_ge ((Nat.mul_le_mul_left _ cap).trans_eq (by ring))
 end OrchardRoots.Cascade
-open Finset
-open scoped Classical
-
-namespace OrchardRoots.Cascade.Rank
-open OrchardRoots.Cascade
-variable {P I D J : Type} {A : Finset P} {T U W : Finset I}
-    {p : I → P × P} {c : I → D} {X : D → Finset P} {g : I → J} {d : D}
-    {m n s K H B : ℕ}
-lemma occupancy (h : Colored p c X T B) (cost : B*(T.image c).card^2 ≤ m) :
-    (∑ d ∈ T.image c, (A ∩ X d).card) ≤ A.card + m := by
-  refine (occupied_sum (h.sep.restrict A)).trans (Nat.add_le_add ?_ cost)
-  apply card_le_card
-  intro x hx
-  obtain ⟨_,_,hx⟩ := mem_biUnion.mp hx
-  exact (mem_inter.mp hx).1
-lemma top (h : Colored p c X T B) (v : onBoth p A T) (cost : B*(T.image c).card^2 ≤ m)
-    (hH : ∀ d ∈ T.image c, (X d).card ≤ H) : T.card ≤ H*(A.card+m) := by
-  have b := occupancy (A := A) h cost
-  rw [all_parts (g := c) Subset.rfl]
-  refine le_trans ?_ (Nat.mul_le_mul_left H b)
-  rw [mul_sum]
-  refine sum_le_sum fun d hd => (color_bound h v d).trans ?_
-  rw [sq]
-  exact Nat.mul_le_mul_right _ ((card_le_card inter_subset_right).trans (hH d hd))
-lemma weak (h : Colored p c X T B) (v : onBoth p A T)
-    (low : s^2*(part T c d).card ≤ m^2) : s*(part T c d).card ≤ m*(A ∩ X d).card := by
-  let w := (part T c d).card
-  let v' := (A ∩ X d).card
-  have q : (s*w)^2 ≤ (m*v')^2 := by
-    calc
-      _ = s^2*w*w := by ring
-      _ ≤ m^2*v'^2 := Nat.mul_le_mul low (color_bound h v d)
-      _ = _ := (mul_pow ..).symm
-  exact le_of_not_gt fun gt => (Nat.pow_lt_pow_left gt (by decide : 2 ≠ 0)).not_ge q
-def keep (T : Finset I) (c : I → D) (s m : ℕ) :=
-  T.filter fun i => m^2 ≤ s^2*(part T c (c i)).card
-lemma few (mp : 0 < m) (lim : T.card ≤ m^2) :
-    ((keep T c s m).image c).card ≤ s^2 := by
-  let C := (keep T c s m).image c
-  have sub : C ⊆ T.image c := image_mono _ (filter_subset ..)
-  have tot : ∑ d ∈ C, (part T c d).card ≤ m^2 := by
-    apply le_trans (Finset.sum_le_sum_of_subset sub)
-    exact (all_parts (T := T) (g := c) Subset.rfl).symm.le.trans lim
-  apply Nat.le_of_mul_le_mul_right _ (sq_pos_of_pos mp)
-  calc
-    _ = ∑ _ ∈ C, m^2 := by simp [C]
-    _ ≤ ∑ d ∈ C, s^2*(part T c d).card := by
-      apply sum_le_sum
-      intro d hd
-      obtain ⟨i,hi,rfl⟩ := mem_image.mp hd
-      exact (mem_filter.mp hi).2
-    _ ≤ s^2*m^2 := by rw [← mul_sum];exact Nat.mul_le_mul_left _ tot
-lemma dropped (h : Colored p c X T B) (v : onBoth p A T)
-    (cost : B*(T.image c).card^2 ≤ m) (s : ℕ) :
-    s*T.card ≤ s*(keep T c s m).card + m*(A.card+m) := by
-  have sub : (keep T c s m).image c ⊆ T.image c := image_mono _ (filter_subset ..)
-  have hh := occupancy (A := A) h cost
-  refine le_trans ?_ (Nat.add_le_add_left (Nat.mul_le_mul_left m hh) _)
-  rw [all_parts (g := c) (T := T) Subset.rfl,all_parts sub,mul_sum,mul_sum,mul_sum,
-    ←sum_add_distrib]
-  apply sum_le_sum
-  intro d _
-  by_cases lo : s^2*(part T c d).card ≤ m^2
-  · exact (weak h v lo).trans (Nat.le_add_left ..)
-  have eq : part T c d ⊆ part (keep T c s m) c d := by
-    intro i hi
-    obtain ⟨ht,he⟩ := mem_filter.mp hi
-    exact mem_filter.mpr ⟨mem_filter.mpr ⟨ht,he.symm ▸ le_of_not_ge lo⟩,he⟩
-  exact (Nat.mul_le_mul_left _ (card_le_card eq)).trans (Nat.le_add_right ..)
-structure Tree (T : Finset I) (p : I → P × P) (key : ℕ → I → J)
-    (pool : ℕ → J → Finset P) (n K : ℕ) : Prop where
-  contain : ∀ m, 0 < m → m ≤ n → ∀ j, onBoth p (pool m j) (part T (key m) j)
-  area : ∀ m, 0 < m → m ≤ n → ∀ j, (part T (key m) j).card ≤ m^2
-  total : ∀ m, 0 < m → m ≤ n →
-    m * (∑ j ∈ T.image (key m), ((pool m j).card+m)) ≤ K*n^2
-  children : ∀ m, 0 < m → 16*m ≤ n → ∀ j,
-    ((part T (key (16*m)) j).image (key m)).card ≤ 256
-def Local (T : Finset I) (g : I → J) (c : I → D) (s : ℕ) :=
-  ∀ j, ((part T g j).image c).card ≤ s^2
-section
-variable {key : ℕ → I → J} {pool : ℕ → J → Finset P}
-lemma part_mono (v : U ⊆ T) (g : I → J) (j : J) : part U g j ⊆ part T g j :=
-  filter_subset_filter _ v
-lemma Tree.sub (y : Tree T p key pool n K) (u : U ⊆ T) : Tree U p key pool n K := by
-  refine ⟨fun m a b j i hi => y.contain m a b j i (part_mono u _ _ hi),
-    fun m a b j => (card_le_card (part_mono u _ _)).trans (y.area m a b j),?_,?_⟩
-  · intro m a b
-    exact le_trans (Nat.mul_le_mul_left _ (sum_le_sum_of_subset (image_mono _ u))) (y.total m a b)
-  intro m a b j
-  exact (card_le_card (image_mono _ (part_mono u _ _))).trans (y.children m a b j)
-lemma parent (y : Tree T p key pool n K) (mp : 0 < m) (out : 16*m ≤ n)
-    (few : Local T (key m) c s) (j : J) :
-    ((part T (key (16*m)) j).image c).card ≤ 256*s^2 := by
-  let Q := part T (key (16*m)) j
-  have sub : Q.image c ⊆ (Q.image (key m)).biUnion fun i => (part T (key m) i).image c := by
-    intro d hd
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp hd
-    exact mem_biUnion.mpr ⟨_,mem_image_of_mem _ hi,
-      mem_image_of_mem _ (mem_filter.mpr ⟨(mem_filter.mp hi).1,rfl⟩)⟩
-  refine (card_le_card sub).trans (card_biUnion_le.trans ?_)
-  have hh := sum_le_sum (s := Q.image (key m)) (fun i _ => few i)
-  rw [sum_const,smul_eq_mul] at hh
-  exact hh.trans (Nat.mul_le_mul_right _ (y.children m mp out j))
-lemma gather (f : J → Finset I) (h : ∀ j, f j ⊆ part T g j) :
-    ∃ U ⊆ T, ∀ j, part U g j = f j := by
-  refine ⟨T.filter fun i => i ∈ f (g i),filter_subset ..,?_⟩
-  intro j
-  ext i
-  constructor
-  · intro hi
-    obtain ⟨ht,he⟩ := mem_filter.mp hi
-    exact he ▸ (mem_filter.mp ht).2
-  intro hi
-  obtain ⟨ht,he⟩ := mem_filter.mp (h _ hi)
-  exact mem_filter.mpr ⟨mem_filter.mpr ⟨ht,by rwa [he]⟩,he⟩
-theorem trim (y : Tree T p key pool n K) (h : Colored p c X T B)
-    (mp : 0 < m) (mn : m ≤ n)
-    (e : ∀ j, B*((part T (key m) j).image c).card^2 ≤ m) (s : ℕ) :
-    ∃ U ⊆ T, Local U (key m) c s ∧ s*T.card ≤ s*U.card + K*n^2 := by
-  let f (j : J) := keep (part T (key m) j) c s m
-  obtain ⟨U,ut,hu⟩ := gather f (fun _ => filter_subset ..)
-  refine ⟨U,ut,fun j => ?_,?_⟩
-  · rw [hu]
-    exact few mp (y.area m mp mn j)
-  have line (j : J) : s*(part T (key m) j).card ≤ s*(part U (key m) j).card +
-      m*((pool m j).card+m) := by
-    rw [hu]
-    exact dropped (h.sub (filter_subset ..)) (y.contain m mp mn j) (e j) s
-  have hh := sum_le_sum (s := T.image (key m)) (fun j _ => line j)
-  rw [sum_add_distrib,←mul_sum,←mul_sum,←mul_sum,←all_parts (g := key m) (T := T)
-    Subset.rfl,←all_parts (image_mono (key m) ut)] at hh
-  exact hh.trans (Nat.add_le_add_left (y.total m mp mn) _)
-theorem last (y : Tree T p key pool n K) (h : Colored p c X T B)
-    (r : ∀ d ∈ T.image c, (X d).card ≤ H)
-    (mp : 0 < m) (mn : m ≤ n) (last : n ≤ 16*m)
-    (cost : 65536*B*s^4 ≤ m) (few : Local T (key m) c s) :
-    T.card ≤ 16*K*H*n := by
-  have point (j : J) : (part T (key m) j).card ≤ H*((pool m j).card+m) := by
-    have sub : part T (key m) j ⊆ T := filter_subset ..
-    refine top (h.sub sub) (y.contain m mp mn j) ?_ fun _ hd => r _ (image_mono _ sub hd)
-    calc
-      _ ≤ B*(s^2)^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (few j) 2)
-      _ ≤ 65536*B*s^4 := by rw [←pow_mul,mul_assoc];norm_num;omega
-      _ ≤ _ := cost
-  have q := sum_le_sum (s := T.image (key m)) fun j _ => point j
-  rw [←mul_sum,←all_parts (g := key m) Subset.rfl] at q
-  apply Nat.le_of_mul_le_mul_left _ mp
-  calc
-    _ ≤ H*(m*∑ j ∈ T.image (key m), ((pool m j).card+m)) :=
-      (Nat.mul_le_mul_left _ q).trans_eq (mul_left_comm ..)
-    _ ≤ H*(K*n^2) := Nat.mul_le_mul_left _ (y.total m mp mn)
-    _ ≤ H*(K*(n*(16*m))) := by rw [sq];gcongr
-    _ = _ := by ring
-theorem run {T : Finset I} {m s : ℕ} (y : Tree T p key pool n K) (h : Colored p c X T B)
-    (r : ∀ d ∈ T.image c, (X d).card ≤ H)
-    (mp : 0 < m) (mn : m ≤ n)
-    (cost : 65536*B*s^4 ≤ m) (few : Local T (key m) c s) :
-    s*T.card ≤ K*n^2 + s*(16*K*H*n) := by
-  by_cases out : 16*m ≤ n
-  · have new (j : J) : B*((part T (key (16*m)) j).image c).card^2 ≤ 16*m := by
-      exact ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (parent y mp out few j) 2)).trans_eq
-        (by ring : B*(256*s^2)^2 = 65536*B*s^4)).trans (by omega)
-    obtain ⟨U,ut,uf,hu⟩ := trim y h (by positivity) out new (2*s)
-    have b : 65536*B*(2*s)^4 ≤ 16*m :=
-      (show 65536*B*(2*s)^4 = 16*(65536*B*s^4) by ring).le.trans (Nat.mul_le_mul_left 16 cost)
-    have recBound := run (y.sub ut) (h.sub ut) (fun _ hd => r _ (image_mono c ut hd))
-      (by positivity : 0 < 16*m) out b uf
-    rw [mul_assoc 2 s,mul_assoc 2 s] at hu
-    rw [mul_assoc 2 s,mul_assoc 2 s] at recBound
-    omega
-  exact (Nat.mul_le_mul_left s (last y h r mp mn (le_of_not_ge out) cost few)).trans
-    (Nat.le_add_left ..)
-termination_by n-m
-decreasing_by omega
-theorem dispersed (y : Tree T p key pool n K) (h : Colored p c X T B)
-    (r : ∀ d ∈ T.image c, s*(X d).card ≤ n) (mp : 0 < m) (mn : m ≤ n)
-    (sp : 0 < s) (cost : 65536*B*s^4 ≤ m) (few : Local T (key m) c s) :
-    s*T.card ≤ 17*K*n^2 := by
-  have hn : ∀ d ∈ T.image c, (X d).card ≤ n/s := fun d hd =>
-    (Nat.le_div_iff_mul_le sp).mpr (by rw [mul_comm];exact r d hd)
-  refine (run y h hn mp mn cost few).trans ?_
-  calc
-    _ = K*n^2 + 16*K*(n/s*s)*n := by ring
-    _ ≤ K*n^2 + 16*K*n*n := by gcongr;exact Nat.div_mul_le_self _ _
-    _ = _ := by ring
-end
-variable {key : ℕ → I → J} {pool : ℕ → J → Finset P}
-    {t : ℕ} {ok : D → Prop} {hit : D → I → Prop}
-def rich (ok : D → Prop) (hit : D → I → Prop) (t : ℕ) (U : Finset I) : Prop :=
-  ∃ d, ok d ∧ U.card ≤ t*(U.filter (hit d)).card
-def bad (T : Finset I) (g : I → J) (ok : D → Prop) (hit : D → I → Prop) (t : ℕ) :=
-  T.filter fun i => rich ok hit t (part T g (g i))
-structure Palette (p : I → P × P) (T : Finset I) (ok : D → Prop) (hit : D → I → Prop)
-    (X : D → Finset P) (B : ℕ) : Prop where
-  inj : Set.InjOn p ↑T
-  lies : ∀ d, ok d → ∀ i ∈ T, hit d i → p i ∈ X d ×ˢ X d
-  separate : ∀ d, ok d → ∀ e, ok e → d ≠ e → (X d ∩ X e).card ≤ B
-lemma one_per [Nonempty D] (T : Finset I) (g : I → J) (ok : D → Prop)
-    (hit : D → I → Prop) (t : ℕ) :
-    ∃ c : I → D, ∃ W ⊆ T, (bad T g ok hit t).card ≤ t*W.card ∧
-      (∀ i ∈ W, ok (c i) ∧ hit (c i) i) ∧ ∀ j, ((part W g j).image c).card ≤ 1 := by
-  have sel (j : J) (h : rich ok hit t (part T g j)) :
-      ∃ d : D, ok d ∧ (part T g j).card ≤ t*((part T g j).filter (hit d)).card := h
-  choose! f hf using sel
-  let c := f ∘ g
-  let W := T.filter fun i => ok (c i) ∧ hit (c i) i
-  have w : W ⊆ T := filter_subset ..
-  refine ⟨c,W,w,?_,fun i hi => (mem_filter.mp hi).2,?_⟩
-  · have u : bad T g ok hit t ⊆ T := filter_subset ..
-    rw [all_parts (image_mono g u),all_parts (image_mono g w),mul_sum]
-    apply sum_le_sum
-    intro j _
-    by_cases h : rich ok hit t (part T g j)
-    · obtain ⟨h₁,h₂⟩ := hf j h
-      apply (card_le_card (part_mono u g j)).trans
-      apply h₂.trans
-      apply Nat.mul_le_mul_left
-      apply card_le_card
-      intro i hi
-      obtain ⟨hp,hu⟩ := mem_filter.mp hi
-      obtain ⟨ht,he⟩ := mem_filter.mp hp
-      exact mem_filter.mpr ⟨mem_filter.mpr ⟨ht,by simp only [c,Function.comp_apply,he,h₁,
-        hu,and_self]⟩,he⟩
-    have nil : part (bad T g ok hit t) g j = ∅ := by
-      apply eq_empty_iff_forall_notMem.mpr
-      intro i hi
-      obtain ⟨ht,he⟩ := mem_filter.mp hi
-      exact h (he ▸ (mem_filter.mp ht).2)
-    rw [nil,card_empty]
-    exact Nat.zero_le _
-  intro j
-  refine card_le_one.mpr ?_
-  intro d hd e he
-  obtain ⟨i,hi,rfl⟩ := mem_image.mp hd
-  obtain ⟨k,hk,rfl⟩ := mem_image.mp he
-  exact congrArg f ((mem_filter.mp hi).2.trans (mem_filter.mp hk).2.symm)
-theorem bad_bound [Nonempty D] (y : Tree T p key pool n K)
-    (a : Palette p T ok hit X B) (r : ∀ d, ok d → t^2*(X d).card ≤ n) (mp : 0 < m)
-    (mn : m ≤ n) (tp : 0 < t) (cost : 65536*B*(t^2)^4 ≤ m) :
-    t*(bad T (key m) ok hit t).card ≤ 17*K*n^2 := by
-  obtain ⟨c,W,w,hv,good,one⟩ := one_per T (key m) ok hit t
-  have cert {d} (hd : d ∈ W.image c) : ok d := by
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp hd
-    exact (good i hi).1
-  have hs : Colored p c X W B :=
-    ⟨a.inj.mono (show (↑W : Set I) ⊆ ↑T from w),
-      fun i hi => a.lies _ (good _ hi).1 i (w hi) (good _ hi).2,
-      fun d hd e he => a.separate d (cert hd) e (cert he)⟩
-  have h := dispersed (y.sub w) hs (s := t^2) (fun d hd => r d (cert hd)) mp mn
-    (by positivity) cost (fun j => (one j).trans (one_le_pow₀ (one_le_pow₀ tp)))
-  exact (Nat.mul_le_mul_left _ hv).trans (by rwa [←mul_assoc,←sq])
-def width (B t : ℕ) := 65536*B*(t^2)^4
-def Thin (U : Finset I) (key : ℕ → I → J) (ok : D → Prop) (hit : D → I → Prop)
-    (B t : ℕ) : Prop :=
-  ∀ j d, ok d → t*((part U (key (width B t)) j).filter (hit d)).card ≤ (width B t)^2
-lemma Thin.sub (h : Thin T key ok hit B t) (u : U ⊆ T) : Thin U key ok hit B t := by
-  intro j d hd
-  exact (Nat.mul_le_mul_left _ (card_le_card (filter_subset_filter _ (part_mono u _ _)))).trans
-    (h j d hd)
-lemma survivors (y : Tree T p key pool n K) (wp : 0 < width B t) (wn : width B t ≤ n)
-    (u : U ⊆ T) (clean : ∀ i ∈ U, i ∉ bad T (key (width B t)) ok hit t) :
-    Thin U key ok hit B t := by
-  intro j d hd
-  let g := key (width B t)
-  by_cases ne : (part U g j).Nonempty
-  · obtain ⟨i,hi⟩ := ne
-    obtain ⟨hi,eq⟩ := mem_filter.mp hi
-    have small : t*((part T g j).filter (hit d)).card < (part T g j).card := by
-      by_contra! h
-      apply clean i hi
-      apply mem_filter.mpr
-      refine ⟨u hi,?_⟩
-      change rich ok hit t (part T g (g i))
-      rw [eq]
-      exact ⟨d,hd,h⟩
-    exact (Nat.mul_le_mul_left _ (card_le_card (filter_subset_filter _ (part_mono u g j)))).trans
-      (small.le.trans (y.area _ wp wn j))
-  rw [not_nonempty_iff_eq_empty] at ne
-  change t*((part U g j).filter (hit d)).card ≤ _
-  simp [ne]
-theorem several [Nonempty D] (y : Tree T p key pool n K) (h : Palette p T ok hit X B)
-    (bp : 0 < B) (t l : ℕ) (tp : 0 < t) (wn : width B (2^l*t) ≤ n)
-    (r : ∀ d, ok d → (2^l*t)^2*(X d).card ≤ n) :
-    ∃ U ⊆ T, t*T.card ≤ t*U.card+34*K*n^2 ∧
-      ∀ i ≤ l, Thin U key ok hit B (2^i*t) := by
-  induction l generalizing t with
-  | zero =>
-    simp only [pow_zero,one_mul] at wn r
-    have wp : 0 < width B t := by unfold width;positivity
-    let V := bad T (key (width B t)) ok hit t
-    have vc : V ⊆ T := filter_subset ..
-    have hb : t*V.card ≤ 17*K*n^2 := bad_bound y h r wp wn tp le_rfl
-    refine ⟨T \ V,sdiff_subset,?_,?_⟩
-    · have eq := congrArg (t * ·) (card_sdiff_add_card_eq_card vc)
-      rw [mul_add] at eq
-      rw [show 34*K*n^2 = 2*(17*K*n^2) by ring]
-      omega
-    intro i hi
-    have : i = 0 := by omega
-    rw [this,pow_zero,one_mul]
-    exact survivors y wp wn sdiff_subset fun _ h => (mem_sdiff.mp h).2
-  | succ l ih =>
-    have le : t ≤ 2^(l+1)*t := Nat.le_mul_of_pos_left _ (by positivity)
-    have wn' : width B t ≤ n := by
-      apply le_trans _ wn
-      unfold width
-      gcongr
-    have wp : 0 < width B t := by unfold width;positivity
-    have r' (d) (hd : ok d) : t^2*(X d).card ≤ n :=
-      (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left le 2)).trans (r d hd)
-    let V := bad T (key (width B t)) ok hit t
-    have hb : t*V.card ≤ 17*K*n^2 := bad_bound y h r' wp wn' tp le_rfl
-    rw [show 2^(l+1)*t = 2^l*(2*t) by rw [pow_succ,mul_assoc]] at wn r
-    obtain ⟨W,wt,loss,hh⟩ := ih (2*t) (by positivity) wn r
-    refine ⟨W \ V,sdiff_subset.trans wt,?_,?_⟩
-    · have eq := Nat.mul_le_mul_left t (card_le_card_sdiff_add_card (s := W) (t := V))
-      rw [mul_add] at eq
-      rw [mul_assoc 2 t,mul_assoc 2 t] at loss
-      rw [show 34*K*n^2 = 2*(17*K*n^2) by ring] at loss ⊢
-      omega
-    rintro (_|i) hi
-    · rw [pow_zero,one_mul]
-      exact survivors y wp wn' (sdiff_subset.trans wt) fun _ h => (mem_sdiff.mp h).2
-    rw [pow_succ,mul_assoc]
-    exact (hh i (by omega)).sub sdiff_subset
-end OrchardRoots.Cascade.Rank
 end
 
 /- 5. Limits of bounded arrays and patch measurements -/
@@ -11981,10 +9159,10 @@ section
 open EuclideanGeometry
 
 namespace OrchardTriple
+abbrev SupportLine := OrchardRoots.Motion.Line
 structure Family where
-  points : Finset ℝ²
-  centers : Finset ℝ²
-  mark : ℝ² → Fin 3 → ℝ²
+  centers : Finset SupportLine
+  mark : OrchardRoots.Motion.Marks
 end OrchardTriple
 end
 open Finset EuclideanGeometry
@@ -12779,17 +9957,16 @@ section
 open scoped Classical
 
 namespace OrchardTriple.FiniteRank
-def port (F : Family) (r : Fin 3) (z : ℝ²) : ℝ² := F.mark z r
+def port (F : Family) (r : Fin 3) (z : SupportLine) : (ℝ × ℝ) := F.mark z r
 structure GraphPatch (F : Family) (L a : ℝ) where
   one_le : 1 ≤ L
   pos : 0 < a
   small : a ≤ 1
-  labels : Finset ℝ²
-  subset : labels ⊆ F.points
-  loc : ℝ² → ℝ × ℝ
+  labels : Finset (ℝ × ℝ)
+  loc : SupportLine → ℝ × ℝ
   inj : Set.InjOn loc ↑F.centers
-  slope : ℝ² → ℝ
-  offset : ℝ² → ℝ
+  slope : (ℝ × ℝ) → ℝ
+  offset : (ℝ × ℝ) → ℝ
   slope_bound : ∀ i ∈ labels, |slope i| ≤ L
   through : ∀ z ∈ F.centers, ∀ r : Fin 3, port F r z ∈ labels ∧
     slope (port F r z) * (loc z).1 + offset (port F r z) = (loc z).2
@@ -12857,9 +10034,9 @@ theorem sep_pos : 0 < sep L a := by
   have := P.L_pos
   unfold sep
   positivity
-def graph (i : ℝ²) (x : ℝ) := P.slope i * x + P.offset i
+def graph (i : (ℝ × ℝ)) (x : ℝ) := P.slope i * x + P.offset i
 include P in
-theorem unique_pair {e f : ℝ²} (he : e ∈ F.centers) (hf : f ∈ F.centers)
+theorem unique_pair {e f : SupportLine} (he : e ∈ F.centers) (hf : f ∈ F.centers)
     {i j : Fin 3} (hi : i ≠ j) (hu : port F i e = port F i f) (hv : port F j e = port F j f) :
     e = f := by
   have h₁ := (P.through e he i).2
@@ -12870,15 +10047,15 @@ theorem unique_pair {e f : ℝ²} (he : e ∈ F.centers) (hf : f ∈ F.centers)
     apply mul_left_cancel₀ (abs_pos.mp (P.pos.trans_le (P.transverse f hf f hf i j hi)))
     linear_combination h₁ - h₂ - (P.through f hf i).2 + (P.through f hf j).2
   exact P.inj he hf (Prod.ext hx (by rw [← h₁,hx,(P.through f hf i).2]))
-def residual (i : ℝ²) (p : ℝ × ℝ) := p.2 - P.graph i p.1
-def alpha (i : ℝ²) (p : ℝ × ℝ) := step (P.residual i p)
+def residual (i : (ℝ × ℝ)) (p : ℝ × ℝ) := p.2 - P.graph i p.1
+def alpha (i : (ℝ × ℝ)) (p : ℝ × ℝ) := step (P.residual i p)
 /-- Sum one normal for each line below the site, and half a normal for a hit. -/
 def rank (p : ℝ × ℝ) : ℝ × ℝ :=
   (-(∑ i ∈ P.labels, P.alpha i p * P.slope i), ∑ i ∈ P.labels, P.alpha i p)
-def gain (i : ℝ²) (p q : ℝ × ℝ) : ℝ :=
+def gain (i : (ℝ × ℝ)) (p q : ℝ × ℝ) : ℝ :=
   (P.alpha i q - P.alpha i p) * (P.residual i q - P.residual i p)
-theorem gain_nonneg (i : ℝ²) (p q : ℝ × ℝ) : 0 ≤ P.gain i p q := step_prod _ _
-theorem gain_hit {i : ℝ²} {p : ℝ × ℝ} (hp : P.graph i p.1 = p.2) (q : ℝ × ℝ) :
+theorem gain_nonneg (i : (ℝ × ℝ)) (p q : ℝ × ℝ) : 0 ≤ P.gain i p q := step_prod _ _
+theorem gain_hit {i : (ℝ × ℝ)} {p : ℝ × ℝ} (hp : P.graph i p.1 = p.2) (q : ℝ × ℝ) :
     P.gain i p q = |P.residual i q| / 2 := by
   have he : P.residual i p = 0 := sub_eq_zero.mpr hp.symm
   unfold gain alpha
@@ -12893,11 +10070,11 @@ theorem chord_rank (p q : ℝ × ℝ) :
 theorem monotone (p q : ℝ × ℝ) : 0 ≤ chord (P.rank p) (P.rank q) p q := by
   rw [P.chord_rank]
   exact sum_nonneg fun _ _ => P.gain_nonneg _ _ _
-theorem n_one {z : ℝ²} (hz : z ∈ F.centers) : 1 ≤ P.n := by
+theorem n_one {z : SupportLine} (hz : z ∈ F.centers) : 1 ≤ P.n := by
   have hn := card_pos.mpr (show P.labels.Nonempty from ⟨_, (P.through z hz 0).1⟩)
   unfold n
   exact_mod_cast hn
-theorem gain_port {z : ℝ²} (hz : z ∈ F.centers) (r : Fin 3) (q : ℝ × ℝ) :
+theorem gain_port {z : SupportLine} (hz : z ∈ F.centers) (r : Fin 3) (q : ℝ × ℝ) :
     |q.2 - (P.loc z).2 - P.slope (port F r z) * (q.1 - (P.loc z).1)| ≤
       2 * chord (P.rank (P.loc z)) (P.rank q) (P.loc z) q := by
   obtain ⟨hi, h⟩ := P.through z hz r
@@ -12931,16 +10108,16 @@ theorem slope_separates {s t x y b : ℝ} (hst : a ≤ |s-t|) (hs : |s| ≤ L)
   unfold sep
   rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
   linarith only [hby, hdx, hba, hd, (abs_nonneg _).trans hb]
-theorem marked_strong {z : ℝ²} (hz : z ∈ F.centers) (q : ℝ × ℝ) :
+theorem marked_strong {z : SupportLine} (hz : z ∈ F.centers) (q : ℝ × ℝ) :
     sep L a * gap (P.loc z) q ≤ chord (P.rank (P.loc z)) (P.rank q) (P.loc z) q := by
   simpa only [gap, two_mul, add_self_div_two] using P.slope_separates
     (P.transverse z hz z hz 0 1 (by decide))
     (P.slope_bound _ (P.through z hz 0).1) (P.gain_port hz 0 q) (P.gain_port hz 1 q)
-theorem separated {z w : ℝ²} (hz : z ∈ F.centers) (hw : w ∈ F.centers)
+theorem separated {z w : SupportLine} (hz : z ∈ F.centers) (hw : w ∈ F.centers)
     (hne : z ≠ w) : sep L a ≤ gap (P.rank (P.loc z)) (P.rank (P.loc w)) := by
   have hg := gap_pos (show P.loc z ≠ P.loc w from fun he => hne (P.inj hz hw he))
   exact le_of_mul_le_mul_right ((P.marked_strong hz _).trans (chord_le_gap _ _ _ _)) hg
-theorem sum_normals (c : ℝ² → ℝ) :
+theorem sum_normals (c : (ℝ × ℝ) → ℝ) :
     |∑ i ∈ P.labels, c i * P.slope i| + |∑ i ∈ P.labels, c i| ≤
       (L+1) * ∑ i ∈ P.labels, |c i| := by
   apply (add_le_add (abs_sum_le_sum_abs _ _) (abs_sum_le_sum_abs _ _)).trans
@@ -12959,8 +10136,8 @@ theorem rank_bound (p : ℝ × ℝ) : gap (0,0) (P.rank p) ≤ (L+1)*P.n := by
   intro i _
   obtain ⟨h,h'⟩ := step_bounds (P.residual i p)
   rwa [alpha, abs_of_nonneg h]
-def along (i : ℝ²) (p : ℝ × ℝ) : ℝ := (P.rank p).1 + P.slope i * (P.rank p).2
-theorem along_step (i : ℝ²) {z w : ℝ²} (hz : z ∈ F.centers)
+def along (i : (ℝ × ℝ)) (p : ℝ × ℝ) : ℝ := (P.rank p).1 + P.slope i * (P.rank p).2
+theorem along_step (i : (ℝ × ℝ)) {z w : SupportLine} (hz : z ∈ F.centers)
     (h : P.graph i (P.loc z).1 = (P.loc z).2)
     (h' : P.graph i (P.loc w).1 = (P.loc w).2)
     (hx : (P.loc z).1 < (P.loc w).1) :
@@ -12972,23 +10149,23 @@ theorem along_step (i : ℝ²) {z w : ℝ²} (hz : z ∈ F.centers)
   unfold chord along
   rw [← h, ← h', graph, graph]
   exact le_of_eq (by ring)
-theorem along_lip (i : ℝ²) (hi : i ∈ P.labels) (p q : ℝ × ℝ) :
+theorem along_lip (i : (ℝ × ℝ)) (hi : i ∈ P.labels) (p q : ℝ × ℝ) :
     |P.along i q - P.along i p| ≤ L * gap (P.rank p) (P.rank q) := by
   rw [along, along, add_sub_add_comm, ← mul_sub, gap, mul_add]
   apply (abs_add_le _ _).trans
   rw [abs_mul]
   exact add_le_add (le_mul_of_one_le_left (abs_nonneg _) P.one_le)
     (mul_le_mul_of_nonneg_right (P.slope_bound i hi) (abs_nonneg _))
-def site (i : ℝ²) (x : ℝ) : ℝ × ℝ := (x, P.graph i x)
-def track (i : ℝ²) (x : ℝ) := P.rank (P.site i x)
-theorem site_port {z : ℝ²} (hz : z ∈ F.centers) (r : Fin 3) :
+def site (i : (ℝ × ℝ)) (x : ℝ) : ℝ × ℝ := (x, P.graph i x)
+def track (i : (ℝ × ℝ)) (x : ℝ) := P.rank (P.site i x)
+theorem site_port {z : SupportLine} (hz : z ∈ F.centers) (r : Fin 3) :
     P.site (port F r z) (P.loc z).1 = P.loc z := by
   exact Prod.ext rfl (P.through z hz r).2
 /-- On line i the height relative to j moves with the sign of the slope difference.
 Choose its orientation once, so every term counts variation with a positive sign. -/
-def toll (i j : ℝ²) (x : ℝ) : ℝ :=
+def toll (i j : (ℝ × ℝ)) (x : ℝ) : ℝ :=
   if P.slope j ≤ P.slope i then P.alpha j (P.site i x) else -P.alpha j (P.site i x)
-theorem alpha_variation (i j : ℝ²) {x y : ℝ} (hxy : x ≤ y) :
+theorem alpha_variation (i j : (ℝ × ℝ)) {x y : ℝ} (hxy : x ≤ y) :
     |P.alpha j (P.site i y) - P.alpha j (P.site i x)| = P.toll i j y - P.toll i j x := by
   unfold toll alpha
   split
@@ -13003,15 +10180,15 @@ theorem alpha_variation (i j : ℝ²) {x y : ℝ} (hxy : x ≤ y) :
       simp only [residual, site, graph]
       linarith only [mul_nonneg (sub_nonneg.mpr (le_of_not_ge h)) (sub_nonneg.mpr hxy)])))]
     ring
-def budget (i : ℝ²) (x : ℝ) : ℝ := (L+1) * ∑ j ∈ P.labels, P.toll i j x
-theorem track_variation (i : ℝ²) {x y : ℝ} (hxy : x ≤ y) :
+def budget (i : (ℝ × ℝ)) (x : ℝ) : ℝ := (L+1) * ∑ j ∈ P.labels, P.toll i j x
+theorem track_variation (i : (ℝ × ℝ)) {x y : ℝ} (hxy : x ≤ y) :
     gap (P.track i x) (P.track i y) ≤ P.budget i y - P.budget i x := by
   have h := P.sum_normals (fun j => P.alpha j (P.site i y) - P.alpha j (P.site i x))
   simp only [sub_mul, sum_sub_distrib, P.alpha_variation _ _ hxy, mul_sub] at h
   simp only [gap, track, rank, budget, neg_sub_neg]
   rw [abs_sub_comm]
   exact h
-theorem budget_bound (i : ℝ²) (x : ℝ) : |P.budget i x| ≤ (L+1)*P.n := by
+theorem budget_bound (i : (ℝ × ℝ)) (x : ℝ) : |P.budget i x| ≤ (L+1)*P.n := by
   rw [budget, abs_mul, abs_of_nonneg (by have := P.L_pos; positivity : 0 ≤ L+1)]
   apply mul_le_mul_of_nonneg_left _ (by have := P.L_pos; positivity)
   have he : P.n = ∑ _i ∈ P.labels, (1:ℝ) := by simp [n]
@@ -13099,7 +10276,7 @@ theorem card_of_diameter {h : ℝ} (hh : 0 < h) {S : Finset Index} {r : ℝ}
 
 namespace GraphPatch
 variable {F : Family} {L a : ℝ} (P : GraphPatch F L a)
-def siteIndex (z : ℝ²) : Index := cell (sep L a / 2) (P.rank (P.loc z))
+def siteIndex (z : SupportLine) : Index := cell (sep L a / 2) (P.rank (P.loc z))
 theorem siteIndex_inj : Set.InjOn P.siteIndex ↑F.centers := by
   intro x hx y hy he
   by_contra hne
@@ -13107,7 +10284,7 @@ theorem siteIndex_inj : Set.InjOn P.siteIndex ↑F.centers := by
   rw [mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)] at hlt
   exact (P.separated hx hy hne).not_gt hlt
 def outer (L a : ℝ) : ℕ := ⌈(L+1)/(sep L a / 2)⌉₊ + 2
-theorem siteIndex_mem {z : ℝ²} (hz : z ∈ F.centers) :
+theorem siteIndex_mem {z : SupportLine} (hz : z ∈ F.centers) :
     P.siteIndex z ∈ box (0,0) (outer L a * P.labels.card) := by
   let h := sep L a / 2
   have hh : 0 < h := half_pos P.sep_pos
@@ -13129,17 +10306,17 @@ theorem siteIndex_mem {z : ℝ²} (hz : z ∈ F.centers) :
   push_cast
   change _ ≤ (↑⌈(L+1)/h⌉₊ + 2) * P.n * h
   linarith only [h₂, h₃]
-def near (h r : ℝ) (i : ℝ²) (q : Index) : Prop :=
+def near (h r : ℝ) (i : (ℝ × ℝ)) (q : Index) : Prop :=
   ∃ x : ℝ, gap (lattice h q) (P.track i x) ≤ r
-def nearBin (h r : ℝ) (i : ℝ²) (b : ℤ) (q : Index) : Prop :=
+def nearBin (h r : ℝ) (i : (ℝ × ℝ)) (b : ℤ) (q : Index) : Prop :=
   ∃ x : ℝ, gap (lattice h q) (P.track i x) ≤ r ∧ ⌊P.budget i x⌋ = b
-theorem same_bin {i : ℝ²} {x y : ℝ}
+theorem same_bin {i : (ℝ × ℝ)} {x y : ℝ}
     (he : ⌊P.budget i x⌋ = ⌊P.budget i y⌋) : gap (P.track i x) (P.track i y) ≤ 1 := by
   rcases le_total x y with hxy | hyx
   · exact (P.track_variation i hxy).trans ((le_abs_self _).trans (floor_close he).le)
   · rw [gap_comm]
     exact (P.track_variation i hyx).trans ((le_abs_self _).trans (floor_close he.symm).le)
-theorem bin_diameter {h r : ℝ} {i : ℝ²} {b : ℤ} {p q : Index}
+theorem bin_diameter {h r : ℝ} {i : (ℝ × ℝ)} {b : ℤ} {p q : Index}
     (hp : P.nearBin h r i b p) (hq : P.nearBin h r i b q) :
     gap (lattice h p) (lattice h q) ≤ 2*r + 1 := by
   obtain ⟨x,h₁,he⟩ := hp
@@ -13151,7 +10328,7 @@ theorem bin_diameter {h r : ℝ} {i : ℝ²} {b : ℤ} {p q : Index}
 def cap (L : ℝ) : ℕ := ⌈L+1⌉₊
 def bins : Finset ℤ :=
   Icc (-((cap L * P.labels.card : ℕ) : ℤ)) (cap L * P.labels.card : ℕ)
-theorem budget_mem (i : ℝ²) (x : ℝ) : ⌊P.budget i x⌋ ∈ P.bins := by
+theorem budget_mem (i : (ℝ × ℝ)) (x : ℝ) : ⌊P.budget i x⌋ ∈ P.bins := by
   have hc := mul_le_mul_of_nonneg_right (Nat.le_ceil (L+1)) P.n_nonneg
   have hb : |P.budget i x| ≤ ((cap L * P.labels.card : ℕ) : ℝ) := by
     rw [Nat.cast_mul]
@@ -13161,14 +10338,14 @@ theorem budget_mem (i : ℝ²) (x : ℝ) : ⌊P.budget i x⌋ ∈ P.bins := by
   refine ⟨by push_cast at *; exact hl, ?_⟩
   have he := (Int.floor_le _).trans hu
   exact_mod_cast he
-theorem card_bins (i : ℝ²) (hi : i ∈ P.labels) :
+theorem card_bins (i : (ℝ × ℝ)) (hi : i ∈ P.labels) :
     P.bins.card ≤ (2 * cap L + 1) * P.labels.card := by
   have hpos := card_pos.mpr (show P.labels.Nonempty from ⟨i,hi⟩)
   rw [bins, Int.card_Icc, add_mul, one_mul, mul_assoc]
   omega
 def countBound (L h r : ℝ) : ℕ :=
   (2 * cap L + 1) * (2 * ⌈(2*r+1)/h⌉₊ + 1)^2
-theorem near_count {h : ℝ} (hh : 0 < h) (r : ℝ) (i : ℝ²) (hi : i ∈ P.labels)
+theorem near_count {h : ℝ} (hh : 0 < h) (r : ℝ) (i : (ℝ × ℝ)) (hi : i ∈ P.labels)
     (T : Finset Index) :
     (T.filter (P.near h r i)).card ≤ countBound L h r * P.labels.card := by
   have hs : T.filter (P.near h r i) ⊆ P.bins.biUnion fun b => T.filter (P.nearBin h r i b) := by
@@ -13201,7 +10378,7 @@ theorem sum_visible {h : ℝ} (hh : 0 < h) (r : ℝ) (T : Finset Index) :
     _ = _ := by rw [sum_const, smul_eq_mul]; ring
 end GraphPatch
 abbrev Flag (F : Family) := ↥F.centers × Fin 3
-def label {F : Family} (f : Flag F) : ℝ² := port F f.2 f.1
+def label {F : Family} (f : Flag F) : (ℝ × ℝ) := port F f.2 f.1
 theorem card_flags (F : Family) : Fintype.card (Flag F) = F.centers.card * 3 := by
   simp [Flag]
 
@@ -13228,8 +10405,8 @@ theorem flags_eq {f g : Flag F} (he : label f = label g) (hx : P.abscissa f = P.
   change a ≤ |P.slope (label f) - P.slope (label g)| at h
   rw [he, sub_self, abs_zero] at h
   exact P.pos.not_ge h
-def xs (i : ℝ²) : Finset ℝ := (univ.filter fun f : Flag F => label f = i).image P.abscissa
-theorem mem_xs {i : ℝ²} {x : ℝ} :
+def xs (i : (ℝ × ℝ)) : Finset ℝ := (univ.filter fun f : Flag F => label f = i).image P.abscissa
+theorem mem_xs {i : (ℝ × ℝ)} {x : ℝ} :
     x ∈ P.xs i ↔ ∃ f : Flag F, label f = i ∧ P.abscissa f = x := by
   simp [xs]
 theorem abscissa_mem (f : Flag F) : P.abscissa f ∈ P.xs (label f) :=
@@ -14970,8 +12147,8 @@ structure Blowup (S : Patches L a δ) (atRole : Site → Fin 3 → Label)
   scale : ℕ → ℝ
   positive : ∀ n, 0 < scale n
   origin : ℕ → ℝ × ℝ
-  z : Site → ℕ → ℝ²
-  i : Label → ℕ → ℝ²
+  z : Site → ℕ → SupportLine
+  i : Label → ℕ → ℝ × ℝ
   site : ∀ s, ∀ᶠ n in U, z s n ∈ (S.fam n).centers
   label : ∀ l, ∀ᶠ n in U, i l n ∈ (S.patch n).labels
   sepSite : ∀ s t, s ≠ t → ∀ᶠ n in U, z s n ≠ z t n
@@ -15076,7 +12253,7 @@ def center : B.Node := by
 instance nodeNonempty : Nonempty B.Node := ⟨B.center⟩
 def site (p : B.Node) : Root S.Sites := fun n => S.read n (S.atIndex B.root p n)
 def flag (i : B.Incident) : Root S.Flags := fun n => (B.site i.1 n, i.2)
-def z (p : B.Node) (n : ℕ) : ℝ² := B.site p n
+def z (p : B.Node) (n : ℕ) : SupportLine := B.site p n
 def raw (p : B.Node) (n : ℕ) := (S.patch n).loc (B.z p n)
 def rank (p : B.Node) (n : ℕ) := (S.patch n).rank (B.raw p n)
 def base (n : ℕ) := (S.patch n).siteIndex (S.read n (B.root n))
@@ -30386,79 +27563,18 @@ end Blowup
 end OrchardTriple.FiniteRank
 end
 section
-open Finset EuclideanGeometry Filter
-open scoped Classical
-
-namespace OrchardTriple.Plane
-variable {P : Finset ℝ²} {L : AffineSubspace ℝ ℝ²} {a b c d z : ℝ²} {t u v : ℝ}
-def slope (t : ℝ) (a : ℝ²) : ℝ := a 0 + t * a 1
-theorem point_eq (hx : a 0 = b 0) (hy : a 1 = b 1) : a = b := by
-  ext i
-  fin_cases i
-  · exact hx
-  · exact hy
-theorem slope_eq (hh : slope t a = slope t b) (hy : a 1 = b 1) : a = b :=
-  point_eq (by rwa [slope,slope,hy,add_left_inj] at hh) hy
-theorem generic (P : Finset ℝ²) : ∃ t : ℝ, Set.InjOn (slope t) ↑P := by
-  let D := (P ×ˢ P).image (fun z => (z.2 0 - z.1 0) / (z.1 1 - z.2 1))
-  obtain ⟨t,ht⟩ := Infinite.exists_notMem_finset D
-  refine ⟨t,?_⟩
-  intro a ha b hb h
-  by_cases e : a 1 = b 1
-  · exact slope_eq h e
-  apply False.elim
-  apply ht
-  refine mem_image.mpr ⟨(a,b),mem_product.mpr ⟨ha,hb⟩,?_⟩
-  apply (div_eq_iff (sub_ne_zero.mpr e)).mpr
-  unfold slope at h
-  dsimp
-  linarith only [h]
-theorem collinear (h : IsLine L) : Collinear ℝ (L : Set ℝ²) :=
-  collinear_iff_finrank_le_one.mpr (by rw [← AffineSubspace.direction_eq_vectorSpan]; exact le_of_eq h)
-theorem isLine_join (hn : a ≠ b) : IsLine line[ℝ,a,b] := by
-  rw [IsLine,direction_affineSpan,vectorSpan_pair]
-  exact finrank_span_singleton (vsub_ne_zero.mpr hn)
-end OrchardTriple.Plane
-end
-section
-open EuclideanGeometry
-open scoped Classical
-
-namespace OrchardTriple.Count
-def pointsOn (P : Finset ℝ²) (L : AffineSubspace ℝ ℝ²) : ℕ :=
-  (P.filter (· ∈ L)).card
-def maxCollinear (P : Finset ℝ²) : ℕ :=
-  sSup {m | ∃ L, IsLine L ∧ m ≤ pointsOn P L}
-theorem le_maxCollinear_iff (P : Finset ℝ²) (m : ℕ) :
-    m ≤ maxCollinear P ↔ ∃ L, IsLine L ∧ m ≤ pointsOn P L := by
-  let S : Set ℕ := {n | ∃ L, IsLine L ∧ n ≤ pointsOn P L}
-  have hb : BddAbove S := by
-    refine ⟨P.card, ?_⟩
-    rintro n ⟨L, -, hn⟩
-    exact hn.trans (Finset.card_filter_le _ _)
-  have he : S.Nonempty := by
-    obtain ⟨a,b,hab⟩ := exists_pair_ne ℝ²
-    exact ⟨0,_,Plane.isLine_join hab,Nat.zero_le _⟩
-  constructor
-  · intro hm
-    obtain ⟨L,hL,hc⟩ := Nat.sSup_mem he hb
-    exact ⟨L,hL,hm.trans hc⟩
-  · exact fun h => le_csSup hb h
-end OrchardTriple.Count
-end
-section
-open Finset Filter EuclideanGeometry OrchardTriple.Count
+open Finset Filter EuclideanGeometry
 section
 open scoped Classical Pointwise
 
 namespace OrchardTriple.Homogeneous
 open OrchardRoots
-abbrev V := ℝ × ℝ²
-def point (x : V) : ℝ² := x.1⁻¹ • x.2
-def represent (w : ℝ) (p : ℝ²) : V := (w,w • p)
+abbrev V := ℝ × (ℝ × ℝ)
+def point (x : V) : (ℝ × ℝ) := x.1⁻¹ • x.2
+def represent (w : ℝ) (p : (ℝ × ℝ)) : V := (w,w • p)
 section
-variable {a b c d : V} {s t : ℝ} {P : Finset ℝ²} {X : Finset V} {k : ℕ}
-theorem point_rep (hs : s ≠ 0) (p : ℝ²) : point (represent s p) = p := by
+variable {a b c d : V} {s t : ℝ} {P : Finset (ℝ × ℝ)} {X : Finset V} {k : ℕ}
+theorem point_rep (hs : s ≠ 0) (p : (ℝ × ℝ)) : point (represent s p) = p := by
   simp [point,represent,smul_smul,hs]
 theorem point_mem (ha : a.1 ≠ 0) (hb : b.1 ≠ 0) (hc : c.1 ≠ 0)
     (he : c = s • a + t • b) : point c ∈ line[ℝ,point a,point b] := by
@@ -30469,35 +27585,35 @@ theorem point_mem (ha : a.1 ≠ 0) (hb : b.1 ≠ 0) (hc : c.1 ≠ 0)
   have h₂ : (t*b.1/c.1)*b.1⁻¹ = c.1⁻¹*t := by field_simp
   rw [AffineMap.lineMap_apply_module,point,point,point,he₂,smul_add]
   simp only [smul_smul,h₁,h₂]
-structure Represents (P : Finset ℝ²) (X : Finset V) : Prop where
+structure Represents (P : Finset (ℝ × ℝ)) (X : Finset V) : Prop where
   regular : ∀ x ∈ X, x.1 ≠ 0
   hit : ∀ x ∈ X, point x ∈ P
   inj : Set.InjOn point ↑X
-theorem Represents.capped (h : Represents P X) (hk : maxCollinear P ≤ k) :
+theorem Represents.capped (h : Represents P X) (hk : Green69.AtMostOnLine k P) :
     Capped X (k+1) := by
   intro T ht p v hl
   rcases le_or_gt T.card 1 with hm | hm
   · omega
   obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp hm
   have inj := h.inj.mono (show (↑T : Set V) ⊆ ↑X from ht)
-  let L := line[ℝ, point i, point j]
-  have lineL : IsLine L := Plane.isLine_join (fun he => hij (inj hi hj he))
-  have hm : T.card ≤ pointsOn P L := by
-    refine card_le_card_of_injOn point ?_ inj
-    intro l hx
-    obtain ⟨a,ha⟩ := hl i hi
-    obtain ⟨b,hb⟩ := hl j hj
-    obtain ⟨c,hc⟩ := hl l hx
-    have ne : b ≠ a := fun e => hij (by rw [ha,hb,e])
-    let r := (c-a)/(b-a)
-    have hr : r*(b-a) = c-a := div_mul_cancel₀ _ (sub_ne_zero.mpr ne)
-    have he : l = (1-r) • i + r • j := by
-      rw [ha,hb,hc,show c = (1-r)*a+r*b by linarith]
-      module
-    exact mem_filter.mpr ⟨h.hit _ (ht hx),point_mem (h.regular _ (ht hi))
-      (h.regular _ (ht hj)) (h.regular _ (ht hx)) he⟩
-  exact ((le_maxCollinear_iff _ _).mpr ⟨L,lineL,hm⟩).trans (hk.trans (Nat.le_succ _))
-theorem rep_smul (t : ℝ) (s : ℝ) (p : ℝ²) :
+  rw [← card_image_of_injOn inj]
+  refine (Motion.capped_of_green hk (T.image point) (image_subset_iff.mpr
+    (fun _ hx => h.hit _ (ht hx))) (point i) (point j-point i) ?_).trans (Nat.le_succ _)
+  intro x mem
+  obtain ⟨l,hx,rfl⟩ := mem_image.mp mem
+  obtain ⟨a,ha⟩ := hl i hi
+  obtain ⟨b,hb⟩ := hl j hj
+  obtain ⟨c,hc⟩ := hl l hx
+  have ne : b ≠ a := fun e => hij (by rw [ha,hb,e])
+  let r := (c-a)/(b-a)
+  have hr : r*(b-a) = c-a := div_mul_cancel₀ _ (sub_ne_zero.mpr ne)
+  have he : l = (1-r) • i + r • j := by
+    rw [ha,hb,hc,show c = (1-r)*a+r*b by linarith]
+    module
+  have pm := point_mem (h.regular _ (ht hi)) (h.regular _ (ht hj)) (h.regular _ (ht hx)) he
+  obtain ⟨u,hu⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp pm
+  exact ⟨u,by rw [←hu,AffineMap.lineMap_apply,vsub_eq_sub,vadd_eq_add,add_comm]⟩
+theorem rep_smul (t : ℝ) (s : ℝ) (p : (ℝ × ℝ)) :
     t • represent s p = represent (t*s) p := by
   simp [represent,Prod.smul_mk,smul_smul]
 end
@@ -30505,10 +27621,10 @@ variable {ι : Type*} {x y z : ι → V} {E : Finset ι} {t u : ℝ} {k n : ℕ}
 def compatible (x y z : ι → V) (e : ι) (q : ℝ × ℝ) :=
   q.1 ≠ 0 ∧ x e + q.1 • y e = q.2 • z e
 theorem finite_coefficients (k : ℕ) (hδ : 0 < δ) (F : Finset (ℝ × ℝ)) :
-    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset ℝ²)
+    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset (ℝ × ℝ))
       (x y z : ι → V), (E.image x).card ≤ n → (E.image y).card ≤ n →
       (E.image z).card ≤ n → Represents P (E.image x) → Represents P (E.image y) →
-      maxCollinear P ≤ k →
+      Green69.AtMostOnLine k P →
       Set.InjOn (fun e => (x e,y e)) ↑E → (∀ e ∈ E, ∃ q ∈ F, compatible x y z e q) →
       (E.card:ℝ) < δ*(n:ℝ)^2 := by
   -- For each right-hand side, solve for x as one homothety of y.
@@ -30572,12 +27688,13 @@ open scoped Classical
 
 namespace OrchardTriple
 open Homogeneous FiniteRank
-def RepresentsLabels (L : Finset ℝ²) (m h : ℝ² → ℝ) :=
+def RepresentsLabels (L : Finset (ℝ × ℝ)) (m h : (ℝ × ℝ) → ℝ) :=
   ∃ x y z : V, ∀ i ∈ L, ∃ t : ℝ, t ≠ 0 ∧ represent t i = x + m i • y + h i • z
 section
 variable {F : Family} {k : ℕ} {a L δ : ℝ}
 structure FiniteRank.GraphPatch.Real (P : GraphPatch F L a) (k : ℕ) : Prop where
-  cap : maxCollinear F.points ≤ k
+  cap : Green69.AtMostOnLine k P.labels
+  marked : OrchardRoots.Motion.Marked P.labels F.centers F.mark
   projects : RepresentsLabels P.labels P.slope P.offset
 def FiniteRank.Patches.Real (S : Patches L a δ) (k : ℕ) :=
   ∀ n : ℕ, (S.patch n).Real k
@@ -30591,7 +27708,7 @@ variable {F : Family} {k : ℕ} {a L δ : ℝ} {S : Patches L a δ}
 structure Model (A : Site → Fin 3 → Label) (m : Label → ℝ) (k : ℕ) (R : Label → V) : Prop where
   regular : ∀ i, (R i).1 ≠ 0
   faithful : Function.Injective (point ∘ R)
-  bound : ∃ P : Finset ℝ², maxCollinear P ≤ k ∧ ∀ i, point (R i) ∈ P
+  bound : ∃ P : Finset (ℝ × ℝ), Green69.AtMostOnLine k P ∧ ∀ i, point (R i) ∈ P
   pairs : ∀ i j : Fin 3, i ≠ j → Function.Injective fun e => (A e i,A e j)
   linear : ∀ e r, R (A e r) =
     (1-weight A m e r) • R (A e 0) + weight A m e r • R (A e 1)
@@ -30655,20 +27772,20 @@ theorem Blowup.model [Fintype Site] [Fintype Label] (B : Blowup S A X m)
     unfold R f
     rw [rep_smul,
       point_rep (mul_ne_zero (hb' _) (hn _))]
-  refine ⟨R,fun i => mul_ne_zero (hb' _) (hn _),?_,⟨(S.fam n).points,(hr n).cap,?_⟩,
+  refine ⟨R,fun i => mul_ne_zero (hb' _) (hn _),?_,⟨(S.patch n).labels,(hr n).cap,?_⟩,
     fun _ _ he => B.unique_pair he,combo ht _ _ _ hb hm hh' hb''⟩
   · intro i j h
     apply hj
     exact (hp i).symm.trans (h.trans (hp j))
   · intro i
     rw [hp]
-    exact (S.patch n).subset (hl i)
+    exact hl i
 
 namespace Infinity
 def Exactly (A : Site → Fin 3 → Label) (y : Label → ℝ) (w : Fin 3) (e : Site) : Prop :=
   y (A e w) = 0 ∧ ∀ j, j ≠ w → y (A e j) ≠ 0
 def scaled (R : Label → V) (y : Label → ℝ) (a : Label) := (y a)⁻¹ • R a
-variable {E : Finset Site} {P : Finset ℝ²} {y : Label → ℝ} {w : Fin 3} {r : ℝ}
+variable {E : Finset Site} {P : Finset (ℝ × ℝ)} {y : Label → ℝ} {w : Fin 3} {r : ℝ}
 theorem scaled_point {i : Label} (hy : y i ≠ 0) : point (scaled R y i) = point (R i) :=
   by simp [point,scaled,smul_smul,hy]
 theorem scaled_inj (hR : Model A m k R) {i j : Label} (hi : y i ≠ 0) (hj : y j ≠ 0)
@@ -31188,359 +28305,267 @@ theorem shrink {A : Type*} (P : Finset A) (v : A → ℝ) {W : Set ℝ} (h : W �
   exact (hn.and (he.filter_mono nhdsWithin_le_nhds)).exists
 end RC.Net
 
-namespace OrchardRoots.Metric
-open Finset
+namespace OrchardRoots.Sections
+open Finset Motion Local
 open scoped Classical
-section
-open Matrix
-variable {E : Type} [Fintype E] [DecidableEq E]
-  {u v : E → ℝ} {B M : Matrix E E ℝ}
-open Module
-variable {α : Type} {A R X Y : Finset α} {f : α → E → ℝ} {m D n t J : ℕ}
-structure Budget (D : ℕ) (A : Finset α) (k : α → α → ℝ) : Prop where
-  symm : ∀ a b, k a b = k b a
-  diag : ∀ a ∈ A, k a a = 1
-  unit : ∀ a ∈ A, ∀ b ∈ A, (k a b)^2 ≤ 1
-  row : ∀ a ∈ A, ∑ b ∈ A, (k a b)^2 ≤ D
-end
-open Module
-variable {E G α ι : Type} [Fintype E] [Fintype G] {R : Finset ι} {A X : Finset α}
-  {x y z : ι → α} {f : α → E → ℝ} {g : α → G → ℝ} {n D J K : ℕ}
-variable {T U : Finset ι} {h k : α → α → ℝ} {p : α} {r s l : ι} {m C : ℕ}
-def strong (D : ℕ) (k : α → α → ℝ) (a b : α) : Prop :=
-  1 ≤ 2*(D:ℝ)*(k a b)^2
-def friends (D : ℕ) (A : Finset α) (k : α → α → ℝ) (a : α) :=
-  A.filter fun b => strong D k a b
-lemma Budget.friends (b : Budget D A k) {a : α} (ha : a ∈ A) :
-    (Metric.friends D A k a).card ≤ 2*D*D := by
-  let V := Metric.friends D A k a
-  have h := sum_le_sum (s := V) (f := fun _ => (1:ℝ))
-    (g := fun c => 2*(D:ℝ)*(k a c)^2) (fun c hc => (mem_filter.mp hc).2)
-  rw [sum_const,nsmul_eq_mul,mul_one,←mul_sum] at h
-  have p := sum_le_sum_of_subset_of_nonneg (show V ⊆ A from filter_subset ..)
-    (f := fun c => (k a c)^2) (fun _ _ _ => sq_nonneg _)
-  have t := h.trans (mul_le_mul_of_nonneg_left (p.trans (b.row a ha)) (by positivity))
-  exact_mod_cast t
-lemma Budget.flip (b : Budget D A k) {a c : α} (e : strong D k a c) : strong D k c a := by
-  unfold strong at *
-  rw [b.symm]
-  exact e
-def together (D : ℕ) (k h : α → α → ℝ) (x z : ι → α) (r s : ι) :=
-  strong D k (x r) (x s) ∧ strong D h (z r) (z s)
-def links (D : ℕ) (k h : α → α → ℝ) (x z : ι → α) (R : Finset ι) (r : ι) :=
-  R.filter fun s => together D k h x z r s
-variable {W Y Z B : Finset α} {P Q V : Finset ι}
-structure Unique (A : Finset α) (T : Finset ι) (x y z : ι → α) : Prop where
-  first : ∀ i ∈ T, x i ∈ A
-  middle : ∀ i ∈ T, y i ∈ A
-  last : ∀ i ∈ T, z i ∈ A
-  left : ∀ i ∈ T, ∀ j ∈ T, x i = x j → y i = y j → i = j
-  right : ∀ i ∈ T, ∀ j ∈ T, z i = z j → y i = y j → i = j
-  ends : ∀ i ∈ T, ∀ j ∈ T, x i = x j → z i = z j → i = j
-def pencil (T : Finset ι) (y : ι → α) (p : α) := T.filter fun a => y a = p
-def crowded (m D : ℕ) (k h : α → α → ℝ) (x y z : ι → α) (T : Finset ι) :=
-  T.filter fun i => m ≤ (links D k h x z (pencil T y (y i)) i).card
-abbrev Key (D : ℕ) := Fin (2*D*D + 1)
-abbrev Arrow (D : ℕ) := Key D × Key D
-lemma Budget.keys (b : Budget D A k) :
-    ∃ c : α → α → Key D, ∀ a ∈ A, Set.InjOn (c a) (Metric.friends D A k a) := by
-  have e (a : α) (ha : a ∈ A) :
-      ∃ d : α → Key D, Set.InjOn d (Metric.friends D A k a) := by
-    let W := Metric.friends D A k a
-    obtain ⟨t⟩ : Nonempty (↥W ↪ Key D) :=
-      Function.Embedding.nonempty_of_card_le (by simpa [W] using
-        (le_trans (b.friends ha) (Nat.le_succ _)))
-    refine ⟨fun p => if g : p ∈ W then t ⟨p,g⟩ else 0,?_⟩
-    intro p hp q hq eq
-    change p ∈ W at hp
-    change q ∈ W at hq
-    dsimp only at eq
-    rw [dif_pos hp,dif_pos hq] at eq
-    exact congrArg Subtype.val (t.injective eq)
-  choose! c p using e
-  exact ⟨c,p⟩
-theorem Budget.labels (b : Budget D A k) :
-    ∃ c : α → α → Arrow D, ∀ a ∈ A, ∀ b ∈ A, ∀ u ∈ A, ∀ v ∈ A,
-      strong D k a u → strong D k b v → c a u = c b v → (a = b ↔ u = v) := by
-  obtain ⟨f,s⟩ := b.keys
-  refine ⟨fun a u => (f a u,f u a),?_⟩
-  intro a ha d hd u hu v hv e t eq
-  obtain ⟨l,r⟩ := Prod.mk.inj eq
-  constructor
-  · rintro rfl
-    exact s a ha (mem_filter.mpr ⟨hu,e⟩) (mem_filter.mpr ⟨hv,t⟩) l
-  rintro rfl
-  exact s u hu (mem_filter.mpr ⟨ha,b.flip e⟩) (mem_filter.mpr ⟨hd,b.flip t⟩) r
-structure Aligned (T U : Finset ι) (x y z : ι → α) (w : Fin m → ι → ι) : Prop where
-  sub : U ⊆ T
-  mem : ∀ i, ∀ a ∈ U, w i a ∈ T
-  pivot : ∀ a ∈ U, ∀ i, y (w i a) = y a
-  diff : ∀ a ∈ U, Function.Injective (fun i => w i a)
-  fst : ∀ i, ∀ a ∈ U, ∀ b ∈ U, x a = x b ↔ x (w i a) = x (w i b)
-  snd : ∀ i, ∀ a ∈ U, ∀ b ∈ U, z a = z b ↔ z (w i a) = z (w i b)
-abbrev Palette (D m : ℕ) := Fin m → Arrow D × Arrow D
-lemma match_rows (b : Budget D X k) (c : Budget D Z h)
-    (a : ∀ i ∈ T, x i ∈ X) (e : ∀ i ∈ T, z i ∈ Z)
-    (np : 0 < n) (mass : n^2 ≤ C*(crowded m D k h x y z T).card) :
-    ∃ U ⊆ T, n^2 ≤ C * Fintype.card (Palette D m) * U.card ∧
-      ∃ w : Fin m → ι → ι, Aligned T U x y z w := by
-  let R := crowded m D k h x y z T
-  have rt : R ⊆ T := filter_subset ..
-  obtain ⟨r₀,_⟩ := Motion.dense_nonempty np mass
-  let _ : Nonempty ι := ⟨r₀⟩
-  let L (r : ι) := links D k h x z (pencil T y (y r)) r
-  have can (r) (hr : r ∈ R) : ∃ u : Fin m → ι, Function.Injective u ∧ ∀ j, u j ∈ L r := by
-    have t : m ≤ (L r).card := (mem_filter.mp hr).2
-    obtain ⟨i⟩ : Nonempty (Fin m ↪ ↥(L r)) :=
-      Function.Embedding.nonempty_of_card_le (by simpa using t)
-    exact ⟨fun j => i j,Subtype.val_injective.comp i.injective,fun j => (i j).property⟩
-  choose! g gg using can
-  let w (i : Fin m) (r : ι) := g r i
-  have ok (r) (hr : r ∈ R) (i) :
-      (w i r ∈ T ∧ y (w i r) = y r) ∧ together D k h x z r (w i r) := by
-    obtain ⟨hz,p⟩ := mem_filter.mp ((gg _ hr).2 i)
-    exact ⟨mem_filter.mp hz,p⟩
-  obtain ⟨u,hu⟩ := b.labels
-  obtain ⟨v,hv⟩ := c.labels
-  let col (r : ι) : Palette D m := fun i =>
-    (u (x r) (x (w i r)),v (z r) (z (w i r)))
-  obtain ⟨q,W,sub,size,same⟩ := Motion.color col np mass
-  refine ⟨W,sub.trans rt,size,w,sub.trans rt,fun i r hr => (ok r (sub hr) i).1.1,
-    fun r hr i => (ok r (sub hr) i).1.2,fun r hr => (gg _ (sub hr)).1,?_,?_⟩
-  · intro i r hr s hs
-    have p := ok r (sub hr) i
-    have t := ok s (sub hs) i
-    exact hu _ (a _ (rt (sub hr))) _ (a _ (rt (sub hs))) _ (a _ p.1.1) _ (a _ t.1.1)
-      p.2.1 t.2.1 (congrArg Prod.fst (congrFun ((same _ hr).trans (same _ hs).symm) i))
-  intro i r hr s hs
-  have p := ok r (sub hr) i
-  have t := ok s (sub hs) i
-  exact hv _ (e _ (rt (sub hr))) _ (e _ (rt (sub hs))) _ (e _ p.1.1) _ (e _ t.1.1)
-    p.2.2 t.2.2 (congrArg Prod.snd (congrFun ((same _ hr).trans (same _ hs).symm) i))
-end OrchardRoots.Metric
-
-namespace OrchardRoots.Cross
-open Motion Web Finset MvPolynomial
-open scoped Classical
-theorem aligned_sparse (ι : Type) [Fintype ι] (k C : ℕ)
-    (i j l : ι) (ij : i ≠ j) (il : i ≠ l) (jl : j ≠ l)
-    (hk : 0 < k) (hc : 0 < C) (m : k+3 ≤ Fintype.card ι) :
-    ∃ K N : ℕ, 0 < K ∧ ∀ {I : Type} {A : Finset P} {S : Finset I}
-      {x z : I → ι → P} {y : I → P} {s : I → ι → ℝ},
-      N ≤ A.card → Green69.AtMostOnLine k A → avoids A A.card K 3 →
-      Table A S x z y s → C*S.card < A.card^2 := by
-  obtain ⟨d,B,K,N,bp,kp,left⟩ := endpoint ι k (C*k) i j l ij il jl hk (by positivity) m
-  obtain ⟨d',B',K',N',_,kp',right⟩ := endpoint ι k B i j l ij il jl hk bp m
-  obtain ⟨J,M,_,finish⟩ := no_guides k (max d d') (B'*27) hk
-  refine ⟨max (max K K') J,max (max N N') M,by omega,?_⟩
-  intro I A S x z y s big cap av o
-  by_contra! mass
-  have h := capped_of_green cap
-  obtain ⟨U,us,le,rev⟩ := thin_reverse h o ij
-  have mU : A.card^2 ≤ C*k*U.card :=
-    mass.trans ((Nat.mul_le_mul_left _ le).trans_eq (mul_assoc ..).symm)
-  obtain ⟨F,df,V,vu,mV,r⟩ :=
-    left (by omega) le_rfl h (weaken av (by omega)) (o.sub us) mU
-  have hV := o.sub (vu.trans us)
-  have revV : ReverseUnique V z y :=
-    fun a ha b hb => rev a (vu ha) b (vu hb)
-  obtain ⟨G,dg,W,wv,mW,t⟩ :=
-    right (by omega) le_rfl h (weaken av (by omega)) (reverse_table hV revV) mV
-  have revW : ReverseUnique W z y :=
-    fun a ha b hb => revV a (wv ha) b (wv hb)
-  obtain ⟨T,tw,mt,L,planar,size,eq⟩ := slot_table cap (hV.sub wv) revW ij
-  have mL : A.card^2 ≤ B'*27*L.T.card := by
-    rw [size,mul_assoc]
-    exact mW.trans (Nat.mul_le_mul_left _ mt)
-  refine finish (by omega) planar (weaken av (by omega)) Subset.rfl mL
-    (df.trans (le_max_left ..)) (dg.trans (le_max_right ..)) ?_
-  intro u hu
-  rw [eq] at hu
-  obtain ⟨a,ha,rfl⟩ := mem_image.mp hu
-  exact ⟨r _ (wv (tw ha)),t _ (tw ha)⟩
-end OrchardRoots.Cross
-
-namespace OrchardRoots.Metric
-open Finset
-open scoped Classical
-open Motion Green69 OMA.R_Green69_green_69_R1_H2_R1
-variable {E G : Type} [Fintype E] [Fintype G] {A : Finset P} {T U : Finset Line}
-  {p : Marks} {f : P → E → ℝ} {g : P → G → ℝ} {n C D K m : ℕ}
-def slot (p : Marks) (i : Fin 3) (l : Line) := p l i
-lemma from_marked (o : Marked A T p) :
-    Unique A T (slot p 1) (slot p 0) (slot p 2) :=
-  ⟨fun _ h => ((o _ h).2.1 1).1,fun _ h => ((o _ h).2.1 0).1,
-    fun _ h => ((o _ h).2.1 2).1,
-    fun u hu v hv a b => marked_pair_unique o 0 u hu v hv b a,
-    marked_pair_unique o 2,marked_pair_unique o 1⟩
-lemma Aligned.slots {w : Fin m → Line → Line}
-    (d : Aligned T U (slot p 1) (slot p 0) (slot p 2) w) (i : Fin m) :
-    parallelLists T U p 0 (w i) := by
-  refine ⟨fun a ha => ⟨d.mem i a ha,d.pivot a ha i⟩,?_⟩
-  intro j a ha b hb
-  fin_cases j
-  · change slot p 0 _ = slot p 0 _ ↔ slot p 0 _ = slot p 0 _
-    rw [d.pivot a ha i,d.pivot b hb i]
-  · exact (d.fst i a ha b hb).symm
-  exact (d.snd i a ha b hb).symm
-end OrchardRoots.Metric
+variable {A : Finset P} {T U W : Finset Line} {p : Marks} {k : ℕ} {G : Curve}
+def markedZeros (p : Marks) (G : Curve) (l : Line) := ∀ j, value G (p l j) = 0
+def Selection (n : ℕ) (T : Finset Line) (p : Marks) (M : ℕ) : Prop :=
+  ∃ G : Curve, Irreducible G ∧ G.totalDegree = 3 ∧
+    ∃ U ⊆ T, n^2 ≤ M*U.card ∧ ∀ l ∈ U, markedZeros p G l
+lemma conic_sparse (hk : 0 < k) (cap : Green69.AtMostOnLine k A) (o : Marked A T p)
+    (u : U ⊆ T) (nz : G ≠ 0) (dg : G.totalDegree ≤ 2)
+    (hit : ∀ l ∈ U, markedZeros p G l) : U.card ≤ 2*k*A.card := by
+  by_contra! h
+  have high : 2*k < (role U p 0).card :=
+    Nat.lt_of_mul_lt_mul_right (h.trans_le (role_count o u 0))
+  have vanish : ∀ x ∈ role U p 0, value G x = 0 := by
+    intro x hx
+    obtain ⟨l,hl,rfl⟩ := mem_image.mp hx
+    exact hit l hl 0
+  have c := cap_subset (capped_of_green cap) (role_sub o u 0)
+  have irr := many_conic c hk nz dg vanish high
+  have lo : 2 ≤ G.totalDegree := by
+    by_contra! low
+    have := linear_bound c hk nz (by omega) vanish
+    omega
+  obtain ⟨l,hl⟩ := card_pos.mp ((Nat.zero_le _).trans_lt h)
+  let B := univ.image (p l)
+  have hi := intersections (B := B) irr lo o (u hl) (by
+    intro x hx
+    obtain ⟨i,_,rfl⟩ := mem_image.mp hx
+    exact ((o _ (u hl)).2.1 i).2) (by
+    intro x hx
+    obtain ⟨i,_,rfl⟩ := mem_image.mp hx
+    exact hit l hl i)
+  rw [show B = univ.image (p l) from rfl,card_image_of_injective _ (o _ (u hl)).1,
+    card_univ,Fintype.card_fin] at hi
+  omega
+lemma split_sparse (hk : 0 < k) (cap : Green69.AtMostOnLine k A) (o : Marked A T p)
+    (u : U ⊆ T) {L : Curve} (nz : L*G ≠ 0) (dl : L.totalDegree ≤ 1) (dg : G.totalDegree ≤ 2)
+    (hit : ∀ l ∈ U, markedZeros p (L*G) l) : U.card ≤ 5*k*A.card := by
+  let V (i : Fin 3) := U.filter fun l => value L (p l i) = 0
+  let W := U.filter (markedZeros p G)
+  have w : W.card ≤ 2*k*A.card := conic_sparse hk cap o ((filter_subset ..).trans u)
+    (right_ne_zero_of_mul nz) dg (fun _ hl => (mem_filter.mp hl).2)
+  have bound (i : Fin 3) : (V i).card ≤ k*A.card := by
+    have v : V i ⊆ T := (filter_subset ..).trans u
+    apply (role_count o v i).trans
+    apply Nat.mul_le_mul_right
+    apply linear_bound (cap_subset (capped_of_green cap) (role_sub o v i)) hk
+      (left_ne_zero_of_mul nz) dl
+    intro x hx
+    obtain ⟨l,hl,rfl⟩ := mem_image.mp hx
+    exact (mem_filter.mp hl).2
+  have sub : U ⊆ W ∪ univ.biUnion V := by
+    intro l hl
+    by_cases h : markedZeros p G l
+    · exact mem_union_left _ (mem_filter.mpr ⟨hl,h⟩)
+    obtain ⟨i,hi⟩ := not_forall.mp h
+    have z := hit l hl i
+    unfold value at z
+    rw [map_mul] at z
+    exact mem_union_right _ (mem_biUnion.mpr ⟨i,mem_univ _,mem_filter.mpr
+      ⟨hl,(mul_eq_zero.mp z).resolve_right hi⟩⟩)
+  have count := card_biUnion_le.trans (sum_le_sum (s := univ) fun i _ => bound i)
+  rw [sum_const,card_univ,Fintype.card_fin,smul_eq_mul] at count
+  exact ((card_le_card sub).trans (card_union_le ..)).trans
+    ((Nat.add_le_add w count).trans_eq (by ring))
+theorem true_cubic (hk : 0 < k) (cap : Green69.AtMostOnLine k A) (o : Marked A T p)
+    (u : U ⊆ T) (nz : G ≠ 0) (dg : G.totalDegree ≤ 3) (hit : ∀ l ∈ U, markedZeros p G l)
+    (big : 5*k*A.card < U.card) : Irreducible G ∧ G.totalDegree = 3 := by
+  have degree : G.totalDegree = 3 := by
+    by_contra h
+    have := conic_sparse hk cap o u nz (by omega) hit
+    linarith only [this,big,Nat.zero_le (k*A.card)]
+  refine ⟨⟨fun h => ?_,?_⟩,degree⟩
+  · have := (MvPolynomial.isUnit_iff_totalDegree_of_isReduced.mp h).2
+    omega
+  intro L R e
+  subst G
+  have nl := left_ne_zero_of_mul nz
+  have nr := right_ne_zero_of_mul nz
+  rw [MvPolynomial.totalDegree_mul_of_isDomain nl nr] at degree
+  by_cases a : L.totalDegree = 0
+  · exact .inl (const_unit nl a)
+  by_cases b : R.totalDegree = 0
+  · exact .inr (const_unit nr b)
+  exfalso
+  by_cases h : L.totalDegree ≤ 1
+  · exact big.not_ge (split_sparse hk cap o u nz h (by omega) hit)
+  rw [mul_comm] at nz hit
+  exact big.not_ge (split_sparse hk cap o u nz (by omega) (by omega) hit)
+end OrchardRoots.Sections
 
 namespace OrchardRoots.Net
-open Finset
+open Finset Motion Sections
 open scoped Classical
-section
-open OrchardRoots.Metric
-variable {α β ι : Type} {A : Finset α} {T U : Finset ι} {x y z : ι → α}
-    {b : α → β} {m D K M C n k B : ℕ}
-def weight (b : α → β) (x y : α) : ℝ := if b y = b x then 1 else 0
-def small (A : Finset α) (b : α → β) (D : ℕ) :=
-  ∀ a, (A.filter fun i => b i = a).card ≤ D
-lemma budget (h : small A b D) : Budget D A (weight b) := by
-  refine ⟨fun a c => ?_,fun a _ => ?_,fun a _ c _ => ?_,fun a _ => ?_⟩
-  · simp [weight,eq_comm]
-  · simp [weight]
-  · unfold weight
-    split <;> norm_num
-  simpa [weight,ite_pow,← sum_filter] using Nat.cast_le (α := ℝ) |>.mpr (h (b a))
-lemma strong_of (hd : 0 < D) {u v : α} (q : b u = b v) :
-    strong D (weight b) u v := by
-  have : (1:ℝ) ≤ D := by exact_mod_cast hd
-  rw [strong,weight,if_pos q.symm]
-  linarith
-def key (b : α → β) (x y z : ι → α) (i : ι) := (b (x i),b (y i),b (z i))
-def pin (b : α → β) (x y z : ι → α) (i : ι) := (b (x i),y i,b (z i))
-lemma pin_count (h : small A b D) (hy : ∀ i ∈ T, y i ∈ A) :
-    (T.image (pin b x y z)).card ≤ D*(T.image (key b x y z)).card := by
-  let g := fun p : β × α × β => (p.1,b p.2.1,p.2.2)
-  have he : (T.image (pin b x y z)).image g = T.image (key b x y z) := by
-    rw [image_image];rfl
-  rw [← he]
-  apply card_le_mul_card_image
-  intro a _
-  refine le_trans ?_ (h a.2.1)
-  apply card_le_card_of_injOn (fun p : β × α × β => p.2.1)
-  · intro p hp
-    obtain ⟨hu,rfl⟩ := mem_filter.mp hp
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp hu
-    exact mem_filter.mpr ⟨hy i hi,rfl⟩
-  intro u hu v hv eq
-  have e := (mem_filter.mp hu).2.trans (mem_filter.mp hv).2.symm
-  have h₁ := congrArg Prod.fst e
-  have h₂ := congrArg (fun z => z.2.2) e
-  exact Prod.ext h₁ (Prod.ext eq h₂)
-theorem bin_loss (h : small A b D) (hd : 0 < D) (hy : ∀ i ∈ T, y i ∈ A) :
-    T.card ≤ m * (D*(T.image (key b x y z)).card) +
-      (crowded m D (weight b) (weight b) x y z T).card := by
-  let V := crowded m D (weight b) (weight b) x y z T
-  let W := T \ V
-  have sub : W ⊆ T := sdiff_subset
-  have bound : W.card ≤ m*(W.image (pin b x y z)).card := by
-    apply card_le_mul_card_image
-    intro p hp
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp hp
-    obtain ⟨ht,hn⟩ := mem_sdiff.mp hi
-    have he : (links D (weight b) (weight b) x z (pencil T y (y i)) i).card < m :=
-      lt_of_not_ge (fun s => hn (mem_filter.mpr ⟨ht,s⟩))
-    refine le_trans (card_le_card ?_) he.le
-    intro j hj
-    obtain ⟨hw,q⟩ := mem_filter.mp hj
-    obtain ⟨e₁,e₂,e₃⟩ : b (x j) = b (x i) ∧ y j = y i ∧ b (z j) = b (z i) := by
-      simpa only [pin,Prod.mk.injEq] using q
-    exact mem_filter.mpr ⟨mem_filter.mpr ⟨sub hw,e₂⟩,strong_of hd e₁.symm,strong_of hd e₃.symm⟩
-  exact (card_le_card_sdiff_add_card (s := T) (t := V)).trans
-    (Nat.add_le_add_right (bound.trans (Nat.mul_le_mul_left _
-      ((card_le_card (image_mono _ sub)).trans (pin_count h hy)))) _)
-theorem bin_align (h : small A b D) (hd : 0 < D) (hT : Unique A T x y z)
-    (hn : 0 < n) (high : n^2 ≤ C*T.card)
-    (cost : 2*C*m*D*(T.image (key b x y z)).card ≤ n^2) :
-    ∃ U ⊆ T, n^2 ≤ 2*C*Fintype.card (Palette D m)*U.card ∧
-      ∃ w : Fin m → ι → ι, Aligned T U x y z w := by
-  refine match_rows (budget h) (budget h) hT.first hT.last hn ?_
-  have e := bin_loss (b := b) (m := m) (x := x) (z := z) h hd hT.middle
-  nlinarith only [Nat.mul_le_mul_left (2*C) e,cost,high]
-end
-open OrchardRoots.Metric Motion Sections
-open OrchardRoots.Web OrchardRoots.Cross
 open OMA.R_Green69_green_69_R1_H2_R1
-variable {A V W : Finset Motion.P} {T U E : Finset Motion.Line} {p : Marks}
-  {m D K L M C n k B R : ℕ} {β : Type} {b : Motion.P → β}
-def tags (p : Marks) (b : Motion.P → β) (T : Finset Motion.Line) :=
-  T.image (key b (slot p 1) (slot p 0) (slot p 2))
-theorem avoid_cost (k C D : ℕ) (kp : 0 < k) (cp : 0 < C) (dp : 0 < D) :
-    ∃ K N : ℕ, 0 < K ∧ ∀ {β : Type} {b : Motion.P → β} {A : Finset Motion.P}
-      {T : Finset Motion.Line} {p : Marks} {n : ℕ},
-    N ≤ A.card → A.card ≤ n → Green69.AtMostOnLine k A → Marked A T p →
-    n^2 ≤ C*T.card → small A b D → avoids A A.card K 3 →
-    n^2 < 2*C*(k+3)*D*(tags p b T).card := by
-  let L := 2*C*Fintype.card (Palette D (k+3))
-  let i : Fin (k+3) := 0
-  let j : Fin (k+3) := ⟨1,by omega⟩
-  let l : Fin (k+3) := ⟨2,by omega⟩
-  obtain ⟨K,N,pk,h⟩ := aligned_sparse (Fin (k+3)) k L i j l
-    (fun e => (by decide : (0:ℕ) ≠ 1) (congrArg Fin.val e))
-    (fun e => (by decide : (0:ℕ) ≠ 2) (congrArg Fin.val e))
-    (fun e => (by decide : (1:ℕ) ≠ 2) (congrArg Fin.val e)) kp
-    (by unfold L; exact Nat.mul_pos (by positivity) Fintype.card_pos) (by simp)
-  refine ⟨K,N+1,pk,?_⟩
-  intro β b A T p n big an cap o mass bins av
-  by_contra! cost
-  obtain ⟨U,ut,high,w,d⟩ := bin_align bins dp (from_marked o) (by omega : 0 < n)
-    mass (m := k+3) cost
-  obtain ⟨x,z,y,s,t⟩ := joins_to_table (0 : Fin (k+3)) o ut w d.slots d.diff
-  exact (h (by omega) cap av t).not_ge ((Nat.pow_le_pow_left an _).trans high)
+variable {A : Finset P} {T : Finset Line} {p : Marks} {m D C n : ℕ} {β : Type} {b : P → β}
+def small {α : Type} (A : Finset α) (b : α → β) (D : ℕ) :=
+  ∀ a, (A.filter fun i => b i = a).card ≤ D
+
+def tag (p : Marks) (b : P → β) (l : Line) := (b (p l 0), b (p l 1), b (p l 2))
+def tags (p : Marks) (b : P → β) (T : Finset Line) := T.image (tag p b)
+abbrev Palette (D m : ℕ) := (Fin 3 → Fin D) × (Fin m → Fin 3 → Fin D)
+
 theorem size_le (cp : 0 < C) (o : Marked A T p) (mass : n^2 ≤ C*T.card) :
     n ≤ C*A.card := by
-  have d := from_marked o
-  have count : T.card ≤ A.card^2 := by
-    rw [sq,←card_product]
-    apply card_le_card_of_injOn (fun i => (slot p 1 i,slot p 2 i))
-    · exact fun i hi => mem_product.mpr ⟨d.first i hi,d.last i hi⟩
-    intro i hi j hj eq
-    exact d.ends _ hi _ hj (Prod.mk.inj eq).1 (Prod.mk.inj eq).2
+  have count := (role_count o (Subset.refl T) 0).trans
+    (Nat.mul_le_mul_right _ (card_le_card (role_sub o (Subset.refl T) 0)))
   apply (Nat.pow_le_pow_iff_left (by decide : (2:ℕ) ≠ 0)).mp
-  rw [mul_pow]
+  rw [mul_pow,sq A.card]
   exact mass.trans (Nat.mul_le_mul (by nlinarith) count)
+
+/-- Give each point a local number within its bin. -/
+lemma numbering (h : small A b D) (dp : 0 < D) :
+    ∃ c : P → Fin D, ∀ x ∈ A, ∀ y ∈ A, c x = c y → (x = y ↔ b x = b y) := by
+  let V (t : β) := A.filter fun x => b x = t
+  have pick (t : β) : Nonempty (↥(V t) ↪ Fin D) :=
+    Function.Embedding.nonempty_of_card_le (by simpa using h t)
+  let g (t) := (pick t).some
+  let w (a : β) (x : P) := if h : x ∈ V a then g a ⟨x,h⟩ else ⟨0,dp⟩
+  refine ⟨fun x => w (b x) x,fun x hx y hy e => ⟨congrArg b,fun t => ?_⟩⟩
+  change w (b x) x = w (b y) y at e
+  rw [t] at e
+  unfold w at e
+  rw [dif_pos (show x ∈ V (b y) from mem_filter.mpr ⟨hx,t⟩),
+    dif_pos (show y ∈ V (b y) from mem_filter.mpr ⟨hy,rfl⟩)] at e
+  exact congrArg Subtype.val ((g _).injective e)
+
+/-- Keep the pivot fixed and choose m rows in the same three bins.
+A fixed pattern of local numbers makes all three equality relations
+independent of which row is read. -/
+theorem bin_align (h : small A b D) (dp : 0 < D) (o : Marked A T p)
+    (np : 0 < n) (mass : n^2 ≤ C*T.card) (cost : 2*C*m*D*(tags p b T).card ≤ n^2) :
+    ∃ U ⊆ T, n^2 ≤ 2*C*Fintype.card (Palette D m)*U.card ∧
+      ∃ w : Fin m → Line → Line, (∀ i, parallelLists T U p 0 (w i)) ∧
+        ∀ a ∈ U, Function.Injective (fun i => w i a) := by
+  let pin (l) := (p l 0, tag p b l)
+  have pins : (T.image pin).card ≤ D*(tags p b T).card := by
+    have e : (T.image pin).image Prod.snd = tags p b T := by rw [image_image]; rfl
+    rw [←e]
+    apply card_le_mul_card_image
+    intro u _
+    apply le_trans _ (h u.1)
+    apply card_le_card_of_injOn Prod.fst
+    · rintro a ha
+      obtain ⟨hs,rfl⟩ := mem_filter.mp ha
+      obtain ⟨i,hi,rfl⟩ := mem_image.mp hs
+      exact mem_filter.mpr ⟨((o i hi).2.1 0).1,rfl⟩
+    exact fun _ ha _ hb e => Prod.ext e ((mem_filter.mp ha).2.trans (mem_filter.mp hb).2.symm)
+  let V (l) := T.filter fun j => pin j = pin l
+  let R := T.filter fun l => m ≤ (V l).card
+  have rt : R ⊆ T := filter_subset ..
+  have good : n^2 ≤ 2*C*R.card := by
+    have low : (T \ R).card ≤ m*(D*(tags p b T).card) := by
+      refine (card_le_mul_card_image (T \ R) (f := pin) m ?_).trans
+        (Nat.mul_le_mul_left m ((card_le_card (image_mono pin sdiff_subset)).trans pins))
+      intro u hu
+      obtain ⟨l,hl,rfl⟩ := mem_image.mp hu
+      obtain ⟨ht,hn⟩ := mem_sdiff.mp hl
+      apply le_trans (card_le_card (filter_subset_filter _ (show T \ R ⊆ T from sdiff_subset)))
+      exact (lt_of_not_ge (fun e => hn (mem_filter.mpr ⟨ht,e⟩))).le
+    have num := card_le_card_sdiff_add_card (s:=T) (t:=R)
+    linarith only [Nat.mul_le_mul_left (2*C) (num.trans (Nat.add_le_add_right low _)),cost,mass]
+  have can (l) (hl : l ∈ R) : ∃ w : Fin m → Line, Function.Injective w ∧ ∀ i, w i ∈ V l := by
+    obtain ⟨e⟩ : Nonempty (Fin m ↪ ↥(V l)) :=
+      Function.Embedding.nonempty_of_card_le (by simpa using (mem_filter.mp hl).2)
+    exact ⟨fun i => e i,Subtype.val_injective.comp e.injective,fun i => (e i).property⟩
+  choose! w hw using can
+  obtain ⟨c,num⟩ := numbering h dp
+  let col (l : Line) : Palette D m := (c ∘ p l,fun i => c ∘ p (w l i))
+  obtain ⟨_,U,u,sz,e⟩ := Motion.color col np good
+  refine ⟨U,u.trans rt,sz,fun i l => w l i,fun i => ?_,fun l a => (hw l (u a)).1⟩
+  have row (l) (a : l ∈ U) : w l i ∈ T ∧ pin (w l i) = pin l :=
+    mem_filter.mp ((hw l (u a)).2 i)
+  refine ⟨fun l hl => ⟨(row l hl).1,congrArg Prod.fst (row l hl).2⟩,?_⟩
+  intro j l hl r hr
+  have eq := (e _ hl).trans (e _ hr).symm
+  have same (a) (ha : a ∈ U) : b (p (w a i) j) = b (p a j) := by
+    have z := congrArg Prod.snd (row a ha).2
+    change tag p b (w a i) = tag p b a at z
+    simp only [tag,Prod.mk.injEq] at z
+    fin_cases j
+    · exact z.1
+    · exact z.2.1
+    exact z.2.2
+  exact (num _ ((o _ (row l hl).1).2.1 j).1 _ ((o _ (row r hr).1).2.1 j).1
+      (congrFun (congrFun (congrArg Prod.snd eq) i) j)).trans
+    ((by rw [same l hl,same r hr] : b (p (w l i) j) = b (p (w r i) j) ↔ b (p l j) = b (p r j)).trans
+      (num _ ((o _ (rt (u hl))).2.1 j).1 _ ((o _ (rt (u hr))).2.1 j).1
+        (congrFun (congrArg Prod.fst eq) j)).symm)
+
+open OrchardRoots.Local
 theorem bin_loaded (k C D : ℕ) (kp : 0 < k) (cp : 0 < C) (dp : 0 < D) :
     ∃ M N : ℕ, 0 < M ∧ ∀ {β : Type} {b : Motion.P → β} {A : Finset Motion.P}
       {T : Finset Motion.Line} {p : Marks} {n : ℕ},
     N ≤ n → A.card ≤ n → Green69.AtMostOnLine k A → Marked A T p →
     n^2 ≤ C*T.card → small A b D →
-    2*(C^2*(2*C))*(k+3)*D*(tags p b T).card ≤ n^2 →
-    ∃ G : Curve, Irreducible G ∧ G.totalDegree = 3 ∧
-      ∃ U ⊆ T, n^2 ≤ M*U.card ∧ ∀ l ∈ U, Contains A G l := by
-  let R := C^2*(2*C)
-  have rp : 0 < R := by unfold R;positivity
-  obtain ⟨K,N,pk,h⟩ := avoid_cost k R D kp rp dp
-  obtain ⟨M,L,pm,alt⟩ := Sections.alternatives k C K 3 kp cp pk
-  refine ⟨C^2*M,C*(L+2*C*N),by positivity,?_⟩
+    2*C*(k+3)*D*(tags p b T).card ≤ n^2 → Selection n T p M := by
+  let : NeZero D := ⟨dp.ne'⟩
+  let L := 2*C*Fintype.card (Palette D (k+3))
+  let i : Fin (k+3) := 0
+  let j : Fin (k+3) := ⟨1,by omega⟩
+  let l : Fin (k+3) := ⟨2,by omega⟩
+  obtain ⟨K,N,pk,force⟩ := aligned_slot (Fin (k+3)) k L i j l
+    (fun e => (by decide : (0:ℕ) ≠ 1) (congrArg Fin.val e))
+    (fun e => (by decide : (0:ℕ) ≠ 2) (congrArg Fin.val e))
+    (fun e => (by decide : (1:ℕ) ≠ 2) (congrArg Fin.val e)) kp
+    (by unfold L; exact Nat.mul_pos (by positivity) Fintype.card_pos) (by simp)
+  obtain ⟨R,M,rp,few⟩ := few_cubes kp K pk
+  refine ⟨C^2*R,C*(N+M+R*(5*k)+1),by positivity,?_⟩
   intro β b A T p n big an cap o mass bins cost
-  have smallA := size_le cp o mass
-  have lower := Nat.le_of_mul_le_mul_left (big.trans smallA) cp
-  have up := Nat.pow_le_pow_left smallA 2
-  rw [mul_pow] at up
-  rcases alt (by omega) cap o ((Nat.pow_le_pow_left an 2).trans mass) with
-    ⟨G,i,d,U,ut,count,c⟩ | ⟨V,va,W,wt,core,av⟩
-  · refine ⟨G,i,d,U,ut,?_,c⟩
-    rw [mul_assoc]
-    exact up.trans (Nat.mul_le_mul_left _ count)
-  have low : N ≤ V.card :=
-    Nat.le_of_mul_le_mul_left (le_trans (by omega : 2*C*N ≤ A.card) core.size) (by positivity)
-  have bound : n^2 ≤ R*W.card :=
-    (up.trans (Nat.mul_le_mul_left _ core.count)).trans_eq (mul_assoc _ _ _).symm
-  have sub : small V b D := fun a =>
-    (card_le_card (filter_subset_filter _ va)).trans (bins a)
-  have lost := h low ((card_le_card va).trans an) (fun _ ht => cap _ (ht.trans va))
-    core.good bound sub av
-  exfalso
-  exact lost.not_ge ((Nat.mul_le_mul_left _
-    (card_le_card (image_mono _ wt))).trans cost)
+  have sm := size_le cp o mass
+  have low := Nat.le_of_mul_le_mul_left (big.trans sm) cp
+  obtain ⟨U,ut,high,w,d,apart⟩ := bin_align bins dp o
+    (lt_of_lt_of_le (by omega : 0 < A.card) an) mass (m := k+3) cost
+  obtain ⟨s,t⟩ := marked_table i o ut w d apart
+  obtain ⟨J,g,subJ,mJ⟩ := force (by omega) cap t ((Nat.pow_le_pow_left an 2).trans high)
+  have seen : J.T ⊆ T.image (observed p) := by
+    refine subJ.trans (image_subset_iff.mpr ?_)
+    intro a ha
+    refine mem_image.mpr ⟨w i a,((d i).1 a ha).1,?_⟩
+    change (p (w i a) 1,p (w i a) 0,p (w i a) 2) = (p (w i a) 1,p a 0,p (w i a) 2)
+    rw [((d i).1 a ha).2]
+  have rich : ¬Rare (T.image (observed p)) A.card R :=
+    fun h => mJ.not_gt (few (by omega) g (h.mono seen le_rfl))
+  unfold Rare at rich
+  push Not at rich
+  obtain ⟨G,nz,dg,c⟩ := rich
+  let V := T.filter (markedZeros p G)
+  have bound : A.card^2 < R*V.card := by
+    apply c.trans_le
+    apply Nat.mul_le_mul_left
+    apply le_trans _ (card_image_le (s := V) (f := observed p))
+    apply card_le_card
+    intro x hx
+    obtain ⟨hx,h⟩ := mem_filter.mp hx
+    obtain ⟨e,he,rfl⟩ := mem_image.mp hx
+    refine mem_image_of_mem _ (mem_filter.mpr ⟨he,?_⟩)
+    intro r
+    fin_cases r
+    · exact h.2.1
+    · exact h.1
+    · exact h.2.2
+  have large : 5*k*A.card < V.card := by
+    apply Nat.lt_of_mul_lt_mul_left (a := R)
+    apply lt_of_le_of_lt _ bound
+    rw [←mul_assoc,sq]
+    exact Nat.mul_le_mul_right _ (by omega)
+  have van : ∀ l ∈ V, markedZeros p G l := fun _ h => (mem_filter.mp h).2
+  obtain ⟨irr,deg⟩ := true_cubic kp cap o (filter_subset ..) nz dg van large
+  refine ⟨G,irr,deg,V,filter_subset ..,?_,van⟩
+  rw [mul_assoc]
+  exact (Nat.pow_le_pow_left sm _).trans ((mul_pow ..).le.trans (Nat.mul_le_mul_left _ bound.le))
+
 end OrchardRoots.Net
 section
 open Finset
 open scoped Classical
 
 namespace OrchardRoots.Net
-open OrchardRoots.Metric Motion Sections OrchardRoots.Web OrchardRoots.Cross
+open Motion Sections OrchardRoots.Web OrchardRoots.Cross
 open OMA.R_Green69_green_69_R1_H2_R1
 variable {A V W : Finset Motion.P} {T U E : Finset Motion.Line} {p : Marks}
   {m D K L M C n k B R b : ℕ} {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -31566,18 +28591,13 @@ theorem code_of_bound (d : RC.Net.Packing F (4*b) K) (hd : 2 ≤ D)
       D^2*(tags p u T).card ≤ (3*K^3+1)*n^2 := by
   have e (i : Fin 3) (l) (hl : l ∈ T) : v (p l i) ∈ A.image v :=
     mem_image_of_mem _ ((o l hl).2.1 i).1
-  let r := fun x y z => q y x z
-  have he : RC.Net.Bound r b := by
-    intro x y z x' y' z' h h'
-    obtain ⟨s,t,u⟩ := hq _ _ _ _ _ _ h h'
-    exact ⟨by rwa [add_comm],by rwa [add_comm],by rwa [add_comm]⟩
   obtain ⟨c,hc,t⟩ := RC.Net.partition d hd dn (A.image v) id
     (Function.injective_id.injOn) (card_image_le.trans an) T
-    (fun l => v (p l 1)) (fun l => v (p l 0)) (fun l => v (p l 2)) (e 1) (e 0) (e 2) he hh
+    (fun l => v (p l 0)) (fun l => v (p l 1)) (fun l => v (p l 2)) (e 0) (e 1) (e 2) hq hh
   refine ⟨c ∘ v,small_comp hv ?_,?_⟩
   · intro a
     convert hc a using 3
-  unfold tags key slot
+  unfold tags tag
   simp only [Function.comp_apply]
   convert t using 4
 theorem compression (h : D^2 * L ≤ B*n^2) (d : R*B ≤ D) (p : 0 < D) :
@@ -31595,10 +28615,9 @@ theorem secants (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [ProperSpa
     N ≤ n → A.card ≤ n → Green69.AtMostOnLine k A → Marked A T p →
     n^2 ≤ C*T.card → small A v M → RC.Net.Bound q b →
     (∀ l ∈ T, q (v (p l 0)) (v (p l 1)) (v (p l 2))) →
-    ∃ G : Curve, Irreducible G ∧ G.totalDegree = 3 ∧
-      ∃ U ⊆ T, n^2 ≤ L*U.card ∧ ∀ l ∈ U, Contains A G l := by
+    Selection n T p L := by
   obtain ⟨K,hK⟩ := RC.Net.packing F (show 0 ≤ (4:ℝ)*b by positivity)
-  let R := 2*(C^2*(2*C))*(k+3)*(M+1)
+  let R := 2*C*(k+3)*(M+1)
   let D := R*(3*K^3+1)+2
   have dp : 0 < D := by unfold D;omega
   obtain ⟨L,N,lp,h⟩ := bin_loaded k C ((M+1)*D) kp cp (by positivity)
@@ -31608,7 +28627,7 @@ theorem secants (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [ProperSpa
   obtain ⟨u,g,c⟩ := code_of_bound hK (by unfold D;omega : 2 ≤ D)
     ((le_max_right _ _).trans big) an o hv' hq hh
   apply h ((le_max_left _ _).trans big) an cap o mass g
-  rw [←mul_assoc (2*(C^2*(2*C))*(k+3))]
+  rw [←mul_assoc (2*C*(k+3))]
   exact compression c (by unfold D;omega : R*(3*K^3+1) ≤ D) dp
 end OrchardRoots.Net
 end
@@ -31716,65 +28735,6 @@ theorem exceptional {A : Finset Plane} {p : L → Plane} {w f : L → ℝ}
   exact recenter (s := s i) (p := f ∘ r i)
     (x := f (r i d)) (y := f (r i e)) (h₃ i h) a b c hn'
 end OrchardRoots.Spatial.Shadow
-section
-open Finset EuclideanGeometry
-open scoped Classical
-
-namespace OrchardTriple
-def xy : ℝ² ≃ₗ[ℝ] (ℝ × ℝ) where
-  toFun v := (v 0,v 1)
-  invFun v := WithLp.toLp 2 ![v.1,v.2]
-  left_inv _ := Plane.point_eq rfl rfl
-  right_inv _ := rfl
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-lemma image_collinear {X Y : Type} [AddCommGroup X] [AddCommGroup Y]
-    [Module ℝ X] [Module ℝ Y] [DecidableEq Y] {P : Finset X} (f : X ≃ₗ[ℝ] Y)
-    (h : Collinear ℝ (P : Set X)) : Collinear ℝ (↑(P.image f) : Set Y) := by
-  rw [collinear_iff_exists_forall_eq_smul_vadd] at h ⊢
-  obtain ⟨a,v,hv⟩ := h
-  refine ⟨f a,f v,?_⟩
-  intro x hx
-  obtain ⟨y,hy,rfl⟩ := mem_image.mp hx
-  obtain ⟨t,ht⟩ := hv y hy
-  refine ⟨t,?_⟩
-  rw [ht,vadd_eq_add,vadd_eq_add,map_add,map_smul]
-open OrchardTriple.Count
-set_option maxHeartbeats 230000 in
-theorem bound_of_cap {P : Finset ℝ²} {k : ℕ} (h : Green69.AtMostOnLine k (P.image xy)) :
-    maxCollinear P ≤ k := by
-  obtain ⟨L,hL,u⟩ := (le_maxCollinear_iff P _).mp (le_refl _)
-  let T := P.filter (· ∈ L)
-  have s : T ⊆ P := filter_subset ..
-  have col : Collinear ℝ (T : Set ℝ²) :=
-    (Plane.collinear hL).subset (fun _ hx => (mem_filter.mp hx).2)
-  have a := h _ (image_mono xy s) (image_collinear xy col)
-  rw [card_image_of_injective _ xy.injective] at a
-  exact u.trans a
-set_option maxHeartbeats 230000 in
-theorem cap_of_bound {P : Finset ℝ²} {k : ℕ} (h : maxCollinear P ≤ k) :
-    Green69.AtMostOnLine (k+1) (P.image xy) := by
-  intro S sub hc
-  let T := S.image xy.symm
-  have tcard : T.card = S.card := card_image_of_injective _ xy.symm.injective
-  rw [←tcard]
-  have col : Collinear ℝ (T : Set ℝ²) := image_collinear xy.symm hc
-  have st : T ⊆ P := by
-    intro v hv
-    obtain ⟨u,hu,rfl⟩ := mem_image.mp hv
-    obtain ⟨p,hp,rfl⟩ := mem_image.mp (sub hu)
-    rwa [LinearEquiv.symm_apply_apply]
-  rcases le_or_gt T.card 1 with lt|lt
-  · omega
-  obtain ⟨a,ha,b,hb,ne⟩ := one_lt_card.mp lt
-  have hi : T.card ≤ pointsOn P line[ℝ,a,b] := by
-    apply card_le_card
-    intro x hx
-    exact mem_filter.mpr ⟨st hx,col.mem_affineSpan_of_mem_of_ne ha hb hx ne⟩
-  exact ((le_maxCollinear_iff P T.card).mpr ⟨_,Plane.isLine_join ne,hi⟩).trans
-    (h.trans (Nat.le_succ _))
-end OrchardTriple
-end
 open Finset EuclideanGeometry Filter
 open scoped Classical
 
@@ -31798,23 +28758,20 @@ theorem one_role (k : ℕ) {δ : ℝ} (hd : 0 < δ) :
   intro Site Label _ E A m R y w hc hR ht hy he
   obtain ⟨P,hP,hp⟩ := hR.bound
   obtain ⟨a,b,ha,hb,hw⟩ := sides w
-  let f := fun i => xy (point (R i))
+  let f := point ∘ R
   let X := Finset.univ.image f
   have cap : OrchardRoots.Capped X (k+1) := by
-    have inc : X ⊆ P.image xy := by
-      intro u hu
-      obtain ⟨i,_,rfl⟩ := mem_image.mp hu
-      exact mem_image_of_mem xy (hp i)
-    exact fun T h => OrchardRoots.Motion.capped_of_green (cap_of_bound hP) T (h.trans inc)
+    have inc : X ⊆ P := image_subset_iff.mpr (fun i _ => hp i)
+    exact fun T h p u e => Nat.le_succ_of_le
+      (OrchardRoots.Motion.capped_of_green hP T (h.trans inc) p u e)
   have px : X.card ≤ n := card_image_le.trans (by rwa [card_univ])
-  have inj : Function.Injective f := xy.injective.comp hR.faithful
+  have inj : Function.Injective f := hR.faithful
   have label (l) : f l ∈ X := mem_image_of_mem _ (mem_univ _)
   have t (e : Site) (_ : e ∈ E) : Function.Injective (weight A m e) := by
     intro i j h
     have ne := sub_ne_zero.mpr ((ht e).ne (by decide : (1 : Fin 3) ≠ 0))
     exact ht e (sub_left_inj.mp ((div_left_inj' ne).mp h))
-  have eq (l) : (R l).1 • f l = xy (R l).2 := by
-    rw [show f l = xy (point (R l)) from rfl,point,←map_smul,smul_inv_smul₀ (hR.regular l)]
+  have eq (l) : (R l).1 • f l = (R l).2 := smul_inv_smul₀ (hR.regular l) _
   have few : C*E.card < n^2 := by
     refine Shadow.exceptional (A := X) (p := f) (r := A) (s := weight A m)
       (a := a) (b := w) (c := b) (d := 0) (e := 1) (f := y)
@@ -31823,8 +28780,8 @@ theorem one_role (k : ℕ) {δ : ℝ} (hd : 0 < δ) :
     · intro i _ j
       exact congrArg Prod.fst (hR.linear i j)
     · intro i _ j
-      rw [eq,eq,eq,hR.linear i j,Prod.snd_add,map_add]
-      exact congrArg₂ (· + ·) (xy.map_smul _ (R (A i 0)).2) (xy.map_smul _ (R (A i 1)).2)
+      rw [eq,eq,eq]
+      exact congrArg Prod.snd (hR.linear i j)
     · intro i _ j
       rw [weight_eq ht hy i j]
       ring
@@ -32166,14 +29123,8 @@ open OrchardRoots.Motion (Line Marks Curve value Marked)
 variable {L a δ : ℝ} {S : Patches L a δ} {F : Family} {R : GraphPatch F L a}
     {B : Rooted S} {D : S.Data} {G : Schedule D.tests}
     {P : B.Physical D} {A : Cut P G} {w : View} {k : ℕ}
-structure Ledger (F : Family) where
-  id : ℝ² → Line
-  p : Marks
-  distinct : Set.InjOn id ↑F.centers
-  chosen : ∀ z ∈ F.centers, ∀ r, p (id z) r = xy (port F r z)
-  rows : Marked (F.points.image xy) (F.centers.image id) p
-def hits (F : Family) (q : Curve) (z : ℝ²) : Prop :=
-  ∀ i, value q (xy (port F i z)) = 0
+def hits (F : Family) (q : Curve) (z : SupportLine) : Prop :=
+  ∀ i, value q ((port F i z)) = 0
 def tally (R : GraphPatch F L a) (c : Index) (r : ℕ) (q : Curve) :=
   (F.centers.filter fun z => R.siteIndex z ∈ box c r ∧ hits F q z).card
 def Escapes (S : Patches L a δ) : Prop :=
@@ -32183,25 +29134,23 @@ def Escapes (S : Patches L a δ) : Prop :=
 
 namespace Sweep.Cut
 variable (A : Cut P G) (w : View)
-def source (n : ℕ) (i : A.keep w) := xy (B.labelSeq i.val n)
+def source (n : ℕ) (i : A.keep w) := B.labelSeq i.val n
 def orig (n : ℕ) (e : A.marks w) := B.z e.val n
 theorem original_site (e : A.marks w) (n) : A.orig w n e ∈ (S.fam n).centers :=
   B.z_mem e.val n
-theorem original_label (i : A.keep w) (n) : A.source w n i ∈ (S.fam n).points.image xy :=
-  mem_image_of_mem _ ((S.patch n).subset (B.label_mem i.val n))
 theorem labels_exact :
     ∀ᶠ n in U, Function.Injective (A.source w n) := by
   have h (i j : A.keep w) : ∀ᶠ n in U, A.source w n i = A.source w n j → i = j := by
     by_cases h : i = j
     · exact .of_forall fun _ _ => h
     exact (B.label_distinct (fun he => h (Subtype.ext he))).mono fun _ ht e =>
-      False.elim (ht (xy.injective e))
+      False.elim (ht e)
   filter_upwards [eventually_all.mpr fun i => eventually_all.mpr (h i)] with n hn
   exact fun _ _ => hn _ _
 theorem locations_exact :
     ∀ᶠ n in U, Function.Injective (A.orig w n) ∧ ∀ e : A.marks w,
       B.base n + e.val.val = (S.patch n).siteIndex (A.orig w n e) ∧
-      ∀ j, xy (port (S.fam n) j (A.orig w n e)) = A.source w n (A.role w e j) := by
+      ∀ j, (port (S.fam n) j (A.orig w n e)) = A.source w n (A.role w e j) := by
   have hh (e : A.marks w) := (B.record e.val).and
     (eventually_all.mpr fun i => B.label_realized (e.val,i))
   filter_upwards [eventually_all.mpr hh] with n hn
@@ -32212,7 +29161,7 @@ theorem locations_exact :
     change B.z x.val n = B.z y.val n at h
     rw [h,←hy] at hx
     exact Subtype.ext (Subtype.ext (add_left_cancel hx))
-  exact fun e => ⟨(hn e).1,fun j => congrArg xy ((hn e).2 j)⟩
+  exact fun e => hn e
 end Sweep.Cut
 end OrchardTriple.FiniteRank
 end
@@ -32237,7 +29186,7 @@ lemma tile_card (m : ℕ) (j : Index) : (tile m j).card = m^2 := by
   have aux (x : ℤ) : (interval m x).card = m := by
     rw [interval,Int.card_Ico,add_mul,one_mul,add_sub_cancel_left,Int.toNat_natCast]
   rw [tile,card_product,aux,aux,sq]
-lemma coarse (m : ℕ) (i : Index) : key 16 (key m i) = key (16*m) i := by
+lemma coarse (m : ℕ) (i : Index) : key 8 (key m i) = key (8*m) i := by
   simp only [key,Int.natCast_mul,Int.ediv_ediv_of_nonneg (Int.natCast_nonneg m),
     mul_comm (m:ℤ)]
 def radius (a m n : ℕ) := a*n/m+1
@@ -32261,11 +29210,6 @@ lemma limit (mp : 0 < m) {x : ℤ} (lo : -((a*n:ℕ):ℤ) ≤ x)
     omega
   have v := (Int.ediv_lt_iff_lt_mul pos).mpr (hi.trans_lt ht)
   exact v.le
-lemma within (mp : 0 < m) (h : i ∈ box 0 (a*n)) :
-    key m i ∈ box 0 (radius a m n) := by
-  rw [mem_box] at h ⊢
-  simp only [Prod.fst_zero,Prod.snd_zero,zero_sub,zero_add] at h ⊢
-  exact ⟨limit mp h.1.1 h.1.2,limit mp h.2.1 h.2.2⟩
 lemma shift (mp : 0 < m) {x y : ℤ} (h : x ≤ y + ((a*m:ℕ):ℤ)) :
     x/m ≤ y/(m:ℤ)+(a:ℤ) := by
   have pos : (0:ℤ) < m := by exact_mod_cast mp
@@ -32284,7 +29228,7 @@ open Tiling
 namespace GraphPatch
 variable {F : Family} {L a : ℝ} {m n K B : ℕ} {i j : Index}
     (R : GraphPatch F L a)
-def stamp (m : ℕ) (z : ℝ²) := key m (R.siteIndex z)
+def stamp (m : ℕ) (z : SupportLine) := key m (R.siteIndex z)
 def tag (m : ℕ) (f : Flag F) := R.stamp m f.1
 def band (m : ℕ) (f : Flag F) := ⌊R.credit f / m⌋
 def bands (m : ℕ) : Finset ℤ :=
@@ -32332,13 +29276,13 @@ lemma close_tags {f g : Flag F} (mp : 0 < m) (hl : label f = label g)
       gap_triangle (lattice h p) (R.flagRank f) (R.flagRank g),
       gap_triangle (lattice h p) (R.flagRank g) (lattice h q)]
   exact Tiling.near mp (box_mono (slack h hh mp) (mem_box_of_gap hh dist))
-def witness (m : ℕ) (i : ℝ²) (j : Index) : Prop :=
+def witness (m : ℕ) (i : (ℝ × ℝ)) (j : Index) : Prop :=
   ∃ f : Flag F, label f = i ∧ R.tag m f = j
-def stations (m : ℕ) (b : ℤ) (i : ℝ²) :=
+def stations (m : ℕ) (b : ℤ) (i : (ℝ × ℝ)) :=
   (univ.filter (fun f : Flag F => label f = i ∧ R.band m f = b)).image (R.tag m)
 def places (L a : ℝ) := (2*breadth L a+1)^2
 def rate (L a : ℝ) := places L a * (2*cap L+3)
-lemma stations_le (mp : 0 < m) (b : ℤ) (i : ℝ²) :
+lemma stations_le (mp : 0 < m) (b : ℤ) (i : (ℝ × ℝ)) :
     (R.stations m b i).card ≤ places L a := by
   rcases (R.stations m b i).eq_empty_or_nonempty with h|⟨p,hp⟩
   · simp [h]
@@ -32350,7 +29294,7 @@ lemma stations_le (mp : 0 < m) (b : ℤ) (i : ℝ²) :
   obtain ⟨g,hg,rfl⟩ := mem_image.mp hq
   obtain ⟨k₁,k₂⟩ := (mem_filter.mp hg).2
   exact R.close_tags mp (h₁.trans k₁.symm) (h₂.trans k₂.symm)
-lemma visited (mp : 0 < m) (mn : m ≤ R.labels.card) (V : Finset Index) (i : ℝ²) :
+lemma visited (mp : 0 < m) (mn : m ≤ R.labels.card) (V : Finset Index) (i : (ℝ × ℝ)) :
     m*(V.filter (R.witness m i)).card ≤ rate L a*R.labels.card := by
   have hc : V.filter (R.witness m i) ⊆ (R.bands m).biUnion (fun b => R.stations m b i) := by
     intro p hp
@@ -32363,14 +29307,14 @@ lemma visited (mp : 0 < m) (mn : m ≤ R.labels.card) (V : Finset Index) (i : �
   rw [←mul_assoc,mul_comm _ (places L a),rate,mul_assoc (places L a)]
   exact Nat.mul_le_mul_left _ (R.bands_card mn)
 def pool (m : ℕ) (j : Index) :=
-  (R.labels.filter fun i => R.witness m i j).image xy
+  R.labels.filter fun i => R.witness m i j
 lemma incidence {I J : Type} (A : Finset I) (V : Finset J) (r : I → J → Prop) :
     (∑ j ∈ V, (A.filter fun i => r i j).card) = ∑ i ∈ A, (V.filter (r i)).card := by
   simp only [Finset.card_filter]
   rw [sum_comm]
 lemma pool_le (mp : 0 < m) (mn : m ≤ R.labels.card) (V : Finset Index) :
     m*(∑ j ∈ V, (R.pool m j).card) ≤ rate L a * R.labels.card^2 := by
-  simp only [pool,card_image_of_injective _ xy.injective]
+  unfold pool
   rw [incidence _ _ (R.witness m),mul_sum]
   have h := sum_le_sum (s := R.labels) fun i _ => R.visited mp mn V i
   rw [sum_const,smul_eq_mul] at h
@@ -32378,96 +29322,213 @@ lemma pool_le (mp : 0 < m) (mn : m ≤ R.labels.card) (V : Finset Index) :
 section
 open OrchardRoots.Cascade
 local instance (priority := high) : DecidableEq Index := fun _ _ => Classical.propDecidable _
-def ends (F : Family) (z : ℝ²) := (xy (port F 0 z),xy (port F 1 z))
-def charge (L a : ℝ) := rate L a + (2*outer L a+3)^2
-lemma size_bound (mp : 0 < m) (mn : m ≤ R.labels.card) :
-    m^2*(F.centers.image (R.stamp m)).card ≤ (2*outer L a+3)^2*R.labels.card^2 := by
-  have sub : F.centers.image (R.stamp m) ⊆ box 0 (radius (outer L a) m R.labels.card) := by
-    intro z hz
-    obtain ⟨u,hu,rfl⟩ := mem_image.mp hz
-    exact within mp (R.siteIndex_mem hu)
-  refine (Nat.mul_le_mul_left _ (card_le_card sub)).trans ?_
-  rw [card_box,←mul_pow,←mul_pow]
-  exact Nat.pow_le_pow_left (side _ mn) 2
+def ends (F : Family) (z : SupportLine) := ((port F 0 z),(port F 1 z))
 lemma window_cap (mp : 0 < m) (j : Index) :
     (part F.centers (R.stamp m) j).card ≤ m^2 := by
   rw [←tile_card m j]
   apply card_le_card_of_injOn R.siteIndex
   · exact fun i hi => key_mem mp (mem_filter.mp hi).2
-  exact R.siteIndex_inj.mono (show (↑(part F.centers (R.stamp m) j) : Set ℝ²) ⊆
+  exact R.siteIndex_inj.mono (show (↑(part F.centers (R.stamp m) j) : Set SupportLine) ⊆
     ↑F.centers from filter_subset ..)
-lemma inside {z : ℝ²} (hz : z ∈ part F.centers (R.stamp m) j) (i : Fin 3) :
-    xy (port F i z) ∈ R.pool m j := by
+lemma inside {z : SupportLine} (hz : z ∈ part F.centers (R.stamp m) j) (i : Fin 3) :
+    (port F i z) ∈ R.pool m j := by
   obtain ⟨hz,he⟩ := mem_filter.mp hz
-  exact mem_image_of_mem xy (mem_filter.mpr ⟨(R.through z hz i).1,
-    (⟨z,hz⟩,i),rfl,he⟩)
-theorem tree : Rank.Tree F.centers (ends F) R.stamp R.pool R.labels.card (charge L a) := by
-  refine ⟨fun _ _ _ _ _ hi => mem_product.mpr ⟨R.inside hi 0,R.inside hi 1⟩,
-    fun _ mp _ => R.window_cap mp,?_,?_⟩
-  · intro w wp wn
-    have h₁ := R.pool_le wp wn (F.centers.image (R.stamp w))
-    have h₂ := R.size_bound wp wn
-    rw [sum_add_distrib,sum_const,smul_eq_mul,mul_add,charge,add_mul]
-    exact Nat.add_le_add h₁ ((show w*((F.centers.image (R.stamp w)).card*w) =
-      w^2*(F.centers.image (R.stamp w)).card by ring).le.trans h₂)
-  intro w _ _ q
-  have h : (part F.centers (R.stamp (16*w)) q).image (R.stamp w) ⊆ Tiling.tile 16 q := by
-    intro b hb
-    obtain ⟨i,hi,rfl⟩ := mem_image.mp hb
-    apply key_mem (by decide : 0 < 16)
-    rw [stamp,coarse]
-    exact (mem_filter.mp hi).2
-  exact (card_le_card h).trans_eq (tile_card 16 q)
+  exact mem_filter.mpr ⟨(R.through z hz i).1,
+    (⟨z,hz⟩,i),rfl,he⟩
 end
 open OrchardRoots.Motion (Curve)
 open OrchardRoots.Cascade
 local instance (priority := high) : DecidableEq Index := fun _ _ => Classical.propDecidable _
-def field := R.labels.image xy
-def eligible (V : Finset (ℝ × ℝ)) : Prop :=
-  ∃ q : Curve, Irreducible q ∧ q.totalDegree = 3 ∧ V = trace R.field q
-def covered (F : Family) (V : Finset (ℝ × ℝ)) (z : ℝ²) :=
-  ∀ i, xy (port F i z) ∈ V
 def dispersed (D : ℕ) : Prop :=
   ∀ q : Curve, Irreducible q → q.totalDegree = 3 →
-    D*(trace R.field q).card ≤ R.labels.card
+    D^2*(F.centers.filter (hits F q)).card ≤ R.labels.card^2
 theorem recast {X : Type} {u v : DecidableEq X} {A B : Finset X} {M : ℕ}
     (h : letI := u; (A ∩ B).card ≤ M) : (letI := v; (A ∩ B).card ≤ M) := by
   rw [Subsingleton.elim v u]
   exact h
-theorem palette :
-    Rank.Palette (ends F) F.centers R.eligible (covered F) id 9 := by
-  refine ⟨?_,fun V _ z _ hz => mem_product.mpr ⟨hz 0,hz 1⟩,?_⟩
-  · intro z hz w hw eq
-    exact R.unique_pair hz hw (by decide : (0 : Fin 3) ≠ 1)
-      (xy.injective (congrArg Prod.fst eq)) (xy.injective (congrArg Prod.snd eq))
-  rintro V ⟨q,hq,dq,rfl⟩ W ⟨u,hu,du,rfl⟩ ne
-  exact recast (trace_bound hq hu dq du ne)
-def Clear (U : Finset ℝ²) (t : ℕ) :=
-  Rank.Thin U R.stamp R.eligible (covered F) 9 t
-theorem trim (t l : ℕ) (tp : 0 < t)
-    (large : Rank.width 9 (2^l*t) ≤ R.labels.card) (few : R.dispersed ((2^l*t)^2)) :
-    ∃ U ⊆ F.centers, t*F.centers.card ≤ t*U.card+34*charge L a*R.labels.card^2 ∧
-      ∀ i ≤ l, R.Clear U (2^i*t) := by
-  apply Rank.several R.tree R.palette (by decide) t l tp large
-  rintro _ ⟨q,hq,dq,rfl⟩
-  exact few q hq dq
-lemma through_trace {z : ℝ²} (hz : z ∈ F.centers) {q : Curve} (h : hits F q z) :
-    covered F (trace R.field q) z := by
-  intro i
-  exact mem_filter.mpr ⟨mem_image_of_mem _ (R.through z hz i).1,h i⟩
+/- Take all eligible traces in a tile at once. Large traces together have
+at most twice as many memberships as there are labels in the tile. -/
+variable {U : Finset SupportLine} {W : Finset (ℝ × ℝ)} {D t r : ℕ}
+lemma trace_mass (C : Finset (Finset (ℝ × ℝ))) (high : 18*W.card ≤ r^2)
+    (data : ∀ X ∈ C, r ≤ X.card ∧ ∃ q : Curve, Irreducible q ∧
+      q.totalDegree = 3 ∧ X = trace W q) :
+    ∑ X ∈ C, X.card ≤ 2*W.card := by
+  let I := ∑ X ∈ C, X.card
+  have cs := OrchardRoots.Products.overlap_sq C W id (by
+    intro X hX
+    obtain ⟨_,q,_,_,rfl⟩ := data X hX
+    exact filter_subset ..)
+  have row (X) (hX : X ∈ C) :
+      ∑ Y ∈ C, (X ∩ Y).card ≤ X.card + C.card*9 := by
+    calc
+      _ ≤ ∑ Y ∈ C, ((if X = Y then X.card else 0)+9) := by
+        apply sum_le_sum
+        intro Y hY
+        split
+        next h => subst Y; simp
+        next h =>
+          obtain ⟨_,p,hp,dp,rfl⟩ := data X hX
+          obtain ⟨_,q,hq,dq,rfl⟩ := data Y hY
+          rw [zero_add]
+          exact recast (trace_bound hp hq dp dq h)
+      _ = _ := by simp [sum_add_distrib,hX]
+  have low : C.card*r ≤ I := by
+    simpa only [sum_const,smul_eq_mul] using sum_le_sum (s := C) fun X h => (data X h).1
+  have c := cs.trans (Nat.mul_le_mul_left _ (sum_le_sum row))
+  simp only [id_eq,sum_add_distrib,sum_const,smul_eq_mul] at c
+  change I^2 ≤ W.card*(I+C.card*(C.card*9)) at c
+  change I ≤ _
+  by_contra! h
+  nlinarith only [c, Nat.mul_le_mul_left (C.card^2) high, Nat.pow_le_pow_left low 2,
+    Nat.mul_lt_mul_of_pos_left h (Nat.zero_lt_of_lt h)]
+include R in
+lemma mark_count (sub : U ⊆ F.centers)
+    (all : ∀ z ∈ U, ∀ i, (port F i z) ∈ W) :
+    U.card ≤ W.card^2 := by
+  rw [sq,← card_product]
+  apply card_le_card_of_injOn (ends F) (fun z hz => mem_product.mpr ⟨all z hz 0,all z hz 1⟩)
+  intro z hz w hw h
+  exact R.unique_pair (sub hz) (sub hw) (by decide : (0 : Fin 3) ≠ 1)
+    (congrArg Prod.fst h) (congrArg Prod.snd h)
+include R in
+lemma charge_traces (sub : U ⊆ F.centers) (all : ∀ z ∈ U, ∀ i, (port F i z) ∈ W)
+    (high : 18*W.card ≤ r^2)
+    (h : ∀ z ∈ U, ∃ q : Curve, Irreducible q ∧ q.totalDegree = 3 ∧ hits F q z ∧
+      r ≤ (trace W q).card ∧ (D*(trace W q).card ≤ B ∨
+        D^2*(F.centers.filter (hits F q)).card ≤ B^2)) :
+    D*U.card ≤ B*(2*W.card) := by
+  choose! q hq using h
+  let X := fun z => trace W (q z)
+  have mass := trace_mass (U.image X) high (by
+    intro Y hy
+    obtain ⟨z,hz,rfl⟩ := mem_image.mp hy
+    obtain ⟨hi,hd,_,hl,_⟩ := hq z hz
+    exact ⟨hl,_,hi,hd,rfl⟩)
+  have maps : Set.MapsTo X ↑U ↑(U.image X) := fun _ h => mem_image_of_mem _ h
+  rw [card_eq_sum_card_fiberwise maps,mul_sum]
+  apply le_trans _ (Nat.mul_le_mul_left B mass)
+  rw [mul_sum]
+  apply sum_le_sum
+  intro Y hy
+  obtain ⟨z,hz,rfl⟩ := mem_image.mp hy
+  let V := U.filter fun w => X w = X z
+  have vu : V ⊆ U := filter_subset ..
+  have van (w) (hw : w ∈ V) (i) : (port F i w) ∈ X z := by
+    obtain ⟨hu,he⟩ := mem_filter.mp hw
+    rw [← he]
+    exact mem_filter.mpr ⟨all w hu i,(hq _ hu).2.2.1 i⟩
+  have hc := R.mark_count (vu.trans sub) van
+  rcases (hq _ hz).2.2.2.2 with low|hi
+  · apply (Nat.mul_le_mul_left D hc).trans
+    rw [sq,← mul_assoc]
+    exact Nat.mul_le_mul_right _ low
+  have hv : V ⊆ F.centers.filter (hits F (q z)) :=
+    fun w hw => mem_filter.mpr ⟨sub (vu hw),fun i => (mem_filter.mp (van w hw i)).2⟩
+  apply (Nat.pow_le_pow_iff_left (by decide : (2:ℕ) ≠ 0)).mp
+  rw [mul_pow,mul_pow, sq V.card, ← mul_assoc]
+  exact Nat.mul_le_mul ((Nat.mul_le_mul_left _ (card_le_card hv)).trans hi) hc
+lemma pool_field (m : ℕ) (j : Index) : R.pool m j ⊆ R.labels :=
+  filter_subset ..
+lemma pool_parent (s : ℕ) (z : SupportLine) :
+    R.pool (s^3) (R.stamp (s^3) z) ⊆ R.pool ((2*s)^3) (R.stamp ((2*s)^3) z) := by
+  rw [show (2*s)^3 = 8*s^3 by ring]
+  apply monotone_filter_right
+  rintro i _ ⟨f,he,ht⟩
+  refine ⟨f,he,?_⟩
+  unfold tag stamp at ht ⊢
+  rw [← coarse,← coarse,ht]
+def active (s : ℕ) (z : SupportLine) : Prop :=
+  ∃ q : Curve, Irreducible q ∧ q.totalDegree = 3 ∧ hits F q z ∧
+    s^2 ≤ (trace (R.pool (s^3) (R.stamp (s^3) z)) q).card
+def dropped (s : ℕ) := F.centers.filter fun z => R.active s z ∧ ¬R.active (2*s) z
+def erase (t : ℕ) := F.centers.filter fun z => ∃ j : ℕ, R.active (2^j*t) z
+
+lemma losses (sp : 0 < t) (tn : t^3 ≤ R.labels.card) :
+    t*(R.dropped t).card ≤ 18*rate L a*R.labels.card^2 := by
+  have mp : 0 < t^3 := by positivity
+  have step (j : Index) :
+      t*(part (R.dropped t) (R.stamp (t^3)) j).card ≤
+        18*(t^3*(R.pool (t^3) j).card) := by
+    let W := R.pool (t^3) j
+    let T := part (R.dropped t) (R.stamp (t^3)) j
+    have hu : T ⊆ part F.centers (R.stamp (t^3)) j :=
+      filter_subset_filter _ (filter_subset ..)
+    by_cases hw : 18*W.card ≤ (t^2)^2
+    · have h : 1*T.card ≤ (2*t)^2*(2*W.card) := by
+        apply R.charge_traces (hu.trans (filter_subset ..)) (fun _ hz => R.inside (hu hz)) hw
+        intro z hz
+        obtain ⟨hm,he⟩ := mem_filter.mp hz
+        obtain ⟨_,⟨q,hq,dq,hz,sz⟩,no⟩ := mem_filter.mp hm
+        rw [← he]
+        refine ⟨q,hq,dq,hz,sz,.inl ?_⟩
+        rw [one_mul]
+        apply le_trans (card_le_card (filter_subset_filter _ (R.pool_parent t z)))
+        exact le_of_not_ge fun h => no ⟨q,hq,dq,hz,h⟩
+      change t*T.card ≤ 18*(t^3*W.card)
+      nlinarith only [Nat.mul_le_mul_left t h,Nat.zero_le (t^3*W.card)]
+    · have h := (card_le_card hu).trans (R.window_cap mp j)
+      change t*T.card ≤ 18*(t^3*W.card)
+      have low : (t^2)^2 ≤ 18*W.card := le_of_not_ge hw
+      linarith only [Nat.mul_le_mul_left t h,Nat.mul_le_mul_left (t^3) low]
+  have v : (R.dropped t).image (R.stamp (t^3)) ⊆ F.centers.image (R.stamp (t^3)) :=
+    image_mono _ (filter_subset ..)
+  rw [all_parts v,mul_sum]
+  apply (sum_le_sum (s := F.centers.image (R.stamp (t^3))) fun j _ => step j).trans
+  rw [← mul_sum,← mul_sum,mul_assoc 18]
+  exact Nat.mul_le_mul_left _ (R.pool_le mp tn _)
+
+theorem erase_bound (h : R.dispersed D) (tp : 18 ≤ t) :
+    t*D*(R.erase t).card ≤ (36*rate L a*D+2*t)*R.labels.card^2 := by
+  suffices ∀ j s : ℕ, 18 ≤ s → R.labels.card < j+s →
+      s*D*(R.erase s).card ≤ (36*rate L a*D+2*s)*R.labels.card^2 from
+    this R.labels.card t tp (by omega)
+  intro j
+  induction j using Nat.strong_induction_on with
+  | h j ih =>
+    intro s hs hi
+    have sp : 0 < s := by omega
+    by_cases hn : s^3 ≤ R.labels.card
+    · have next := ih (j-1) (by have := Nat.le_self_pow (by decide : 3 ≠ 0) s; omega)
+        (2*s) (by omega) (by omega)
+      have sub : R.erase s ⊆ R.dropped s ∪ R.erase (2*s) := by
+        intro z hz
+        obtain ⟨hz,i,ha⟩ := mem_filter.mp hz
+        apply mem_union.mpr
+        cases i with
+        | zero =>
+          simp only [pow_zero,one_mul] at ha
+          by_cases hb : R.active (2*s) z
+          · exact .inr (mem_filter.mpr ⟨hz,0,by simpa using hb⟩)
+          exact .inl (mem_filter.mpr ⟨hz,ha,hb⟩)
+        | succ i =>
+          rw [pow_succ,mul_assoc] at ha
+          exact .inr (mem_filter.mpr ⟨hz,i,ha⟩)
+      have u := (card_le_card sub).trans (card_union_le ..)
+      linarith only [next,Nat.mul_le_mul_left D (R.losses sp hn),Nat.mul_le_mul_left (s*D) u]
+    · have hh : 18*R.labels.card ≤ (s^2)^2 := by
+        have h₁ := Nat.mul_le_mul hs (le_of_not_ge hn)
+        exact h₁.trans_eq (by ring)
+      have last : D*(R.erase s).card ≤ R.labels.card*(2*R.labels.card) := by
+        apply R.charge_traces (filter_subset ..) (fun z hz i =>
+          (R.through z (mem_filter.mp hz).1 i).1) hh
+        intro z hz
+        obtain ⟨_,i,q,hq,dq,hz,sz⟩ := mem_filter.mp hz
+        refine ⟨q,hq,dq,hz,?_,.inr (h q hq dq)⟩
+        apply (Nat.pow_le_pow_left (Nat.le_mul_of_pos_left s (by positivity : 0 < 2^i)) 2).trans
+        exact sz.trans (card_le_card (filter_subset_filter _ (R.pool_field _ _)))
+      linarith only [Nat.mul_le_mul_left s last,Nat.zero_le (rate L a*D*R.labels.card^2)]
 end GraphPatch
-def subFamily (F : Family) (U : Finset ℝ²) : Family := ⟨F.points,U,F.mark⟩
+def subFamily (F : Family) (U : Finset SupportLine) : Family := ⟨U,F.mark⟩
 
 namespace GraphPatch
 variable {F : Family} {L a : ℝ} {m n K B : ℕ} {i j : Index}
     (R : GraphPatch F L a)
-variable {U : Finset ℝ²} {t k : ℕ}
+variable {U : Finset SupportLine} {t k : ℕ}
 def selectSites (h : U ⊆ F.centers) : GraphPatch (subFamily F U) L a where
   one_le := R.one_le
   pos := R.pos
   small := R.small
   labels := R.labels
-  subset := R.subset
   loc := R.loc
   inj := R.inj.mono h
   slope := R.slope
@@ -32476,155 +29537,125 @@ def selectSites (h : U ⊆ F.centers) : GraphPatch (subFamily F U) L a where
   through _ hz := R.through _ (h hz)
   transverse _ hz _ hw := R.transverse _ (h hz) _ (h hw)
 theorem original (hr : R.Real k) (h : U ⊆ F.centers) : (R.selectSites h).Real k :=
-  ⟨hr.cap,hr.projects⟩
-theorem recorded (hl : Nonempty (Ledger F)) (h : U ⊆ F.centers) :
-    Nonempty (Ledger (subFamily F U)) := by
-  obtain ⟨q⟩ := hl
-  exact ⟨⟨q.id,q.p,q.distinct.mono h,fun _ hz => q.chosen _ (h hz),
-    fun j hj => q.rows j (image_mono _ h hj)⟩⟩
+  ⟨hr.cap,fun l hl => hr.marked l (h hl),hr.projects⟩
 open OrchardRoots.Motion (Curve)
 open OrchardRoots.Cascade
-def winners (U : Finset ℝ²) (c : Index) (s : ℕ) (q : Curve) :=
+def winners (U : Finset SupportLine) (c : Index) (s : ℕ) (q : Curve) :=
   U.filter fun z => R.siteIndex z ∈ box c s ∧ hits F q z
-theorem wins {c : Index} {s : ℕ} {q : Curve} {z : ℝ²} (h : z ∈ R.winners U c s q) :
+theorem wins {c : Index} {s : ℕ} {q : Curve} {z : SupportLine} (h : z ∈ R.winners U c s q) :
     z ∈ U ∧ R.siteIndex z ∈ box c s ∧ hits F q z := mem_filter.mp h
 lemma tally_eq (h : U ⊆ F.centers) (c : Index) (s : ℕ) (q : Curve) :
     tally (R.selectSites h) c s q = (R.winners U c s q).card := by
   unfold tally winners
   congr 1
 local instance (priority := high) : DecidableEq Index := fun _ _ => Classical.propDecidable _
-theorem window_bound (h : U ⊆ F.centers) (ht : R.Clear U t)
-    (tp : 0 < t) (c : Index) {r : ℕ} (small : r ≤ Rank.width 9 t)
+theorem window_bound (h : U ⊆ F.centers) (clear : ∀ z ∈ U, ¬R.active t z)
+    (tp : 0 < t) (c : Index) {r : ℕ} (small : r ≤ t^3)
     (q : Curve) (hq : Irreducible q) (dq : q.totalDegree = 3) :
-    t*tally (R.selectSites h) c (K*r) q ≤ (2*K+1)^2*(Rank.width 9 t)^2 := by
-  let m := Rank.width 9 t
-  have mp : 0 < m := by unfold m Rank.width;positivity
+    tally (R.selectSites h) c (K*r) q ≤ (2*K+1)^2*(t^2)^2 := by
+  let m := t^3
+  have mp : 0 < m := by unfold m; positivity
   let W := R.winners U c (K*r) q
   rw [tally_eq]
   have sub : W.image (R.stamp m) ⊆ box (key m c) K := by
     intro j hj
     obtain ⟨z,hz,rfl⟩ := mem_image.mp hj
     exact Tiling.near mp (box_mono (Nat.mul_le_mul_left K small) (R.wins hz).2.1)
-  rw [all_parts sub,mul_sum,←card_box (key m c) K,←smul_eq_mul (box _ _).card,←sum_const]
+  rw [all_parts sub,←card_box (key m c) K,←smul_eq_mul (box _ _).card,←sum_const]
   apply sum_le_sum
   intro j _
-  have card : part W (R.stamp m) j ⊆
-      (part U (R.stamp m) j).filter (covered F (trace R.field q)) := by
-    intro i hi
-    obtain ⟨hw,he⟩ := mem_filter.mp hi
-    obtain ⟨hu,_,hv⟩ := R.wins hw
-    exact mem_filter.mpr ⟨mem_filter.mpr ⟨hu,he⟩,R.through_trace (h hu) hv⟩
-  exact (Nat.mul_le_mul_left _ (card_le_card card)).trans (ht j _ ⟨q,hq,dq,rfl⟩)
+  rcases (part W (R.stamp m) j).eq_empty_or_nonempty with he|⟨z,hz⟩
+  · simp [he]
+  obtain ⟨hw,hj⟩ := mem_filter.mp hz
+  obtain ⟨hu,_,hv⟩ := R.wins hw
+  have few : (trace (R.pool m j) q).card ≤ t^2 := by
+    rw [← hj]
+    exact le_of_not_ge fun hl => clear z hu ⟨q,hq,dq,hv,hl⟩
+  apply le_trans _ (Nat.pow_le_pow_left few _)
+  apply R.mark_count
+    (fun z hz => h (R.wins (mem_filter.mp hz).1).1)
+  intro z hz i
+  obtain ⟨hw,he⟩ := mem_filter.mp hz
+  obtain ⟨hu,_,hv⟩ := R.wins hw
+  exact mem_filter.mpr ⟨R.inside (mem_filter.mpr ⟨h hu,he⟩) i,hv i⟩
 end GraphPatch
-end OrchardTriple.FiniteRank
-end
-section
-open Finset Filter
-open scoped Classical
-
-namespace OrchardTriple.FiniteRank
-open OrchardRoots.Cascade
-open OrchardRoots.Motion (Curve)
-
-namespace Tiling
-def scale (t i : ℕ) := 2^i*t
-lemma grows {t : ℕ} (tp : 0 < t) (i : ℕ) : i < scale t i :=
-  Nat.lt_two_pow_self.trans_le (Nat.le_mul_of_pos_right _ tp)
-lemma expanding (t : ℕ) : t ≤ Rank.width 9 t := by
-  by_cases e : t = 0
-  · simp [e]
-  have a : t ≤ (t^2)^4 :=
-    (Nat.le_self_pow (by decide : 2 ≠ 0) _).trans (Nat.le_self_pow (by decide : 4 ≠ 0) _)
-  exact a.trans (Nat.le_mul_of_pos_left _ (by decide : 0 < 65536*9))
-lemma choice {t : ℕ} (tp : 0 < t) (K H : ℕ) :
-    ∀ᶠ r : ℕ in atTop, ∃ i : ℕ, r ≤ Rank.width 9 (scale t i) ∧
-      H*((2*K+1)^2*(Rank.width 9 (scale t i))^2) < scale t i * r^2 := by
-  let x := H*(2*K+1)^2*256^2
-  filter_upwards [eventually_gt_atTop (Rank.width 9 (x+t))] with r large
-  have ex : ∃ i : ℕ, r ≤ Rank.width 9 (scale t i) :=
-    ⟨r,(grows tp r).le.trans (expanding _)⟩
-  let i := Nat.find ex
-  have mn : r ≤ Rank.width 9 (scale t i) := Nat.find_spec ex
-  have high : x+t < scale t i := by
-    by_contra! lo
-    apply large.not_ge
-    exact mn.trans (by unfold Rank.width;gcongr)
-  have rp : 0 < r := lt_of_le_of_lt (Nat.zero_le _) large
-  have upper : Rank.width 9 (scale t i) ≤ 256*r := by
-    have pos : i ≠ 0 := by
-      intro hi
-      rw [hi,scale,pow_zero,one_mul] at high
-      omega
-    have sm : Rank.width 9 (scale t (i-1)) < r :=
-      Nat.lt_of_not_ge (Nat.find_min ex (show i-1 < i by omega))
-    have eq : scale t i = 2*scale t (i-1) := by
-      unfold scale
-      rw [←mul_assoc,←pow_succ',Nat.sub_add_cancel (by omega : 1 ≤ i)]
-    rw [eq]
-    exact (by ring : 65536*9*((2*scale t (i-1))^2)^4 =
-      256*(65536*9*((scale t (i-1))^2)^4)).le.trans (Nat.mul_le_mul_left 256 sm.le)
-  refine ⟨i,mn,?_⟩
-  calc
-    _ ≤ H*((2*K+1)^2*(256*r)^2) := by gcongr
-    _ = x*r^2 := by unfold x;ring
-    _ < scale t i*r^2 := Nat.mul_lt_mul_of_pos_right ((Nat.le_add_right x t).trans_lt high) (sq_pos_of_pos rp)
-end Tiling
-open Tiling
-def Kept {F : Family} {L a : ℝ} (R : GraphPatch F L a) (t l : ℕ) :=
-  ∀ i ≤ l, ∀ (K r : ℕ) (c : Index), r ≤ Rank.width 9 (scale t i) →
-    ∀ q : Curve, Irreducible q → q.totalDegree = 3 →
-      scale t i*tally R c (K*r) q ≤ (2*K+1)^2*(Rank.width 9 (scale t i))^2
-theorem kept_escape {L a δ : ℝ} {S : Patches L a δ} {t : ℕ} (tp : 0 < t)
-    (hk : ∀ n, Kept (S.patch n) t n) : Escapes S := by
-  intro K H
-  filter_upwards [Tiling.choice tp K H] with r hr
-  obtain ⟨i,small,bound⟩ := hr
-  filter_upwards [(eventually_ge_atTop i).filter_mono Arrays.U_le] with n hn
-  intro c q hq dq
-  have hi := hk n i hn K r c small q hq dq
-  apply Nat.lt_of_mul_lt_mul_left (a := scale t i)
-  rw [mul_left_comm]
-  exact (Nat.mul_le_mul_left H hi).trans_lt bound
 end OrchardTriple.FiniteRank
 end
 open Finset Filter EuclideanGeometry
 open scoped Classical
 
 namespace OrchardTriple.FiniteRank
-section
-open OrchardRoots.Cascade
 open OrchardRoots.Motion (Curve)
-open Tiling
-variable {L a : ℝ} {k C t m n : ℕ}
-lemma retention {T U K : ℕ} (tp : 0 < t) (ht : 68*C*K ≤ t)
-    (dense : n^2 ≤ C*T) (loss : t*T ≤ t*U+34*K*n^2) :
-    n^2 ≤ 2*C*U := by
-  apply Nat.le_of_mul_le_mul_left _ tp
-  have h := (Nat.mul_le_mul_left t dense).trans_eq (mul_left_comm ..)
-  have h' := h.trans (Nat.mul_le_mul_left C loss)
-  have extra := Nat.mul_le_mul_right (n^2) ht
-  linarith only [h',extra]
+def Kept {F : Family} {L a : ℝ} (R : GraphPatch F L a) (t : ℕ) :=
+  ∀ i K r : ℕ, ∀ c : Index, r ≤ (2^i*t)^3 →
+    ∀ q : Curve, Irreducible q → q.totalDegree = 3 →
+      tally R c (K*r) q ≤ (2*K+1)^2*((2^i*t)^2)^2
+theorem kept_escape {L a δ : ℝ} {S : Patches L a δ} {t : ℕ} (tp : 0 < t)
+    (hk : ∀ n, Kept (S.patch n) t) : Escapes S := by
+  intro K H
+  let x := H*(2*K+1)^2*8^2
+  filter_upwards [eventually_gt_atTop ((x+t)^3)] with r large
+  have ex : ∃ i : ℕ, r ≤ (2^i*t)^3 :=
+    ⟨r, Nat.lt_two_pow_self.le.trans ((Nat.le_mul_of_pos_right _ tp).trans
+      (Nat.le_self_pow (by decide : 3 ≠ 0) _))⟩
+  let i := Nat.find ex
+  have mn : r ≤ (2^i*t)^3 := Nat.find_spec ex
+  have high : x+t < 2^i*t :=
+    lt_of_not_ge fun h => large.not_ge (mn.trans (Nat.pow_le_pow_left h _))
+  have hi : i ≠ 0 := by
+    rintro e
+    rw [e,pow_zero,one_mul] at high
+    omega
+  have prev := Nat.lt_of_not_ge (Nat.find_min ex (show i-1 < i by omega))
+  have sm : (2^i*t)^3 ≤ 8*r := by
+    rw [show 2^i*t = 2*(2^(i-1)*t) by
+      rw [←mul_assoc,←pow_succ',Nat.sub_add_cancel (by omega : 1 ≤ i)],mul_pow]
+    exact Nat.mul_le_mul_left 8 prev.le
+  apply Filter.Eventually.of_forall
+  intro n c q hq dq
+  apply (Nat.mul_le_mul_left H (hk n i K r c mn q hq dq)).trans_lt
+  apply Nat.lt_of_mul_lt_mul_left (a := (2^i*t)^2)
+  calc
+    _ = H*(2*K+1)^2*((2^i*t)^3)^2 := by ring
+    _ ≤ H*(2*K+1)^2*(8*r)^2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left sm _)
+    _ = x*r^2 := by unfold x; ring
+    _ < (2^i*t)^2*r^2 := Nat.mul_lt_mul_of_pos_right
+      (((Nat.le_add_right x t).trans_lt high).trans_le (Nat.le_self_pow (by decide) _))
+      (pow_pos ((Nat.zero_le _).trans_lt large) _)
+section
+variable {L a : ℝ} {k C t n : ℕ}
 def Counter (L a : ℝ) (k C : ℕ) : Prop :=
   ∀ N M : ℕ, 0 < M → ∃ (F : Family) (R : GraphPatch F L a),
-    R.Real k ∧ Nonempty (Ledger F) ∧ N ≤ R.labels.card ∧
+    R.Real k ∧ N ≤ R.labels.card ∧
     R.labels.card^2 ≤ C*F.centers.card ∧ R.dispersed M
-theorem Counter.level (h : Counter L a k C) (tp : 0 < t) (ht : 68*C*GraphPatch.charge L a ≤ t)
-    (n : ℕ) :
-    ∃ (F : Family) (R : GraphPatch F L a), R.Real k ∧ Nonempty (Ledger F) ∧
-      n+1 ≤ R.labels.card ∧ R.labels.card^2 ≤ 2*C*F.centers.card ∧ Kept R t n := by
-  obtain ⟨F,R,hR,hl,hn,hd,hf⟩ :=
-    h (max (n+1) (Rank.width 9 (2^n*t))) ((2^n*t)^2) (by positivity)
-  obtain ⟨U,hu,loss,all⟩ := R.trim t n tp ((le_max_right _ _).trans hn) hf
-  refine ⟨subFamily F U,R.selectSites hu,R.original hR hu,GraphPatch.recorded hl hu,
-    (le_max_left _ _).trans hn,retention tp ht hd loss,?_⟩
-  intro i hi K r c small q hq dq
-  exact R.window_bound hu (all i hi) (by positivity) c small q hq dq
+theorem Counter.level (h : Counter L a k C) (ht : 18 ≤ t)
+    (big : 2*C*(36*GraphPatch.rate L a+2) ≤ t) (n : ℕ) :
+    ∃ (F : Family) (R : GraphPatch F L a), R.Real k ∧
+      n+1 ≤ R.labels.card ∧ R.labels.card^2 ≤ 2*C*F.centers.card ∧ Kept R t := by
+  have tp : 0 < t := by omega
+  obtain ⟨F,R,hR,hn,hd,hf⟩ := h (n+1) t tp
+  let U := F.centers \ R.erase t
+  have hu : U ⊆ F.centers := sdiff_subset
+  refine ⟨subFamily F U,R.selectSites hu,R.original hR hu,hn,?_,?_⟩
+  · have loss : t*(R.erase t).card ≤ (36*GraphPatch.rate L a+2)*R.labels.card^2 := by
+      apply Nat.le_of_mul_le_mul_left _ tp
+      linarith only [R.erase_bound hf ht]
+    have eq : U.card+(R.erase t).card = F.centers.card :=
+      card_sdiff_add_card_eq_card (filter_subset ..)
+    change R.labels.card^2 ≤ 2*C*U.card
+    apply Nat.le_of_mul_le_mul_left _ tp
+    rw [← eq] at hd
+    linarith only [Nat.mul_le_mul_left t hd,Nat.mul_le_mul_left C loss,
+      Nat.mul_le_mul_right (R.labels.card^2) big]
+  intro i K r c small q hq dq
+  apply R.window_bound hu _ (by positivity) c small q hq dq
+  exact fun z hz ha => (mem_sdiff.mp hz).2 (mem_filter.mpr ⟨hu hz,i,ha⟩)
 theorem Counter.sequence (h : Counter L a k C) (cp : 0 < C) :
     ∃ S : Patches L a ((↑(2*C : ℕ) : ℝ)⁻¹), S.Real k ∧
-      (∀ n, Nonempty (Ledger (S.fam n))) ∧ Escapes S := by
-  let t := 68*C*GraphPatch.charge L a+1
-  have tp : 0 < t := Nat.succ_pos _
-  choose F R hr hl hn hd ke using fun n => h.level tp (Nat.le_succ _) n
+      Escapes S := by
+  let t := 2*C*(36*GraphPatch.rate L a+2)+18
+  have tp : 0 < t := by unfold t; positivity
+  choose F R hr hn hd ke using fun n => h.level (t := t) (by omega) (by omega) n
   have h₀ : 0 < ((↑(2*C : ℕ)) : ℝ) := by positivity
   have dense (n) : ((↑(2*C : ℕ)) : ℝ)⁻¹*(R n).n^2 ≤ (F n).centers.card := by
     rw [inv_mul_le_iff₀ h₀,GraphPatch.n]
@@ -32637,7 +29668,7 @@ theorem Counter.sequence (h : Counter L a k C) (cp : 0 < C) :
   have grow : Tendsto (fun n => (R n).labels.card) atTop atTop :=
     tendsto_atTop_mono (fun n => (Nat.le_succ n).trans (hn n)) tendsto_id
   let S : Patches L a ((↑(2*C : ℕ) : ℝ)⁻¹) := ⟨F,R,dense,non,inv_pos.mpr h₀,grow⟩
-  exact ⟨S,hr,hl,kept_escape (S := S) tp ke⟩
+  exact ⟨S,hr,kept_escape (S := S) tp ke⟩
 end
 open Rooted Arrays Sweep
 open OrchardRoots.Motion (Line Marks Curve value Marked)
@@ -32649,8 +29680,8 @@ open OrchardRoots.Motion (P)
 
 namespace Transfer
 variable {E : Type} [Zero E]
-    {σ τ : Type} {b M C n : ℕ} {g : σ → E} {I : Finset σ}
-    {f : σ → OrchardRoots.Motion.P} {Z : Finset τ} {p : Marks} {l : τ → Line} {s : τ → Fin 3 → σ}
+    {σ : Type} {M : ℕ} {g : σ → E} {I : Finset σ}
+    {f : σ → OrchardRoots.Motion.P}
 theorem extend (g : σ → E) (hf : Function.Injective f)
     (hg : ∀ x, (I.filter fun i => g i = x).card ≤ M) :
     ∃ v : OrchardRoots.Motion.P → E, OrchardRoots.Net.small (I.image f) v M ∧ ∀ i, v (f i) = g i := by
@@ -32665,49 +29696,6 @@ theorem extend (g : σ → E) (hf : Function.Injective f)
   obtain ⟨hi,he⟩ := mem_filter.mp hy
   obtain ⟨i,hI,rfl⟩ := mem_image.mp hi
   exact mem_image_of_mem _ (mem_filter.mpr ⟨hI,(hv i).symm.trans he⟩)
-theorem rows (E : Type) [NormedAddCommGroup E] [NormedSpace ℝ E] [ProperSpace E]
-    (k C M b : ℕ) (hk : 0 < k) (hc : 0 < C) :
-    ∃ H N : ℕ, 0 < H ∧ ∀ {σ τ : Type} {I : Finset σ} {Z : Finset τ} {n : ℕ}
-      (s : τ → Fin 3 → σ) (f : σ → OrchardRoots.Motion.P) (p : Marks) (l : τ → Line)
-      (g : σ → E) (q : E → E → E → Prop),
-      N ≤ n → I.card ≤ n → n^2 ≤ C*Z.card →
-      Green69.AtMostOnLine k (I.image f) → Function.Injective f → Function.Injective l →
-      (∀ e ∈ Z, ∀ j, s e j ∈ I) → (∀ e ∈ Z, ∀ j, p (l e) j = f (s e j)) →
-      (∀ e ∈ Z, Function.Injective (p (l e)) ∧ (∀ j, p (l e) j ∈ l e) ∧
-        l e = line[ℝ,p (l e) 0,p (l e) 1]) →
-      (∀ x, (I.filter fun i => g i = x).card ≤ M) → RC.Net.Bound q b →
-      (∀ e ∈ Z, q (g (s e 0)) (g (s e 1)) (g (s e 2))) →
-      ∃ G : Curve, Irreducible G ∧ G.totalDegree = 3 ∧
-        ∃ U ⊆ Z, n^2 ≤ H*U.card ∧ ∀ e ∈ U, ∀ j, value G (p (l e) j) = 0 := by
-  obtain ⟨H,N,hH,h⟩ := OrchardRoots.Net.secants E k C M b hk hc
-  refine ⟨H,N,hH,?_⟩
-  intro σ τ I Z n s f p l g q big ni dens cap hf hl hs hp ho hg hq hw
-  obtain ⟨v,hv,he⟩ := extend g hf hg
-  have rows : Marked (I.image f) (Z.image l) p := by
-    intro L hL
-    obtain ⟨e,ee,rfl⟩ := mem_image.mp hL
-    refine ⟨(ho e ee).1,fun j => ⟨?_,(ho e ee).2.1 j⟩,(ho e ee).2.2⟩
-    rw [hp e ee]
-    exact mem_image_of_mem _ (hs _ ee _)
-  have num : n^2 ≤ C*(Z.image l).card := by rwa [card_image_of_injective _ hl]
-  have qr : ∀ L ∈ Z.image l, q (v (p L 0)) (v (p L 1)) (v (p L 2)) := by
-    intro L hL
-    obtain ⟨e,ee,rfl⟩ := mem_image.mp hL
-    simp only [hp e ee,he]
-    exact hw _ ee
-  obtain ⟨G,hG,hG',V,hV,hD,hT⟩ :=
-    h big (card_image_le.trans ni) cap rows num hv hq qr
-  let U := Z.filter fun e => l e ∈ V
-  have size : V.card ≤ U.card := by
-    apply le_trans _ (card_image_le (s := U) (f := l))
-    apply card_le_card
-    intro L hL
-    obtain ⟨e,ee,rfl⟩ := mem_image.mp (hV hL)
-    exact mem_image_of_mem _ (mem_filter.mpr ⟨ee,hL⟩)
-  refine ⟨G,hG,hG',U,filter_subset ..,hD.trans (Nat.mul_le_mul_left H size),?_⟩
-  intro e ee j
-  have hL := (mem_filter.mp ee).2
-  exact hT _ hL _ (rows _ (hV hL) |>.2.1 j).1 (rows _ (hV hL) |>.2.1 j).2
 end Transfer
 end
 theorem budget_coeff (C : ℕ) (ε : ℝ) (he : 0 < ε) :
@@ -32731,54 +29719,56 @@ theorem copy_filter {α : Type} (I : Finset α) (p : α → Prop) {u v : Decidab
   rw [Subsingleton.elim v u]
   exact h
 set_option maxHeartbeats 230000 in
-theorem Escapes.sparse (hs : Escapes S) (hr : S.Real k)
-    (hl : ∀ n, Nonempty (Ledger (S.fam n))) : SecantSparse S := by
+theorem Escapes.sparse (hs : Escapes S) (hr : S.Real k) : SecantSparse S := by
   intro D G B P A ν d b M C ε he
   obtain ⟨c,hc,hc'⟩ := budget_coeff C ε he
-  obtain ⟨H,N,_,h⟩ := Transfer.rows (RC.Net.Pad (Fin d)) (k+1) c M b (Nat.succ_pos _) hc
+  obtain ⟨H,N,_,h⟩ := OrchardRoots.Net.secants (RC.Net.Pad (Fin d)) (k+1) c M b
+    (Nat.succ_pos _) hc
   filter_upwards [((hs A.K H).and (eventually_ge_atTop N)).filter_mono U_le] with r hr'
   intro w W I g q hI hkeep hm hq hw
   by_contra! hd
   obtain ⟨n,avoid,inj,loc,exactly⟩ :=
     (hr'.1.and ((A.labels_exact w).and (A.locations_exact w))).exists
-  obtain ⟨L⟩ := hl n
   let f := A.source w n
-  let l (e : A.marks w) := L.id (A.orig w n e)
+  let l := A.orig w n
+  let p := (S.fam n).mark
   have cap : Green69.AtMostOnLine (k+1) (I.image f) := by
-    have sub : I.image f ⊆ (S.fam n).points.image xy := by
-      intro x hx
-      obtain ⟨i,_,rfl⟩ := mem_image.mp hx
-      exact A.original_label w i n
-    exact fun J hj => cap_of_bound (hr n).cap J (hj.trans sub)
-  have lineinj : Function.Injective l := fun e t eq => loc
-    (L.distinct (A.original_site w e n) (A.original_site w t n) eq)
-  have matchRows (e : A.marks w) (_ : e ∈ W) (j : Fin 3) :
-      L.p (l e) j = f (A.role w e j) :=
-    (L.chosen _ (A.original_site w e n) j).trans ((exactly e).2 j)
+    have sub : I.image f ⊆ (S.patch n).labels := image_subset_iff.mpr fun i _ =>
+      B.label_mem i.val n
+    exact fun J hj hcol => Nat.le_succ_of_le ((hr n).cap J (hj.trans sub) hcol)
+  obtain ⟨v,hv,heq⟩ := Transfer.extend (f := f) g inj (fun x => copy_filter I (fun i => g i = x) (hm x))
+  have sub (e) (j) : p (l e) j = f (A.role w e j) := (exactly e).2 j
+  have rows : Marked (I.image f) (W.image l) p := by
+    intro L hL
+    obtain ⟨e,ee,rfl⟩ := mem_image.mp hL
+    have o := (hr n).marked _ (B.z_mem e.val n)
+    refine ⟨o.1,fun j => ⟨?_,(o.2.1 j).2⟩,o.2.2⟩
+    rw [sub]
+    exact mem_image_of_mem _ (hkeep _ ee _)
   have num : r ≤ (C+1)*r := Nat.le_mul_of_pos_left _ (Nat.succ_pos C)
-  have hp : I.card ≤ (C+1)*r := hI.trans (Nat.mul_le_mul_right _ (Nat.le_succ C))
-  obtain ⟨Q,iq,dq,U,_,wgt,van⟩ := h (A.role w) f L.p l g q (hr'.2.trans num)
-    hp (hc' _ _ hd) cap inj lineinj hkeep matchRows
-    (fun e _ => by
-      have hn := L.rows _ (mem_image_of_mem _ (A.original_site w e n))
-      exact ⟨hn.1,fun j => (hn.2.1 j).2,hn.2.2⟩) (fun x => copy_filter I (fun i => g i = x) (hm x)) hq hw
-  have ct : U.card ≤ tally (S.patch n) (B.base n) (A.K*r) Q := by
-    unfold tally
-    refine card_le_card_of_injOn (A.orig w n) ?_ loc.injOn
-    intro e ee
-    refine mem_filter.mpr ⟨A.original_site w e n,?_,?_⟩
-    · rw [←(exactly e).1]
-      have hh := mem_nodes.mp (A.mem_marks.mp e.property).1
-      change e.val.val ∈ box 0 (A.K*r) at hh
-      exact translated (z := B.base n) hh
-    intro j
-    rw [←L.chosen _ (A.original_site w e n) j]
-    exact van e ee j
+  have hp : (I.image f).card ≤ (C+1)*r :=
+    card_image_le.trans (hI.trans (Nat.mul_le_mul_right _ (Nat.le_succ C)))
+  have high : ((C+1)*r)^2 ≤ c*(W.image l).card := by
+    rw [card_image_of_injective _ loc]
+    exact hc' _ _ hd
+  obtain ⟨Q,iq,dq,V,u,wgt,van⟩ := h (hr'.2.trans num) hp cap rows high hv hq (by
+    intro L hL
+    obtain ⟨e,ee,rfl⟩ := mem_image.mp hL
+    simp only [sub,heq]
+    exact hw _ ee)
+  have ct : V.card ≤ tally (S.patch n) (B.base n) (A.K*r) Q := by
+    apply card_le_card
+    intro L hL
+    obtain ⟨e,ee,rfl⟩ := mem_image.mp (u hL)
+    refine mem_filter.mpr ⟨B.z_mem e.val n,?_,van _ hL⟩
+    rw [←(exactly e).1]
+    have hh := mem_nodes.mp (A.mem_marks.mp e.property).1
+    change e.val.val ∈ box 0 (A.K*r) at hh
+    exact translated (z := B.base n) hh
   exact (avoid _ _ iq dq).not_ge ((Nat.pow_le_pow_left num 2).trans
     (wgt.trans (Nat.mul_le_mul_left _ ct)))
 end OrchardTriple.FiniteRank
 end
-
 /- 12. Localization and moving finite tables -/
 noncomputable section
 section
@@ -36687,7 +33677,7 @@ end Atlas
 end OrchardTriple.FiniteRank
 end
 section
-open Finset Filter EuclideanGeometry OrchardTriple.Count
+open Finset Filter EuclideanGeometry
 open scoped Classical Pointwise
 
 namespace OrchardTriple.Homogeneous
@@ -36765,7 +33755,7 @@ theorem common_star (hδ : 0 < δ) (hn : 0 < n) (ha : (E.image a).card ≤ n)
 end
 section
 variable {ι : Type*} {E D : Finset ι} {a b c : ι → V} {s t p q : ι → ℝ}
-    {P : Finset ℝ²} {F : Finset ℝ}
+    {P : Finset (ℝ × ℝ)} {F : Finset ℝ}
 def rescale (s : ι → ℝ) (a : ι → V) (e : ι) := s e • a e
 def Stable (E : Finset ι) (a : ι → V) (s : ι → ℝ) : Prop :=
   ∀ e ∈ E, ∀ h ∈ E, a e = a h → s e = s h
@@ -36846,7 +33836,7 @@ def ShortCycles {ι : Type*} (E : Finset ι) (a b c : ι → V) (p q : ι → �
     (c e = c h → (p f/p e*q e)/(p g/p h*q h) ∈ F)
 section
 variable {ι : Type*} {E D : Finset ι} {a b c : ι → V} {s t p q : ι → ℝ}
-    {P : Finset ℝ²} {F : Finset ℝ} {k n : ℕ} {δ : ℝ}
+    {P : Finset (ℝ × ℝ)} {F : Finset ℝ} {k n : ℕ} {δ : ℝ}
 theorem fix_gauges (hd : D ⊆ E) (i : V)
     (hD : ∀ e ∈ D, ∃ f ∈ E, a f = i ∧ b f = b e)
     (hi : Set.InjOn (fun e => (a e,b e)) ↑E)
@@ -36883,10 +33873,10 @@ theorem fix_gauges (hd : D ⊆ E) (i : V)
   · exact inv_ne_zero (div_ne_zero (div_ne_zero (hs' e hu) (hp _ (hd hu))) (hr' _ hu))
   · exact gauge_eq (hp e (hd hu)) (hs' e hu) (hr' _ hu) (ht' _ hu) (he _ (hd hu))
 theorem short_cycles (k : ℕ) (hδ : 0 < δ) (F : Finset ℝ) :
-    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset ℝ²)
+    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset (ℝ × ℝ))
       (a b c : ι → V) (p q : ι → ℝ), (E.image a).card ≤ n → (E.image b).card ≤ n →
       (E.image c).card ≤ n → Represents P (E.image a) → Represents P (E.image b) →
-      maxCollinear P ≤ k → Set.InjOn (fun e => (a e,b e)) ↑E →
+      Green69.AtMostOnLine k P → Set.InjOn (fun e => (a e,b e)) ↑E →
       (∀ e ∈ E, p e ≠ 0) → (∀ e ∈ E, q e ≠ 0) →
       (∀ e ∈ E, a e + p e • b e = q e • c e) → ShortCycles E a b c p q F →
       (E.card:ℝ) < δ*(n:ℝ)^2 := by
@@ -37026,10 +34016,10 @@ theorem Controlled.cycles (h : Controlled E a b c p q S C)
     simp only [Function.comp_apply,map_div₀,map_mul]
 theorem controlled_sparse (σ : F →+* ℝ) (S : Finset (FinitePlace F))
     (hC : 1 ≤ C) (k : ℕ) (hδ : 0 < δ) :
-    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset ℝ²)
+    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset (ℝ × ℝ))
       (a b c : ι → V) (p q : ι → F), (E.image a).card ≤ n → (E.image b).card ≤ n →
       (E.image c).card ≤ n → Represents P (E.image a) → Represents P (E.image b) →
-      maxCollinear P ≤ k → Set.InjOn (fun e => (a e,b e)) ↑E →
+      Green69.AtMostOnLine k P → Set.InjOn (fun e => (a e,b e)) ↑E →
       (∀ e ∈ E, a e + σ (p e) • b e = σ (q e) • c e) → Controlled E a b c p q S C →
       (E.card:ℝ) < δ*(n:ℝ)^2 := by
   filter_upwards [short_cycles k hδ (closedRatios σ S hC)] with n hn
@@ -37974,59 +34964,18 @@ open OrchardRoots.Motion (Curve)
 open OrchardRoots.Cascade (trace)
 theorem transverse_cubic (L a : ℝ) (k C : ℕ) (cp : 0 < C) :
     ∃ N M : ℕ, 0 < M ∧
-      ∀ {F : Family} (R : GraphPatch F L a), R.Real k → Nonempty (Ledger F) →
+      ∀ {F : Family} (R : GraphPatch F L a), R.Real k →
       N ≤ R.labels.card → R.labels.card^2 ≤ C*F.centers.card →
       ∃ q : Curve, Irreducible q ∧ q.totalDegree = 3 ∧
-        R.labels.card < M * (trace (R.labels.image xy) q).card := by
+        R.labels.card^2 < M^2 * (F.centers.filter (hits F q)).card := by
   by_contra! h
   have counter : Counter L a k C := by
     intro N M mp
-    obtain ⟨F,R,hr,hl,hn,hd,low⟩ := h N M mp
-    exact ⟨F,R,hr,hl,hn,hd,fun q hq dq => low q hq dq⟩
-  obtain ⟨S,hr,hl,esc⟩ := counter.sequence cp
-  exact Setting.contradiction (Sweep.SecantSparse.setting (esc.sparse hr hl) hr)
+    obtain ⟨F,R,hr,hn,hd,low⟩ := h N M mp
+    exact ⟨F,R,hr,hn,hd,fun q hq dq => low q hq dq⟩
+  obtain ⟨S,hr,esc⟩ := counter.sequence cp
+  exact Setting.contradiction (Sweep.SecantSparse.setting (esc.sparse hr) hr)
 end OrchardTriple.FiniteRank
-end
-section
-open Filter Topology Finset EuclideanGeometry
-open scoped Classical
-
-namespace OrchardTriple
-open FiniteRank
-structure Arrangement (F : Family) where
-  m : ℝ² → ℝ
-  h : ℝ² → ℝ
-  X : ℝ² → ℝ × ℝ
-  sites : Set.InjOn X ↑F.centers
-  present : ∀ e ∈ F.centers, ∀ r, F.mark e r ∈ F.points
-  through : ∀ e ∈ F.centers, ∀ r, (X e).2 = m (F.mark e r) * (X e).1 + h (F.mark e r)
-
-namespace Arrangement
-variable {F : Family} (A : Arrangement F) {L a δ : ℝ}
-def Transverse (L a : ℝ) : Prop :=
-  (∀ i ∈ F.points, |A.m i| ≤ L) ∧
-  ∀ e ∈ F.centers, ∀ e' ∈ F.centers, ∀ r s, r ≠ s →
-    a ≤ |A.m (F.mark e r) - A.m (F.mark e' s)|
-def patch (hL : 0 ≤ L) (ha : 0 < a) (ht : A.Transverse L a) :
-    GraphPatch F (L+1) (min a 1) where
-  one_le := le_add_of_nonneg_left hL
-  pos := lt_min ha zero_lt_one
-  small := min_le_right _ _
-  labels := F.points
-  subset := Subset.rfl
-  loc := A.X
-  inj := A.sites
-  slope := A.m
-  offset := A.h
-  slope_bound i hi := (ht.1 i hi).trans (le_add_of_nonneg_right zero_le_one)
-  through e he r := ⟨A.present e he r,(A.through e he r).symm⟩
-  transverse e he z hz r s hn := (min_le_left _ _).trans (ht.2 e he z hz r s hn)
-open OrchardTriple.Count
-theorem actual (hL : 0 ≤ L) (ha : 0 < a) (ht : A.Transverse L a)
-    {k : ℕ} (hk : maxCollinear F.points ≤ k) (hr : RepresentsLabels F.points A.m A.h) :
-    (A.patch hL ha ht).Real k := ⟨hk,hr⟩
-end Arrangement
-end OrchardTriple
 end
 section
 open Finset
@@ -38062,9 +35011,6 @@ lemma back (ha : wt f a ≠ 0) : pt f.symm (pt f a) = a := by
   rw [pt,wt,undo (f := f) (a := a) ha]
   change ((wt f a)⁻¹*1)⁻¹ • ((wt f a)⁻¹ • a) = a
   rw [mul_one,inv_inv,smul_inv_smul₀ ha]
-lemma injective (hf : valid f A) : Set.InjOn (pt f) ↑A := by
-  intro x hx y hy h
-  rw [←back (hf _ hx),h,back (hf _ hy)]
 lemma line_preserved (ha : wt f a ≠ 0) (hb : wt f b ≠ 0) (hu : wt f u ≠ 0)
     (h : u ∈ line[ℝ,a,b]) : pt f u ∈ line[ℝ,pt f a,pt f b] := by
   obtain ⟨t,ht⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp h
@@ -38148,22 +35094,13 @@ theorem distinct : Set.InjOn (site f p) ↑T := by
   exact (marks _ hl).2.2.trans (marks.through hj (pair 0) (pair 1)
     ((marks _ hl).1.ne (by decide)))
 end Apart
-section
-open EuclideanGeometry
-def up : Three →ₗ[ℝ] OrchardTriple.Homogeneous.V where
-  toFun t := (t.1,xy.symm t.2)
-  map_add' x y := Prod.ext rfl (xy.symm.map_add x.2 y.2)
-  map_smul' t x := Prod.ext rfl (xy.symm.map_smul t x.2)
-def slope (f : Proj) (i : ℝ²) := (pt f (xy i)).1
-def intercept (f : Proj) (i : ℝ²) := (pt f (xy i)).2
 theorem columns (hf : valid f A) :
-    RepresentsLabels (A.image xy.symm) (slope f) (intercept f) := by
-  let D := up.comp f.symm.toLinearMap
+    RepresentsLabels A (fun x => (pt f x).1) (fun x => (pt f x).2) := by
+  let D := f.symm
   refine ⟨D (1,0),D (0,1,0),D (0,0,1),?_⟩
-  intro i hi
-  obtain ⟨x,hx,rfl⟩ := mem_image.mp hi
+  intro x hx
   refine ⟨(wt f x)⁻¹,inv_ne_zero (hf x hx),?_⟩
-  rw [slope,intercept,LinearEquiv.apply_symm_apply,←map_smul,←map_smul,←map_add,←map_add]
+  rw [←map_smul,←map_smul,←map_add,←map_add]
   have e (v : P) : (1,0) + v.1 • (0,1,0) + v.2 • (0,0,1) = ((1:ℝ),v) := by
     refine Prod.ext ?_ (Prod.ext ?_ ?_)
     · change (1:ℝ)+v.1*0+v.2*0 = 1
@@ -38173,127 +35110,52 @@ theorem columns (hf : valid f A) :
     change (0:ℝ)+v.1*0+v.2*1 = v.2
     ring
   rw [e]
-  change _ = up (f.symm (1,pt f x))
-  rw [undo (hf _ hx),map_smul]
-  refine Prod.ext ?_ rfl
-  exact (mul_one _).symm
-theorem pointset (A : Finset P) : (A.image xy.symm).image xy = A := by
-  rw [image_image]
-  rw [show (⇑xy ∘ ⇑xy.symm) = id from funext fun x => xy.apply_symm_apply x,image_id]
-
-namespace Apart
-variable (hf : Apart A T p f L ρ) (o : Marked A T p)
-include hf o
-theorem realize :
-    ∃ (F : Family) (Y : Arrangement F), F.points = A.image xy.symm ∧
-      F.centers.card = T.card ∧ Nonempty (Ledger F) ∧ Y.Transverse L ρ ∧
-      RepresentsLabels F.points Y.m Y.h := by
-  let loc (l : Line) := xy.symm (site f p l)
-  have inj : Set.InjOn loc ↑T :=
-    fun _ hl _ hj he => hf.distinct o hl hj (xy.symm.injective he)
-  let g (l : T) := loc l
-  have gc : Function.Injective g :=
-    fun l j e => Subtype.ext (inj l.property j.property e)
-  let read := Function.extend g (fun l : T => l.val) (fun _ => (⊥ : Line))
-  have lookup (l) (hl : l ∈ T) : read (loc l) = l :=
-    gc.extend_apply _ _ (⟨l,hl⟩ : T)
-  let F : Family := ⟨A.image xy.symm,T.image loc,fun z i => xy.symm (p (read z) i)⟩
-  have mem (z) (hz : z ∈ F.centers) : read z ∈ T := by
-    obtain ⟨l,hl,rfl⟩ := mem_image.mp hz
-    rwa [lookup _ hl]
-  have leg : Nonempty (Ledger F) := by
-    refine ⟨⟨read,p,?_,?_,?_⟩⟩
-    · intro z hz w hw h
-      obtain ⟨l,hl,rfl⟩ := mem_image.mp hz
-      obtain ⟨j,hj,rfl⟩ := mem_image.mp hw
-      rw [lookup l hl,lookup j hj] at h
-      exact congrArg loc h
-    · intro z _ i
-      exact (xy.apply_symm_apply _).symm
-    change Marked ((A.image xy.symm).image xy) (F.centers.image read) p
-    rw [pointset]
-    intro l hl
-    obtain ⟨z,hz,rfl⟩ := mem_image.mp hl
-    exact o _ (mem _ hz)
-  have orig (z) (hz : z ∈ F.centers) (i) : F.mark z i ∈ F.points :=
-    mem_image_of_mem _ ((o _ (mem _ hz)).2.1 i).1
-  have cross (z) (hz : z ∈ F.centers) (i) :
-      (xy z).2 = slope f (F.mark z i) * (xy z).1 + intercept f (F.mark z i) := by
-    obtain ⟨l,hl,rfl⟩ := mem_image.mp hz
-    change (xy (xy.symm (site f p l))).2 =
-      slope f (xy.symm (p (read (loc l)) i)) * (xy (xy.symm (site f p l))).1 +
-        intercept f (xy.symm (p (read (loc l)) i))
-    rw [lookup _ hl,slope,intercept,LinearEquiv.apply_symm_apply,LinearEquiv.apply_symm_apply]
-    exact (hf.graph o hl ((o _ hl).2.1 i).1).mp ((o _ hl).2.1 i).2
-  let Y : Arrangement F := ⟨slope f,intercept f,xy,xy.injective.injOn,orig,cross⟩
-  refine ⟨F,Y,rfl,card_image_of_injOn inj,leg,⟨?_,?_⟩,columns hf.clear⟩
-  · intro z hz
-    obtain ⟨x,hx,rfl⟩ := mem_image.mp hz
-    change |slope f (xy.symm x)| ≤ L
-    rw [slope,LinearEquiv.apply_symm_apply]
-    exact hf.bounded _ hx
-  intro z hz w hw i j hij
-  change ρ ≤ |slope f (xy.symm (p (read z) i))-slope f (xy.symm (p (read w) j))|
-  rw [slope,slope,LinearEquiv.apply_symm_apply,LinearEquiv.apply_symm_apply]
-  exact hf.separate _ (mem z hz) _ (mem w hw) _ _ hij
-end Apart
-end
-open OrchardRoots.Cascade (trace)
+  change _ = f.symm (1,pt f x)
+  rw [undo (hf _ hx)]
+  exact Prod.ext (mul_one _).symm rfl
+open OrchardRoots.Sections (Selection markedZeros)
 theorem separated (k C : ℕ) (L ρ : ℝ) (cp : 0 < C) :
     ∃ N M : ℕ, 0 < M ∧ ∀ {A : Finset P} {T : Finset Line} {p : Marks} {f : Proj},
       Green69.AtMostOnLine k A → Marked A T p → Apart A T p f L ρ →
       N ≤ A.card → A.card^2 ≤ C*T.card →
-      ∃ q : Curve, Irreducible q ∧ q.totalDegree = 3 ∧ A.card < M*(trace A q).card := by
+      Selection A.card T p (M^2) := by
   obtain ⟨N,M,mp,h⟩ := transverse_cubic (L+1) (min ρ 1) k C cp
   refine ⟨N,M,mp,?_⟩
   intro A T p f hk o hf big mass
-  obtain ⟨F,Y,hh,hT,hl,ht,rep⟩ := hf.realize o
-  have he : F.points.image xy = A := by rw [hh,pointset]
-  have hn : F.points.card = A.card := by
-    rw [hh,card_image_of_injective _ xy.symm.injective]
-  have hP := bound_of_cap (P := F.points) (he.symm ▸ hk)
-  let R := Y.patch hf.bound hf.positive ht
-  have size : R.labels.card = A.card := hn
-  have mass' : R.labels.card^2 ≤ C*F.centers.card := by rwa [size,hT]
-  obtain ⟨q,hq,dq,qc⟩ := h R (Y.actual hf.bound hf.positive ht hP rep) hl
-    (big.trans_eq size.symm) mass'
-  change F.points.card < M*(trace (F.points.image xy) q).card at qc
-  rw [hn,he] at qc
-  exact ⟨q,hq,dq,qc⟩
+  let F : Family := ⟨T,p⟩
+  let R : GraphPatch F (L+1) (min ρ 1) := {
+    one_le := le_add_of_nonneg_left hf.bound
+    pos := lt_min hf.positive zero_lt_one
+    small := min_le_right _ _
+    labels := A
+    loc := site f p
+    inj := hf.distinct o
+    slope := fun x => (pt f x).1
+    offset := fun x => (pt f x).2
+    slope_bound := fun i hi => (hf.bounded i hi).trans (le_add_of_nonneg_right zero_le_one)
+    through := fun z hz i => ⟨((o _ hz).2.1 i).1,
+      ((hf.graph o hz ((o _ hz).2.1 i).1).mp ((o _ hz).2.1 i).2).symm⟩
+    transverse := fun e he z hz r s hn => (min_le_left _ _).trans (hf.separate e he z hz r s hn) }
+  obtain ⟨q,hq,dq,qc⟩ := h R ⟨hk,o,columns hf.clear⟩ big mass
+  exact ⟨q,hq,dq,T.filter (markedZeros p q),filter_subset ..,qc.le,fun _ hl => (mem_filter.mp hl).2⟩
 end Chart
 end OrchardTriple
 
 namespace OrchardTriple.Complete
 open OrchardRoots.Motion (P Line Marks Marked Curve value)
-open OrchardRoots.Sections (Loaded Contains role role_sub role_count)
+open OrchardRoots.Sections (Selection markedZeros Loaded Contains role role_sub role_count)
 open OrchardRoots.Cascade (trace)
 open Chart (Proj wt pt)
 variable {A B : Finset P} {T U W : Finset Line} {p : Marks} {f : Proj}
     {n m C k M D K H N : ℕ} {l j : Line} {x y z : P} {q : Curve}
-def Wins (A : Finset P) (D : ℕ) : Prop :=
-  ∃ q : Curve, Irreducible q ∧ q.totalDegree = 3 ∧ A.card < D*(trace A q).card
-lemma Wins.enlarge (h : Wins A M) (le : M ≤ D) : Wins A D := by
-  obtain ⟨Q,i,d,a⟩ := h
-  exact ⟨Q,i,d,a.trans_le (Nat.mul_le_mul_right _ le)⟩
-lemma win_of_loaded (o : Marked A T p) (ap : 0 < A.card)
-    (h : Loaded A T M) : Wins A (M+1) := by
-  obtain ⟨Q,i,d,U,u,m,all⟩ := h
-  have r : role U p 0 ⊆ trace A Q := by
-    intro x hx
-    obtain ⟨l,hl,rfl⟩ := mem_image.mp hx
-    obtain ⟨a,b⟩ := (o _ (u hl)).2.1 0
-    exact mem_filter.mpr ⟨a,all _ hl _ a b⟩
-  have bound : A.card ≤ M*(trace A Q).card := by
-    apply Nat.le_of_mul_le_mul_right _ ap
-    rw [←sq,mul_assoc]
-    exact m.trans (Nat.mul_le_mul_left M ((role_count o u 0).trans
-      (Nat.mul_le_mul_right _ (card_le_card r))))
-  have t := Nat.pos_of_mul_pos_left (ap.trans_le bound)
-  exact ⟨Q,i,d,bound.trans_lt (by rw [add_mul,one_mul];omega)⟩
+lemma extend_selection (h : Selection n U p M) (sub : U ⊆ T) (le : M ≤ D) :
+    Selection n T p D := by
+  obtain ⟨q,i,d,V,v,num,all⟩ := h
+  exact ⟨q,i,d,V,v.trans sub,num.trans (Nat.mul_le_mul_right _ le),all⟩
 def Uniform (R : Finset Line → Marks → Prop) (k : ℕ) : Prop :=
   ∀ C : ℕ, 0 < C → ∃ D N : ℕ, 0 < D ∧
     ∀ {A : Finset P} {T : Finset Line} {p : Marks}, N ≤ A.card → Green69.AtMostOnLine k A →
-      Marked A T p → A.card^2 ≤ C*T.card → R T p → Wins A D
+      Marked A T p → A.card^2 ≤ C*T.card → R T p → Selection A.card T p D
 lemma subset_marked (o : Marked A T p) (u : U ⊆ T) : Marked A U p :=
   fun l h => o l (u h)
 lemma subset_cap (h : Green69.AtMostOnLine k A) (u : B ⊆ A) : Green69.AtMostOnLine k B :=
@@ -38316,20 +35178,6 @@ lemma total_cap (o : Marked A T p) : T.card ≤ A.card^2 := by
   rw [sq]
   exact mark_cost o (by decide : (0 : Fin 3) ≠ 1)
     (fun _ h => role_mem o h _) (fun _ h => role_mem o h _)
-theorem strong (kp : 0 < k) (h : Uniform (fun _ _ => True) k) :
-    OrchardRoots.Sections.Strong k := by
-  intro C cp
-  obtain ⟨D,N,dp,test⟩ := h (2*C) (by positivity)
-  obtain ⟨M,L,mp,choose⟩ := OrchardRoots.Sections.alternatives k C D 3 kp cp dp
-  refine ⟨M,max L (2*C*N),mp,?_⟩
-  intro A T p big cap o mass
-  rcases choose ((le_max_left _ _).trans big) cap o mass with a|⟨B,ba,W,_,e,av⟩
-  · exact a
-  have large : N ≤ B.card :=
-    Nat.le_of_mul_le_mul_left (((le_max_right _ _).trans big).trans e.size) (by positivity)
-  obtain ⟨Q,i,d,w⟩ := test large (subset_cap cap ba) e.good
-    ((Nat.pow_le_pow_left (card_le_card ba) _).trans e.count) trivial
-  exact (w.not_ge (av _ i.ne_zero d.le)).elim
 lemma pigeon {ι κ : Type} {S : Finset ι} {V : Finset κ}
     (g : ι → κ) (hn : S.Nonempty) (h : ∀ i ∈ S, g i ∈ V) :
     ∃ U ⊆ S, S.card ≤ V.card*U.card ∧ ∃ j, ∀ i ∈ U, g i = j := by
@@ -38364,20 +35212,82 @@ lemma two {ι : Type} {S : Finset ι} {P Q : ι → Prop}
   rcases half h ((card_le_card e).trans (card_union_le _ _)) with v|v
   · exact .inl ⟨a,filter_subset ..,v,fun _ hu => (mem_filter.mp hu).2⟩
   exact .inr ⟨b,filter_subset ..,v,fun _ hu => (mem_filter.mp hu).2⟩
+/-- A second selection detects lines with a fourth mark. Keep two of the
+old marks and put a point off the first cubic in the third position. -/
+theorem strong (_kp : 0 < k) (h : Uniform (fun _ _ => True) k) :
+    OrchardRoots.Sections.Strong k := by
+  intro C cp
+  obtain ⟨D,N,dp,first⟩ := h C cp
+  obtain ⟨E,M,ep,second⟩ := h (2*D) (by positivity)
+  refine ⟨2*D,N+M+9*E+1,by positivity,?_⟩
+  intro A T p big cap o mass
+  obtain ⟨F,fi,fd,U,u,num,onF⟩ := first (by omega) cap o mass trivial
+  rcases two (P := Contains A F) (Q := fun l => ¬Contains A F l)
+    num (fun l _ => em _) with ⟨V,v,high,ok⟩|⟨V,v,high,bad⟩
+  · exact ⟨F,fi,fd,V,v.trans u,high,ok⟩
+  have off (l) (hl : l ∈ V) : ∃ x ∈ A, x ∈ l ∧ value F x ≠ 0 := by
+    by_contra! h
+    exact bad l hl h
+  choose! x hx using off
+  let p' : Marks := fun l => ![p l 0,p l 1,x l]
+  have o' : Marked A V p' := by
+    intro l hl
+    obtain ⟨inj,mem,eq⟩ := o l (u (v hl))
+    have ne (i) : p l i ≠ x l := fun he => (hx _ hl).2.2 (he ▸ onF l (v hl) i)
+    refine ⟨?_,?_,eq⟩
+    · intro i j
+      fin_cases i <;> fin_cases j <;> simp [p',ne,Ne.symm (ne _),inj.eq_iff]
+    intro i
+    fin_cases i
+    · exact mem 0
+    · exact mem 1
+    exact ⟨(hx _ hl).1,(hx _ hl).2.1⟩
+  obtain ⟨G,gi,gd,W,w,count,onG⟩ := second (by omega) cap o' high trivial
+  obtain ⟨l,hl⟩ := density_ne (by omega : 0 < A.card) count
+  have diff : trace A F ≠ trace A G := by
+    intro eq
+    have mem : x l ∈ trace A G := mem_filter.mpr ⟨(hx l (w hl)).1,onG l hl 2⟩
+    rw [← eq] at mem
+    exact (hx l (w hl)).2.2 (mem_filter.mp mem).2
+  have upper : W.card ≤ 9*A.card := by
+    have ww := w.trans (v.trans u)
+    apply (role_count o ww 0).trans
+    apply Nat.mul_le_mul_right
+    apply le_trans _ (OrchardRoots.Cascade.trace_bound fi gi fd gd diff)
+    apply card_le_card
+    intro y hy
+    obtain ⟨b,hb,rfl⟩ := mem_image.mp hy
+    exact mem_inter.mpr ⟨mem_filter.mpr ⟨role_mem o (ww hb) _,onF _ (v (w hb)) 0⟩,
+      mem_filter.mpr ⟨role_mem o (ww hb) _,onG _ hb 0⟩⟩
+  have lower := Nat.mul_lt_mul_of_pos_right (show 9*E < A.card by omega)
+    (show 0 < A.card by omega)
+  exfalso
+  linarith only [lower,count.trans (Nat.mul_le_mul_left _ upper)]
+
+lemma change_order (p : Marks) (e : Fin 3 ≃ Fin 3) (o : Marked A T p) :
+    Marked A T (fun l => p l ∘ e) := by
+  intro l hl
+  exact ⟨(o _ hl).1.comp e.injective,fun i => (o _ hl).2.1 (e i),
+    (o.through hl ((o _ hl).2.1 (e 0)).2 ((o _ hl).2.1 (e 1)).2
+      ((o _ hl).1.ne (e.injective.ne (by decide)))).symm⟩
 lemma restrict_rows {R S : Finset Line → Marks → Prop}
     (h : Uniform S k)
     (step : ∀ C : ℕ, 0 < C → ∃ D N : ℕ, 0 < D ∧
       ∀ {A : Finset P} {T : Finset Line} {p : Marks}, N ≤ A.card →
       Green69.AtMostOnLine k A → Marked A T p → A.card^2 ≤ C*T.card → R T p →
-      ∃ V : Finset Line, ∃ p' : Marks, Marked A V p' ∧ A.card^2 ≤ D*V.card ∧ S V p') :
+      ∃ V ⊆ T, ∃ e : Fin 3 ≃ Fin 3, A.card^2 ≤ D*V.card ∧ S V (fun l => p l ∘ e)) :
     Uniform R k := by
   intro C cp
   obtain ⟨D,N,dp,go⟩ := step C cp
   obtain ⟨M,B,mp,g⟩ := h _ dp
   refine ⟨M,max N B,mp,?_⟩
   intro A T p big cap o mass hR
-  obtain ⟨V,p',ov,u,v⟩ := go ((le_max_left ..).trans big) cap o mass hR
-  exact g ((le_max_right ..).trans big) cap ov u v
+  obtain ⟨V,v,e,u,hs⟩ := go ((le_max_left ..).trans big) cap o mass hR
+  obtain ⟨q,iq,dq,W,w,d,onQ⟩ := g ((le_max_right ..).trans big) cap
+    (change_order p e (subset_marked o v)) u hs
+  refine ⟨q,iq,dq,W,w.trans v,d,?_⟩
+  intro l hl i
+  simpa only [Function.comp_apply, Equiv.apply_symm_apply] using onQ l hl (e.symm i)
 theorem combine {R S : Finset Line → Marks → Prop}
     (h : Uniform R k) (g : Uniform S k) : Uniform (fun T p => R T p ∨ S T p) k := by
   intro C cp
@@ -38386,8 +35296,8 @@ theorem combine {R S : Finset Line → Marks → Prop}
   refine ⟨max D E,max N M,dp.trans_le (le_max_left ..),?_⟩
   intro A T p big cap o mass e
   rcases e with h|h
-  · exact (a ((le_max_left ..).trans big) cap o mass h).enlarge (le_max_left ..)
-  exact (b ((le_max_right ..).trans big) cap o mass h).enlarge (le_max_right ..)
+  · exact extend_selection (a ((le_max_left ..).trans big) cap o mass h) Subset.rfl (le_max_left ..)
+  exact extend_selection (b ((le_max_right ..).trans big) cap o mass h) Subset.rfl (le_max_right ..)
 section
 variable {η : ℝ}
 def coord (f : Proj) (x : P) := (pt f x).1
@@ -38419,39 +35329,33 @@ theorem widen (hp : 0 < η) (w : Wide η T p) (ne : T.Nonempty) :
   have hh := ((h l (u hl)).2 r s rs).trans
     (abs_sub_le (coord f (p l r)) (coord f (p j s)) (coord f (p l s)))
   linarith only [small,hh]
-theorem core_used (c : OrchardRoots.Sections.Core n C B W p)
-    (np : 0 < n) (hx : x ∈ B) : ∃ l ∈ W, ∃ i, p l i = x := by
-  have hh := c.cost {x} (singleton_subset_iff.mpr hx)
-  rw [card_singleton,mul_one] at hh
-  obtain ⟨l,hl⟩ := card_pos.mp (Nat.pos_of_mul_pos_left (np.trans_le hh))
-  obtain ⟨ht,i,he⟩ := mem_filter.mp hl
-  exact ⟨l,ht,i,mem_singleton.mp he⟩
-theorem bands_loaded (k C : ℕ) (kp : 0 < k) (cp : 0 < C) (hp : 0 < η) :
+theorem bands_loaded (k C : ℕ) (cp : 0 < C) (hp : 0 < η) :
     ∃ M N : ℕ, 0 < M ∧ ∀ {A : Finset P} {T : Finset Line} {p : Marks} {f : Proj},
       N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p → A.card^2 ≤ C*T.card →
-      Bands η T p f → Loaded A T M := by
-  obtain ⟨N,R,rp,get⟩ := Chart.separated k (2*C) 2 η (by positivity)
-  obtain ⟨M,Z,mp,h⟩ := OrchardRoots.Sections.alternatives k C R 3 kp cp rp
-  refine ⟨M,max Z (2*C*N)+1,mp,?_⟩
+      Bands η T p f → Selection A.card T p M := by
+  obtain ⟨N,R,rp,get⟩ := Chart.separated k C 2 η cp
+  refine ⟨C^2*R^2,C*N,by positivity,?_⟩
   intro A T p f big cap o mass b
-  rcases h (by omega) cap o mass with a|⟨B,ba,W,w,c,av⟩
-  · exact a
-  have bound : N ≤ B.card :=
-    Nat.le_of_mul_le_mul_left ((show 2*C*N ≤ A.card by omega).trans c.size) (by positivity)
-  have reg (x) (hx : x ∈ B) : regular f x := by
-    obtain ⟨l,hl,i,rfl⟩ := core_used c (by omega) hx
-    exact b.reg _ (w hl) i
-  have apart : Chart.Apart B W p f 2 η :=
-    ⟨fun x hx => (reg x hx).1,hp,by norm_num,fun x hx => (reg x hx).2,
-      fun l hl j hj => b.gap l (w hl) j (w hj)⟩
-  obtain ⟨Q,i,d,large⟩ := get (subset_cap cap ba) c.good apart bound
-    ((Nat.pow_le_pow_left (card_le_card ba) 2).trans c.count)
-  exact (large.not_ge (av _ i.ne_zero d.le)).elim
-theorem wide_loaded (k C : ℕ) (kp : 0 < k) (cp : 0 < C) (hp : 0 < η) :
+  let B := A.filter (regular f)
+  have ba : B ⊆ A := filter_subset ..
+  have om : Marked B T p := by
+    intro l hl
+    exact ⟨(o _ hl).1,fun i => ⟨mem_filter.mpr ⟨role_mem o hl i,b.reg _ hl i⟩,
+      ((o _ hl).2.1 i).2⟩,(o _ hl).2.2⟩
+  have sm := OrchardRoots.Net.size_le cp om mass
+  have reg (x) (hx : x ∈ B) : regular f x := (mem_filter.mp hx).2
+  have apart : Chart.Apart B T p f 2 η :=
+    ⟨fun x hx => (reg x hx).1,hp,by norm_num,fun x hx => (reg x hx).2,b.gap⟩
+  obtain ⟨q,hq,dq,V,v,num,h⟩ := get (subset_cap cap ba) om apart
+    (Nat.le_of_mul_le_mul_left (big.trans sm) cp) ((Nat.pow_le_pow_left (card_le_card ba) 2).trans mass)
+  refine ⟨q,hq,dq,V,v,?_,h⟩
+  rw [mul_assoc]
+  exact (Nat.pow_le_pow_left sm _).trans ((mul_pow ..).le.trans (Nat.mul_le_mul_left _ num))
+theorem wide_loaded (k C : ℕ) (_kp : 0 < k) (cp : 0 < C) (hp : 0 < η) :
     ∃ M N : ℕ, 0 < M ∧ ∀ {A : Finset P} {T : Finset Line} {p : Marks},
       N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p → A.card^2 ≤ C*T.card →
-      Wide η T p → Loaded A T M := by
-  obtain ⟨M,N,mp,g⟩ := bands_loaded k (C*((tags η).card+1)) kp (by positivity) (half_pos hp)
+      Wide η T p → Selection A.card T p M := by
+  obtain ⟨M,N,mp,g⟩ := bands_loaded k (C*((tags η).card+1)) (by positivity) (half_pos hp)
   refine ⟨M,N+1,mp,?_⟩
   intro A T p big cap o mass w
   obtain ⟨U,u,sz,f,b⟩ := widen hp w (density_ne (by omega) mass)
@@ -38459,17 +35363,7 @@ theorem wide_loaded (k C : ℕ) (kp : 0 < k) (cp : 0 < C) (hp : 0 < η) :
   obtain ⟨q,i,d,V,v,s,h⟩ := g (by omega) cap (subset_marked o u) e b
   exact ⟨q,i,d,V,v.trans u,s,h⟩
 theorem wide (kp : 0 < k) (hp : 0 < η) : Uniform (Wide η) k := by
-  intro C cp
-  obtain ⟨M,N,_,get⟩ := wide_loaded k C kp cp hp
-  refine ⟨M+1,N+1,by positivity,?_⟩
-  intro A T p big cap o mass h
-  exact win_of_loaded o (by omega) (get (by omega) cap o mass h)
-lemma change_order (p : Marks) (e : Fin 3 ≃ Fin 3) (o : Marked A T p) :
-    Marked A T (fun l => p l ∘ e) := by
-  intro l hl
-  exact ⟨(o _ hl).1.comp e.injective,fun i => (o _ hl).2.1 (e i),
-    (o.through hl ((o _ hl).2.1 (e 0)).2 ((o _ hl).2.1 (e 1)).2
-      ((o _ hl).1.ne (e.injective.ne (by decide)))).symm⟩
+  exact fun C cp => wide_loaded k C kp cp hp
 end
 
 namespace Bin
@@ -38665,9 +35559,9 @@ theorem short_win (k C M : ℕ) (kp : 0 < k) (cp : 0 < C) :
     ∃ D N : ℕ, 0 < D ∧ ∀ {A : Finset P} {T : Finset Line} {p : Marks} {g : P → ℤ} {d : ℤ},
       N ≤ A.card → Green69.AtMostOnLine k A → Marked A T p →
       A.card^2 ≤ C*T.card → Law p g T d →
-      (∀ l ∈ T, ∀ i, (compartment A g (g (p l i))).card ≤ M) → Wins A D := by
-  obtain ⟨L,N,_,go⟩ := OrchardRoots.Net.secants ℝ k C M 1 kp cp
-  refine ⟨L+1,N+1,by positivity,?_⟩
+      (∀ l ∈ T, ∀ i, (compartment A g (g (p l i))).card ≤ M) → Selection A.card T p D := by
+  obtain ⟨L,N,lp,go⟩ := OrchardRoots.Net.secants ℝ k C M 1 kp cp
+  refine ⟨L,N,lp,?_⟩
   intro A T p g d big cap o mass h small
   have u : short A g M ⊆ A := filter_subset ..
   have om : Marked (short A g M) T p := fun l hl =>
@@ -38676,25 +35570,12 @@ theorem short_win (k C M : ℕ) (kp : 0 < k) (cp : 0 < C) :
   have hh (l) (hl : l ∈ T) : relation d (g (p l 0)) (g (p l 1)) (g (p l 2)) := by
     unfold relation
     exact_mod_cast h l hl
-  obtain ⟨Q,i,dq,U,v,m,w⟩ := go (by omega) (card_le_card u) (subset_cap cap u) om mass
+  exact go big (card_le_card u) (subset_cap cap u) om mass
     (short_small A g M) (relation_bound d) hh
-  have sub : role U p 0 ⊆ trace A Q := by
-    intro x hx
-    obtain ⟨l,hl,rfl⟩ := mem_image.mp hx
-    obtain ⟨a,b⟩ := (om _ (v hl)).2.1 0
-    exact mem_filter.mpr ⟨u a,w _ hl _ a b⟩
-  have ap : 0 < A.card := by omega
-  have bound : A.card ≤ L*(trace A Q).card := by
-    apply Nat.le_of_mul_le_mul_right _ ap
-    rw [←sq,mul_assoc]
-    exact m.trans (Nat.mul_le_mul_left L ((role_count o v 0).trans
-      (Nat.mul_le_mul_right _ (card_le_card sub))))
-  have t := Nat.pos_of_mul_pos_left (ap.trans_le bound)
-  exact ⟨Q,i,dq,bound.trans_lt (by rw [add_mul,one_mul];omega)⟩
 def tinted (A : Finset P) (p : Marks) (g : P → ℤ) (R : ℕ) (l : Line) :=
   let B := compartment A g (g (p l 0))
   9*(2*R)^2 ≤ B.card ∧ ∃ Q : Curve, Irreducible Q ∧ Q.totalDegree = 3 ∧
-    B.card < R*(B ∩ trace A Q).card ∧ p l 1 ∈ trace A Q
+    B.card < R*(B ∩ trace A Q).card ∧ markedZeros p Q l
 lemma colors {R : ℕ} (rp : 0 < R)
     (large : 9*(2*R)^2 ≤ B.card) {V : Finset (Finset P)}
     (quality : ∀ X ∈ V, ∃ Q : Curve, X = trace A Q ∧ Irreducible Q ∧
@@ -38717,15 +35598,16 @@ lemma popular {α : Type} {U : Finset α} (j : α → P) (m : A.card^2 ≤ C*U.c
   apply Nat.le_of_mul_le_mul_left _ np
   rw [←sq,mul_left_comm]
   exact m.trans (Nat.mul_le_mul_left _ b)
-theorem tinted_win {R : ℕ} (rp : 0 < R) (ap : 0 < A.card) (o : Marked A T p)
+theorem large_tint {R : ℕ} (rp : 0 < R) (ap : 0 < A.card) (o : Marked A T p)
     (m : A.card^2 ≤ C*T.card) (h : ∀ l ∈ T, tinted A p g R l) :
-    Wins A (C*(2*R)+1) := by
+    ∃ Q : Curve, Irreducible Q ∧ Q.totalDegree = 3 ∧
+      A.card < (C*(2*R)+1)*(trace A Q).card ∧ ∃ l ∈ T, markedZeros p Q l := by
   obtain ⟨W,w,hW,x,hx⟩ := popular (fun l => p l 0) m ap (fun _ hl => role_mem o hl _)
   have nw := card_pos.mp (Nat.pos_of_mul_pos_left (ap.trans_le hW))
   let B := compartment A g (g x)
   have tick (l) (hl : l ∈ W) : 9*(2*R)^2 ≤ B.card ∧
       ∃ Q : Curve, Irreducible Q ∧ Q.totalDegree = 3 ∧
-        B.card < R*(B ∩ trace A Q).card ∧ p l 1 ∈ trace A Q := by
+        B.card < R*(B ∩ trace A Q).card ∧ markedZeros p Q l := by
     have he := h l (w hl)
     unfold tinted at he
     rw [hx l hl] at he
@@ -38743,23 +35625,58 @@ theorem tinted_win {R : ℕ} (rp : 0 < R) (ap : 0 < A.card) (o : Marked A T p)
     refine card_le_card_of_injOn (fun l => p l 1) ?_ ?_
     · intro l hl
       rw [←hz l hl]
-      exact (qq _ (u hl)).2.2.2
+      exact mem_filter.mpr ⟨role_mem o (w (u hl)) _,(qq _ (u hl)).2.2.2 1⟩
     exact fun _ a _ b e => role_pair o (by decide : (0 : Fin 3) ≠ 1) (w (u a)) (w (u b))
       ((hx _ (u a)).trans (hx _ (u b)).symm) e
   have tot : A.card ≤ C*(2*R)*Z.card := by
     rw [mul_assoc C]
     exact hW.trans (Nat.mul_le_mul_left _ (sz.trans (Nat.mul_le_mul few.le hi)))
   obtain ⟨l,hl⟩ := card_pos.mp (Nat.pos_of_mul_pos_left ((card_pos.mpr nw).trans_le sz))
-  refine ⟨Q l,(qq _ (u hl)).1,(qq _ (u hl)).2.1,?_⟩
+  refine ⟨Q l,(qq _ (u hl)).1,(qq _ (u hl)).2.1,?_,l,w (u hl),(qq l (u hl)).2.2.2⟩
   change _ < _*(col l).card
   rw [hz l hl,add_mul,one_mul]
   have hp := Nat.pos_of_mul_pos_left (ap.trans_le tot)
   omega
+/-- Delete lines already covered by globally large cubic traces. A dense
+remainder would force a new large trace through a record of the remainder. -/
+theorem tinted_win {R : ℕ} (rp : 0 < R) (ap : 0 < A.card) (o : Marked A T p)
+    (m : A.card^2 ≤ C*T.card) (h : ∀ l ∈ T, tinted A p g R l)
+    (large : 9*(2*(2*C*(2*R)+1))^2 ≤ A.card) :
+    Selection A.card T p (2*C*(2*(2*C*(2*R)+1))) := by
+  let D := 2*C*(2*R)+1
+  let bright (l : Line) := ∃ Q : Curve, Irreducible Q ∧ Q.totalDegree = 3 ∧
+    A.card < D*(trace A Q).card ∧ markedZeros p Q l
+  rcases two (P := bright) (Q := fun l => ¬bright l) m (fun l _ => em _) with
+    ⟨W,w,high,good⟩|⟨W,w,high,bad⟩
+  · choose! Q hi hd hl hz using good
+    let col (l : Line) := trace A (Q l)
+    have few : (W.image col).card < 2*D := by
+      refine colors (A := A) (Nat.succ_pos _) large ?_
+      intro X hX
+      obtain ⟨l,h,rfl⟩ := mem_image.mp hX
+      refine ⟨Q l,rfl,hi l h,hd l h,?_⟩
+      have sub : col l ⊆ A := filter_subset ..
+      rw [inter_eq_right.mpr sub]
+      exact hl l h
+    obtain ⟨V,v,num,Z,eq⟩ := pigeon col (density_ne ap high) (V := W.image col)
+      (fun _ hl => mem_image_of_mem _ hl)
+    have cnt : A.card^2 ≤ 2*C*(2*D)*V.card :=
+      propagate high (num.trans (Nat.mul_le_mul_right _ few.le))
+    obtain ⟨l,hl⟩ := density_ne ap cnt
+    refine ⟨Q l,hi l (v hl),hd l (v hl),V,v.trans w,cnt,?_⟩
+    intro b hb i
+    have mem : p b i ∈ col b := mem_filter.mpr ⟨role_mem o (w (v hb)) _,hz b (v hb) i⟩
+    rw [eq b hb,←eq l hl] at mem
+    exact (mem_filter.mp mem).2
+  obtain ⟨Q,hq,dq,c,l,hl,z⟩ := large_tint rp ap (subset_marked o w) high
+    (fun l hl => h _ (w hl))
+  exact (bad l hl ⟨Q,hq,dq,c,z⟩).elim
+
 def threshold (M : ℕ) := M*(9*(2*(M+1))^2)+1
 lemma paint (o : Marked A T p) (large : threshold M ≤ (piece A g v).card)
     (hq : Irreducible q) (dq : q.totalDegree = 3) (u : U ⊆ part T p g v)
     (m : (piece A g v).card^2 ≤ M*U.card)
-    (cov : ∀ l ∈ U, Contains (piece A g v) q l) :
+    (cov : ∀ l ∈ U, markedZeros p q l) :
     ∀ l ∈ U, tinted A p g (M+1) l := by
   let B := compartment A g (v 0)
   let X := piece A g v
@@ -38773,7 +35690,7 @@ lemma paint (o : Marked A T p) (large : threshold M ≤ (piece A g v).card)
       p l i ∈ compartment A g (v i) ∩ trace A q := by
     have a := tagged o (u hl) i
     obtain ⟨h₁,h₂⟩ := (om _ (u hl)).2.1 i
-    exact mem_inter.mpr ⟨a,mem_filter.mpr ⟨piece_in h₁,cov _ hl _ h₁ h₂⟩⟩
+    exact mem_inter.mpr ⟨a,mem_filter.mpr ⟨piece_in h₁,cov _ hl i⟩⟩
   have sub : role U p 0 ⊆ B ∩ trace A q := by
     intro x hx
     obtain ⟨l,hl,rfl⟩ := mem_image.mp hx
@@ -38789,19 +35706,19 @@ lemma paint (o : Marked A T p) (large : threshold M ≤ (piece A g v).card)
   have eq : g (p l 0) = v 0 := (mem_filter.mp (tagged o (u hl) 0)).2
   unfold tinted
   rw [eq]
-  refine ⟨hi.le.trans a,q,hq,dq,?_,(mem_inter.mp (used l hl 1)).2⟩
+  refine ⟨hi.le.trans a,q,hq,dq,?_,cov l hl⟩
   change B.card < (M+1)*(B ∩ trace A q).card
   rw [add_mul,one_mul]
   omega
 lemma gain (o : Marked A T p) (big : threshold M ≤ (piece A g v).card)
-    (h : Loaded (piece A g v) (part T p g v) M) :
+    (h : Selection (piece A g v).card (part T p g v) p M) :
     ∃ U ⊆ part T p g v, (part T p g v).card ≤ M*U.card ∧
       ∀ l ∈ U, tinted A p g (M+1) l := by
   obtain ⟨Q,i,d,U,u,sz,h⟩ := h
   exact ⟨U,u,(total_cap (in_part o v g)).trans sz,paint o big i d u sz h⟩
 lemma color_union (o : Marked A T p) {S : Finset Index}
     (good : ∀ v ∈ S, threshold M ≤ (piece A g v).card ∧
-      Loaded (piece A g v) (part T p g v) M) :
+      Selection (piece A g v).card (part T p g v) p M) :
     ∃ U ⊆ T, (∑ v ∈ S, (part T p g v).card) ≤ M*U.card ∧
       ∀ l ∈ U, tinted A p g (M+1) l := by
   choose! F u cost hits using fun v hv => gain o (good v hv).1 (good v hv).2
@@ -38824,15 +35741,16 @@ theorem coded (kp : 0 < k) (hp : 0 < η) : Uniform (Coded η) k := by
   obtain ⟨M,N,mp,fill⟩ := wide_loaded k ((18*C)^2) kp (by positivity) hp
   let size := max (threshold M) N
   obtain ⟨D,Z,dp,small⟩ := short_win k (4*C) size kp (by positivity)
-  let E := 4*C*M*(2*(M+1))+1
-  refine ⟨max D E,Z+1,dp.trans_le (le_max_left ..),?_⟩
+  let B := 2*(2*(4*C*M)*(2*(M+1))+1)
+  let E := 2*(4*C*M)*B
+  refine ⟨max D E,max Z (9*B^2)+1,dp.trans_le (le_max_left ..),?_⟩
   intro A T p big cap o mass h
   obtain ⟨g,d,law,ch⟩ := h
   rcases sizes o law mass size with ⟨U,u,a,b⟩|⟨S,_,s,w⟩
   · have hu : Law p g U d := fun l h => law l (u h)
-    exact (small (by omega) cap (subset_marked o u) a hu b).enlarge (le_max_left ..)
+    exact extend_selection (small (by omega) cap (subset_marked o u) a hu b) u (le_max_left ..)
   have load (v) (hv : v ∈ S) : threshold M ≤ (piece A g v).card ∧
-      Loaded (piece A g v) (part T p g v) M := by
+      Selection (piece A g v).card (part T p g v) p M := by
     obtain ⟨hx,high⟩ := w v hv
     exact ⟨(le_max_left ..).trans hx,
       fill ((le_max_right ..).trans hx) (subset_cap cap piece_in) (in_part o v g) high (ch v)⟩
@@ -38840,8 +35758,9 @@ theorem coded (kp : 0 < k) (hp : 0 < η) : Uniform (Coded η) k := by
   have card : A.card^2 ≤ 4*C*M*U.card := by
     rw [mul_assoc (4*C)]
     exact s.trans (Nat.mul_le_mul_left _ num)
-  exact (tinted_win (Nat.succ_pos _) (by omega) (subset_marked o u) card paint).enlarge
-    (le_max_right ..)
+  apply extend_selection _ u (le_max_right D E)
+  exact tinted_win (Nat.succ_pos _) (by omega) (subset_marked o u) card paint
+    (by change 9*B^2 ≤ A.card; omega)
 end Bin
 structure Axis where
   a : ℝ
@@ -38866,13 +35785,20 @@ lemma reflect_at (X : Axis) (x : P) : X.reflect.atPt x = - X.atPt x := by
   simp only [atPt,reflect]
   ring
 theorem generic (A : Finset P) : ∃ X : Axis, Set.InjOn X.atPt ↑A := by
-  obtain ⟨t,ht⟩ := Plane.generic (A.image xy.symm)
-  refine ⟨⟨1,t,0,one_ne_zero⟩,?_⟩
+  let D := (A ×ˢ A).image (fun z => (z.2.1-z.1.1)/(z.1.2-z.2.2))
+  obtain ⟨t,ht⟩ := Infinite.exists_notMem_finset D
+  let X : Axis := ⟨1,t,0,one_ne_zero⟩
+  refine ⟨X,?_⟩
   intro x hx y hy he
-  apply xy.symm.injective
-  apply ht (mem_image_of_mem _ hx) (mem_image_of_mem _ hy)
-  simp only [atPt,one_mul,add_zero] at he
-  exact he
+  by_cases e : x.2 = y.2
+  · exact X.point he e
+  apply False.elim
+  apply ht
+  refine mem_image.mpr ⟨(x,y),mem_product.mpr ⟨hx,hy⟩,?_⟩
+  apply (div_eq_iff (sub_ne_zero.mpr e)).mpr
+  simp only [X,atPt,one_mul,add_zero] at he
+  dsimp
+  linarith only [he]
 open Chart (Three)
 def form (X : Axis) (v : Three) := X.a*v.2.1+X.b*v.2.2+X.c*v.1
 def zoom (X : Axis) (hs : 0 < s) : Proj where
@@ -39407,7 +36333,7 @@ theorem chains (kp : 0 < k) : Uniform Chains k := by
   obtain ⟨dis,X,s⟩ := hc
   obtain ⟨r,_,mass⟩ := fix o s h big
   obtain ⟨U,us,num,hU⟩ := encode o s dis (density_ne (by omega) mass)
-  exact ⟨U,p,subset_marked o (us.trans (filter_subset ..)),propagate mass num,hU⟩
+  exact ⟨U,us.trans (filter_subset ..),Equiv.refl _,propagate mass num,hU⟩
 end Anchor
 
 namespace Cut
@@ -39552,7 +36478,7 @@ theorem local_case (kp : 0 < k) : Uniform Local k := by
   have w : ∀ l ∈ V, Witness X p l r := fun l hl => (e l hl) ▸ hg l (sub hl)
   obtain ⟨U,v,size,ok⟩ := shared (subset_marked o sub) (propagate h num) big
     (fun _ a => (u _ (sub a)).1) w
-  exact ⟨U,p,subset_marked o (v.trans sub),size,ok⟩
+  exact ⟨U,v.trans sub,Equiv.refl _,size,ok⟩
 lemma split_short (h : Short a b c) :
     Chain a b c ∨ Chain (-b) (-a) (-c) ∨
       (Near (b-a) a ∧ Near (b-a) b) ∨
@@ -39616,15 +36542,15 @@ theorem split_case (kp : 0 < k) : Uniform Split k := by
   rcases two (P := fun l => Direct X p l ∨ Reverse X p l) (Q := fun l => ∃ r, Witness X p l r)
     mass (fun l e => cases_of_aligned (h _ e)) with ⟨V,v,num,q⟩|⟨V,v,num,q⟩
   · rcases two (P := Direct X p) (Q := Reverse X p) num q with ⟨U,u,size,test⟩|⟨U,u,size,test⟩
-    · exact ⟨U,p,subset_marked o (u.trans v),size,.inl ⟨dis.sub (u.trans v),X,test⟩⟩
+    · exact ⟨U,u.trans v,Equiv.refl _,size,.inl ⟨dis.sub (u.trans v),X,test⟩⟩
     let e := Equiv.swap (0 : Fin 3) 1
-    refine ⟨U,_,change_order p e (subset_marked o (u.trans v)),size,
+    refine ⟨U,u.trans v,e,size,
       .inl ⟨permute (dis.sub (u.trans v)) e,X.reflect,?_⟩⟩
     intro l hl
     simp only [Function.comp_apply,Axis.reflect_at,show e 0 = 1 by decide,
       show e 1 = 0 by decide,show e 2 = 2 by decide]
     exact test _ hl
-  exact ⟨V,p,subset_marked o v,num.trans (Nat.mul_le_mul_right _ (by omega)),
+  exact ⟨V,v,Equiv.refl _,num.trans (Nat.mul_le_mul_right _ (by omega)),
     .inr ⟨X,fun l e => ⟨h _ (v e),q l e⟩⟩⟩
 def Ordered (X : Axis) (T : Finset Line) (p : Marks) : Prop :=
   ∀ l ∈ T, ∀ j ∈ T, ∀ i r : Fin 3, i < r → X.atPt (p l i) < X.atPt (p j r)
@@ -39667,8 +36593,8 @@ theorem ordered_case (kp : 0 < k) :
   obtain ⟨X,ord⟩ := val
   rcases two (P := Smaller X p) (Q := Smaller X.reflect (fun l => p l ∘ rev)) h
     (fun l _ => orient X p l) with ⟨U,u,size,w⟩|⟨U,u,size,w⟩
-  · exact ⟨U,p,subset_marked o u,size,make_cut (ord.sub u) (density_ne big size) w⟩
-  exact ⟨U,_,change_order p rev (subset_marked o u),size,
+  · exact ⟨U,u,Equiv.refl _,size,make_cut (ord.sub u) (density_ne big size) w⟩
+  exact ⟨U,u,rev,size,
     make_cut (reflect (ord.sub u)) (density_ne big size) w⟩
 def rank (X : Axis) (A : Finset P) (x : P) :=
   (A.filter fun y => X.atPt y < X.atPt x).card
@@ -39805,7 +36731,7 @@ theorem all (kp : 0 < k) : Uniform (fun _ _ => True) k := by
   refine ⟨2*C*(24*C)^3,12*C,by positivity,?_⟩
   intro A T p big _ o h _
   obtain ⟨U,u,e,w,t⟩ := select o cp big h
-  exact ⟨U,_,change_order p e (subset_marked o u),w,t⟩
+  exact ⟨U,u,e,w,t⟩
 end Cut
 end OrchardTriple.Complete
 end

@@ -375,8 +375,10 @@ For arbitrary drawings with a clock bound one also has a direct result for a pos
 
 #labelt[Lean files.] Start with the replay instructions in the accompanying #web("README.md")[index]. The two files here use the same project pin as the preceding proofs.
 
-+ #web(w1)[LocalWindows.lean] contains Theorems 1 and 7, Lemmas 2 and 3 with the earlier trace lemma, and the frequency argument. The local audit checks 42 declarations. See #wiki("087311b743034659d72a")[Part 1] and #wiki("46c9c12ee215e857a044")[Part 2].
++ #web(w1)[LocalWindows.lean] contains Theorem 1 for subsets of a Latin table, Theorem 7 and Lemmas 2 and 3 with the earlier trace lemma, and the frequency argument. The local audit checks 42 declarations. See #wiki("087311b743034659d72a")[Part 1] and #wiki("46c9c12ee215e857a044")[Part 2].
 + #web(w2)[RankLattice.lean] contains the rank coordinates, the finite selection, Theorems 4, 6 and 8 and Lemma 5. The local audit checks 48 declarations. See #wiki("687ebd0a02263efb08ae")[Part 1] and #wiki("9da959c18d6954a7e028")[Part 2].
+
+The full hypothesis of Theorem 1 requires only that the two end positions determine a record. The later proof in #web("MaximalTraces.lean")[MaximalTraces.lean], #lean("maximal_ends"), covers this case with the smaller constant $32498$. See #web("Trace-scales.pdf")[How many labels lie near a record?].
 
 The local checks use only propositional extensionality, classical choice and quotient soundness. A Wiki posting itself has unverified status.
 

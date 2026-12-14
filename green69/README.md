@@ -206,13 +206,23 @@ The stationary step in this paper remains outside Lean. Rebuild [Arithmetic-fram
 
 The file also checks the uniform exclusion in surviving local windows and the classification of the scalar identities under explicit recurrence assumptions. The analytic passage to rigidity and number-field coordinates lies outside these local Lean checks. Rebuild [Strip-averages.typ](Strip-averages.typ) with `build-strip.py`.
 
+## A maximal inequality at the square-root scale
+
+[How many labels lie near a record?](Trace-scales.pdf) and [MaximalTraces.lean](MaximalTraces.lean) strengthen the estimate below. For an injective placement of triples at lattice sites, assume every subset of $w$ labels supports at most $w^2$ records. A path of length at most $Dn$ must visit the occurrences of each label, where $n$ bounds the number of labels. Assume at most $q^2$ records lie on any one irreducible cubic of degree three.
+
+For $K\ge9$ count records on a cubic with at least $K m$ labels in the centered square of radius $m^2$, at **some** integer $m\ge r\ge1$. The upper bound is
+
+$$2nq+\left(\frac{16200}{K^2}+\frac{98K}{r}\right)(D+1)n^2.$$
+
+The new step packs intervals of visiting times for crowded squares across all scales at once. The result also implies the original radius-cubed estimate with 32,498 in place of 127,008 using only uniqueness at the two ends of the triple. The [Lean proof](MaximalTraces.lean) covers both estimates. Sections 9–12 give a written extension for every threshold $R^\alpha$ with $14/37<\alpha<1$ in squares of radius $R$, using [Sharir and Zahl, Theorem 1.3](https://arxiv.org/pdf/1604.07877#page=5).
+
 ## One local witness
 
 [One local witness for the inverse orchard problem](Local-witness.pdf) gives a stronger finite estimate for a local question in [Nempnett Thrubwell’s concurrent proposed solution](https://hexagonmath.org/pdf/2612.01655v1). The integer rank drawing is from §4.1 of that preprint. The proof here uses the earlier trace and one-sided block bounds.
 
 In the rank drawing of a simple table, a label in a square means an original point used in a triple drawn there. The following test is **equivalent to Green 69**. Given a fixed cap and positive density, and any fixed lower cutoff r, every sufficiently large three-band drawing has one triple and an irreducible cubic through it with at least s² labels within lattice distance s³ for some integer s ≥ r. The additional labels need not occur together in any other triple on that curve.
 
-* [LocalWindows.lean](LocalWindows.lean) bounds the number of records with such a witness simultaneously over all s ≥ r. If no single irreducible cubic carries more than q² whole records, the upper bound is 2 n q + 127008 (D + 1) n² / r for r ≥ 144. It applies to arbitrary injective lattice drawings with a visiting path of length at most D n per label.
+* [LocalWindows.lean](LocalWindows.lean) bounds the number of records with such a witness simultaneously over all s ≥ r. If no single irreducible cubic carries more than q² whole records, the upper bound is 2 n q + 127008 (D + 1) n² / r for r ≥ 144. The original file assumes a subset of a Latin table, an injective lattice drawing and a visiting path of length at most D n per label. The [later proof](MaximalTraces.lean) drops the Latin-table hypothesis in favor of the two-end condition from the paper.
 * [RankLattice.lean](RankLattice.lean) verifies the drawing, the erasure of all witnesses at once, the equivalence `GreenLattice.window_equivalent` and the implication `GreenLattice.green_of_ordered_patch`. A single sufficiently large local subsystem with monotone matchings at the first position suffices. Existence of that subsystem remains a hypothesis.
 
 These checks cover the finite reductions. They do not certify the full proof proposed in the preprint. The [single-file replay](lat-single.log) passed along with the two modular replays. Rebuild [Local-witness.typ](Local-witness.typ) with `build-witness.py`.

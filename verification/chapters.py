@@ -74,7 +74,7 @@ def audit(chunks,fc,jobs):
             run(*lean,'-o',mod+'.olean',mod+'.lean')
             if 'replaying '+mod not in run('leanchecker','-v',mod).splitlines():
                 raise ValueError('No replay for '+mod)
-        check='import GreenChapter14\n/-! # Exact conclusion and axiom check -/\n'
+        check='import GreenChapter14\n'
         check+=(ROOT/'inputs/oma_guard.lean').read_text().removeprefix('import Lean\n')
         check+='\n#oma_guard proof OMA.solution @Green69.green_69\n'
         check+=VERIFIER['AUDIT'].replace('MODULES','['+','.join('"'+n+'"' for n in chunks)+']')
