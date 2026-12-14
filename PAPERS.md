@@ -20,6 +20,7 @@ These are proposed classifications for the rich ordered pair condition. The [sma
 
 | Paper | Pages | Source |
 | --- | ---: | --- |
+| [The rounding error in every residue class](green69/Residues.pdf) | 14 | [Typst](green69/Residues.typ) |
 | [Rounding at four or five points per line](green69/Four-five.pdf) | 22 | [Typst](green69/Four-five.typ) |
 | [Eight terms and a deficit of eighteen pairs](green69/Eight-terms.pdf) | 20 | [Typst](green69/Eight-terms.typ) |
 | [Seventeen exceptional fractions in Green 69](green69/Seventeen.pdf) | 24 | [Typst](green69/Seventeen.typ) |
@@ -52,6 +53,7 @@ The [finite classification](green69/TangentOrders.lean) starts from two explicit
 | [A universal pair of cubics with no mixed torsion triples](green69/Universal-pair.pdf) | 17 | [Typst](green69/Universal-pair.typ) |
 | [Reflected cubics and a sharp gap of 108 points](green69/Reflected.pdf) | 18 | [Typst](green69/Reflected.typ) |
 | [The order-thirteen grid in Green 69](green69/Thirteen.pdf) | 17 | [Typst](green69/Thirteen.typ) |
+| [Five mixed lines on two elliptic curves](green69/Five-lines.pdf) | 16 | [Typst](green69/Five-lines.typ) |
 | [Nine intersections with one point removed](green69/One-missing.pdf) | 18 | [Typst](green69/One-missing.typ) |
 
 ## An alternative approach to the qualitative theorem

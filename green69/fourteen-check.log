@@ -1,0 +1,12 @@
+Indices of shared points [(0, 0), (1, 1), (2, 4), (3, 5), (4, 6), (6, 7), (7, 8), (8, 9), (9, 12)]
+Verified grid, axis point, tangent and both division targets.
+Frobenius at 19 with d=2, trace 0
+The 24 affine points match the Lean array.
+Line histogram on 24 points [(2, 51), (3, 67), (4, 4)]
+Ordered rich pairs 450
+Mixed lines, three E indices and one F index [((1, 10, 19), 11), ((3, 12, 15), 3), ((7, 15, 18), 10), ((9, 10, 11), 2)]
+Verified division by 5 and exact cyclic order 25
+Verified division by 16 and exact cyclic order 208
+Checked 157409 joins of exclusive marks among 999 marks.
+Possible mixed lines 5
+Only the four small lines and the line of involutions survive.

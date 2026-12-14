@@ -9,6 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]/'green69'
 LOGS = {
+    'residues':'residues-check','fourteen':'fourteen-check',
     'small-caps':'small-caps-check',
     'fractions':'fractions-check','mixing':'mixing-check',
     'ratios':'ratios-check','points':'point-check', 'six':'six-check', 'grid':'grid-check', 'templates':'template-check',

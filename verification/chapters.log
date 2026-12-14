@@ -1,18 +1,18 @@
-GreenChapter01 75927 bytes Marked points and discrete incidence bounds
-GreenChapter02 172362 bytes Infinitesimal motion, multiplicative growth and projection estimates
-GreenChapter03 197063 bytes Linked triples, cubic identities and small-support counts
-GreenChapter04 10163 bytes Counting lines by roles and cubic intersections
-GreenChapter05 146752 bytes Limits of bounded arrays and patch measurements
-GreenChapter06 164007 bytes Directions in the limiting rank coordinates
-GreenChapter07 167222 bytes Line averages and finite-dimensional frames
-GreenChapter08 174081 bytes Elimination of the first moment error
-GreenChapter09 191522 bytes Sampling a patch and uniformity of finite-dimensional estimates
-GreenChapter10 81211 bytes Recurrence of secants and projection to finite coefficients
-GreenChapter11 68184 bytes Regularity and exclusion of concentrated windows
-GreenChapter12 125411 bytes Localization and moving finite tables
-GreenChapter13 134583 bytes Comparing arithmetic data at different scales
-GreenChapter14 90968 bytes From transverse patches to the original statement
-Reassembled source SHA-256 3ae20b799ca9b36aa80266e8bca1ad72e12986c7337f057fe86770398b7816ba
+GreenChapter01 76091 bytes Marked points and discrete incidence bounds
+GreenChapter02 172526 bytes Infinitesimal motion, multiplicative growth and projection estimates
+GreenChapter03 197227 bytes Linked triples, cubic identities and small-support counts
+GreenChapter04 10327 bytes Counting lines by roles and cubic intersections
+GreenChapter05 146916 bytes Limits of bounded arrays and patch measurements
+GreenChapter06 164171 bytes Directions in the limiting rank coordinates
+GreenChapter07 167386 bytes Line averages and finite-dimensional frames
+GreenChapter08 174245 bytes Elimination of the first moment error
+GreenChapter09 191686 bytes Sampling a patch and uniformity of finite-dimensional estimates
+GreenChapter10 81375 bytes Recurrence of secants and projection to finite coefficients
+GreenChapter11 68348 bytes Regularity and exclusion of concentrated windows
+GreenChapter12 125575 bytes Localization and moving finite tables
+GreenChapter13 124916 bytes Comparing arithmetic data at different scales
+GreenChapter14 91132 bytes From transverse patches to the original statement
+Reassembled source SHA-256 2237646ba13a267a975f48776f069d91b9f2654254d2eeb7faea4208bd5f0d64
 Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
 replaying GreenChapter01
 replaying GreenChapter02
@@ -41,6 +41,6 @@ Checked GreenChapter09: 692 constants, 470 theorem entries, axioms [Quot.sound, 
 Checked GreenChapter10: 227 constants, 158 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter11: 175 constants, 122 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter12: 324 constants, 234 theorem entries, axioms [Quot.sound, Classical.choice, propext]
-Checked GreenChapter13: 376 constants, 276 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GreenChapter13: 350 constants, 255 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 Checked GreenChapter14: 357 constants, 243 theorem entries, axioms [Quot.sound, Classical.choice, propext]
 All chapters replayed, statement and axiom checks passed.

@@ -1,0 +1,13 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build MixingCounts 82f5ccdd1e6ca39550195c7a87b52281a73ebac0e715c49e578af671a3c6803f
+Build RationalScreen beceebf10c27acff512d3ba7cac7bfa20080f355cc2d8e74fe7652a413656676
+Build SmallCaps 6801f12db931469c716902c0d88dbf1ac78059be8ea2d13b3ea313c4634f14b9
+Build Recurrent c39928e8a1e56932bf5c58efa097f94418a7437458a5cdfcf9bbc7b64e46bdb3
+Build TwoMarks 628bec22dd8e4750d4867867f2cf36c4a268b828fd2380939f642902c1a4f33d
+Checked MixingCounts: 56 constants, 42 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RationalScreen: 104 constants, 90 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked SmallCaps: 82 constants, 75 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Recurrent: 129 constants, 101 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TwoMarks: 10 constants, 10 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 5 result modules.

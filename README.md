@@ -10,6 +10,8 @@ How many points of a real planar set must lie on one cubic if a positive fractio
 
 | Start here | What is established |
 | --- | --- |
+| [The rounding error in every residue class](green69/Residues.pdf) | The proposed exact lower limit at every rational slope and fixed cap of four or more, in each residue. [Lean checks the arithmetic](green69/Residues.lean) with explicit geometric hypotheses. Only $4/5$ can give a two-mark saving infinitely often. |
+| [Five mixed lines on two elliptic curves](green69/Five-lines.pdf) | A [Lean proof](green69/TwentyFour.lean) gives 24 real points, at most four on a line, 450 rich ordered pairs and largest cubic size twenty. An [interval computation](green69/fourteen-check.log) supports the written argument for all real torsion. |
 | [Four or five points per line](green69/Four-five.pdf) | The proposed list of rounding exceptions for these two caps has seven fractions. Lean checks the [integer exclusion](green69/SmallCaps.lean) and [nodal calculations](green69/NodalCenters.lean). |
 | [Eight terms and a deficit of eighteen pairs](green69/Eight-terms.pdf) | The exact borderline at $7/8$ on two nodal groups. A [Lean classification](green69/EightTerms.lean) of reciprocal sums leads to [three or twelve labels](green69/ChordCounts.lean). The geometric counting argument is written. |
 | [Seventeen exceptional fractions](green69/Seventeen.pdf) | A proposed classification of the rational fractions where rounding fails infinitely often, at every fixed line cap of at least six. Lean checks the [arithmetic](green69/RationalScreen.lean) and [nine-point calculation](green69/PencilNine.lean). |

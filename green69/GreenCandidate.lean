@@ -33,6 +33,9 @@ The vertical rank between two sample sites bounds the multiplicity
 of every limiting line through their common cone.
 The equations in the features involve only three linear forms.
 A cubic with two specified roots gives the third by a rational formula.
+Choose a single reference vector and carry its scale across
+at most three incidences. This bounds the two coefficients
+directly at every place of the number field.
 The statement and imports are unchanged.
 The following credits are from the source file.
 Credit: @CongressionalInsights. Prepared with OpenAI Codex (GPT-6).
@@ -32564,143 +32567,6 @@ theorem common_star (hδ : 0 < δ) (hn : 0 < n) (ha : (E.image a).card ≤ n)
     exact ⟨f,ht (mem_filter.mp hf).1,(mem_filter.mp hf).2,heq⟩
 end
 section
-variable {ι : Type*} {E D : Finset ι} {a b c : ι → V} {s t p q : ι → ℝ}
-    {P : Finset (ℝ × ℝ)} {F : Finset ℝ}
-def rescale (s : ι → ℝ) (a : ι → V) (e : ι) := s e • a e
-def Stable (E : Finset ι) (a : ι → V) (s : ι → ℝ) : Prop :=
-  ∀ e ∈ E, ∀ h ∈ E, a e = a h → s e = s h
-theorem point_rescale {x : V} {r : ℝ} (hr : r ≠ 0) : point (r • x) = point x := by
-  simp [point,smul_smul,mul_inv_rev,hr]
-theorem stable_card (h : Stable D a s) (hd : D ⊆ E) :
-    (D.image (rescale s a)).card ≤ (E.image a).card := by
-  have hh : ∀ x ∈ D.image a, ∃ t : ℝ, ∀ e ∈ D, a e = x → s e = t := by
-    intro x hx
-    obtain ⟨e,he,rfl⟩ := mem_image.mp hx
-    exact ⟨s e,fun f hf hfe => h f hf e he hfe⟩
-  choose! t ht using hh
-  have hu : D.image (rescale s a) ⊆ (E.image a).image (fun x => t x • x) := by
-    intro x hx
-    obtain ⟨e,he,rfl⟩ := mem_image.mp hx
-    exact mem_image.mpr ⟨_,mem_image_of_mem a (hd he),
-      by dsimp [rescale]; rw [ht _ (mem_image_of_mem _ he) e he rfl]⟩
-  exact (card_le_card hu).trans card_image_le
-theorem Represents.rescaled (ha : Represents P (E.image a)) (hd : D ⊆ E)
-    (hs : ∀ e ∈ D, s e ≠ 0) (hh : Stable D a s) :
-    Represents P (D.image (rescale s a)) := by
-  constructor
-  · intro x hx
-    obtain ⟨e,he,rfl⟩ := mem_image.mp hx
-    exact mul_ne_zero (hs _ he) (ha.regular _ (mem_image_of_mem a (hd he)))
-  · intro x hx
-    obtain ⟨e,he,rfl⟩ := mem_image.mp hx
-    rw [rescale,point_rescale (hs _ he)]
-    exact ha.hit _ (mem_image_of_mem a (hd he))
-  · intro x hx y hy he
-    obtain ⟨e,hu,rfl⟩ := mem_image.mp hx
-    obtain ⟨f,hv,rfl⟩ := mem_image.mp hy
-    rw [rescale,rescale,point_rescale (hs _ hu),point_rescale (hs _ hv)] at he
-    have hg := ha.inj (mem_image_of_mem a (hd hu)) (mem_image_of_mem a (hd hv)) he
-    rw [rescale,rescale,hh e hu f hv hg,hg]
-theorem rescale_inj (ha : Represents P (E.image a)) (hb : Represents P (E.image b))
-    (hi : Set.InjOn (fun e => (a e,b e)) ↑E) (hd : D ⊆ E)
-    (hs : ∀ e ∈ D, s e ≠ 0) (ht : ∀ e ∈ D, t e ≠ 0) :
-    Set.InjOn (fun e => (rescale s a e,rescale t b e)) ↑D := by
-  intro e he f hf h
-  have hu : point (s e • a e) = point (s f • a f) :=
-    congrArg point (congrArg Prod.fst h)
-  have hv : point (t e • b e) = point (t f • b f) :=
-    congrArg point (congrArg Prod.snd h)
-  rw [point_rescale (hs _ he),point_rescale (hs _ hf)] at hu
-  rw [point_rescale (ht _ he),point_rescale (ht _ hf)] at hv
-  exact hi (hd he) (hd hf) (Prod.ext
-    (ha.inj (mem_image_of_mem a (hd he)) (mem_image_of_mem a (hd hf)) hu)
-    (hb.inj (mem_image_of_mem b (hd he)) (mem_image_of_mem b (hd hf)) hv))
-theorem gauge (a : ι → V) (D : Finset ι) (u : ι → ℝ)
-    (hn : ∀ e ∈ D, u e ≠ 0)
-    (hu : ∀ e ∈ D, ∀ h ∈ D, a e = a h → u e/u h ∈ F) :
-    ∃ s : ι → ℝ, Stable D a s ∧ (∀ e ∈ D, s e ≠ 0) ∧
-      ∀ e ∈ D, u e/s e ∈ F := by
-  rcases isEmpty_or_nonempty ι with h | h
-  · exact ⟨u,fun i => isEmptyElim i,hn,fun i => isEmptyElim i⟩
-  have hh : ∀ x ∈ D.image a, ∃ e ∈ D, a e = x := fun _ h => mem_image.mp h
-  choose! f hf using hh
-  refine ⟨fun e => u (f (a e)),fun i _ j _ he => by dsimp; rw [he],?_,?_⟩
-  · intro e he
-    exact hn _ (hf _ (mem_image_of_mem _ he)).1
-  · intro e he
-    obtain ⟨h₁,h₂⟩ := hf _ (mem_image_of_mem _ he)
-    exact hu _ he _ h₁ h₂.symm
-def normalized (F : Finset ℝ) : Finset (ℝ × ℝ) :=
-  (F ×ˢ F).image (fun z => (z.1⁻¹,z.1⁻¹*z.2))
-theorem gauge_eq {u v w s t : ℝ} {a b c : V} (hu : u ≠ 0) (hw : w ≠ 0)
-    (hs : s ≠ 0) (ht : t ≠ 0) (he : a + u • b = v • c) :
-    s • a + (w/u/s)⁻¹ • (w • b) = ((w/u/s)⁻¹*(w/u*v/t)) • (t • c) := by
-  have h₁ : (w/u/s)⁻¹*w = s*u := by field_simp
-  have h₂ : (w/u/s)⁻¹*(w/u*v/t)*t = s*v := by field_simp
-  rw [smul_smul,smul_smul,h₁,h₂,← smul_smul,← smul_smul,← smul_add,he]
-end
-def ShortCycles {ι : Type*} (E : Finset ι) (a b c : ι → V) (p q : ι → ℝ)
-    (F : Finset ℝ) : Prop :=
-  ∀ e ∈ E, ∀ h ∈ E, ∀ f ∈ E, ∀ g ∈ E, a f = a g → b f = b e → b g = b h →
-    (a e = a h → (p f/p e)/(p g/p h) ∈ F) ∧
-    (c e = c h → (p f/p e*q e)/(p g/p h*q h) ∈ F)
-section
-variable {ι : Type*} {E D : Finset ι} {a b c : ι → V} {s t p q : ι → ℝ}
-    {P : Finset (ℝ × ℝ)} {F : Finset ℝ} {k n : ℕ} {δ : ℝ}
-theorem fix_gauges (hd : D ⊆ E) (i : V)
-    (hD : ∀ e ∈ D, ∃ f ∈ E, a f = i ∧ b f = b e)
-    (hi : Set.InjOn (fun e => (a e,b e)) ↑E)
-    (hp : ∀ e ∈ E, p e ≠ 0) (hq : ∀ e ∈ E, q e ≠ 0)
-    (he : ∀ e ∈ E, a e + p e • b e = q e • c e)
-    (hc : ShortCycles E a b c p q F) :
-    ∃ r s t : ι → ℝ, Stable D a r ∧ Stable D b s ∧ Stable D c t ∧
-      (∀ e ∈ D, r e ≠ 0) ∧ (∀ e ∈ D, s e ≠ 0) ∧
-      ∀ e ∈ D, ∃ w ∈ normalized F,
-        compatible (rescale r a) (rescale s b) (rescale t c) e w := by
-  rcases isEmpty_or_nonempty ι with h | h
-  · exact ⟨p,p,p,fun x => isEmptyElim x,fun x => isEmptyElim x,fun x => isEmptyElim x,
-      fun x => isEmptyElim x,fun x => isEmptyElim x,fun x => isEmptyElim x⟩
-  choose! f hf using hD
-  let s (e : ι) := p (f e)
-  have hs : Stable D b s := by
-    intro e hu v hv he
-    obtain ⟨h₁,h₂,h₃⟩ := hf _ hu
-    obtain ⟨h₄,h₅,h₆⟩ := hf _ hv
-    exact congrArg p (hi h₁ h₄ (Prod.ext (h₂.trans h₅.symm) (h₃.trans (he.trans h₆.symm))))
-  have hs' (e) (hu : e ∈ D) : s e ≠ 0 := hp _ (hf e hu).1
-  have h₀ (e) (hu : e ∈ D) (v) (hv : v ∈ D) :=
-    hc e (hd hu) v (hd hv) (f e) (hf e hu).1 (f v) (hf v hv).1
-      ((hf _ hu).2.1.trans (hf _ hv).2.1.symm) (hf _ hu).2.2 (hf _ hv).2.2
-  obtain ⟨r,hr,hr',hr''⟩ := gauge a D (fun e => s e/p e) (F := F)
-    (fun e hu => div_ne_zero (hs' e hu) (hp _ (hd hu))) (fun e hu v hv => (h₀ e hu v hv).1)
-  obtain ⟨t,ht,ht',ht''⟩ := gauge c D (fun e => s e/p e*q e) (F := F)
-    (fun e hu => mul_ne_zero (div_ne_zero (hs' e hu) (hp _ (hd hu))) (hq _ (hd hu)))
-    (fun e hu v hv => (h₀ e hu v hv).2)
-  refine ⟨r,s,t,hr,hs,ht,hr',hs',?_⟩
-  intro e hu
-  refine ⟨_,mem_image.mpr ⟨(s e/p e/r e,s e/p e*q e/t e),
-    mem_product.mpr ⟨hr'' _ hu,ht'' _ hu⟩,rfl⟩,?_,?_⟩
-  · exact inv_ne_zero (div_ne_zero (div_ne_zero (hs' e hu) (hp _ (hd hu))) (hr' _ hu))
-  · exact gauge_eq (hp e (hd hu)) (hs' e hu) (hr' _ hu) (ht' _ hu) (he _ (hd hu))
-theorem short_cycles (k : ℕ) (hδ : 0 < δ) (F : Finset ℝ) :
-    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset (ℝ × ℝ))
-      (a b c : ι → V) (p q : ι → ℝ), (E.image a).card ≤ n → (E.image b).card ≤ n →
-      (E.image c).card ≤ n → Represents P (E.image a) → Represents P (E.image b) →
-      Green69.AtMostOnLine k P → Set.InjOn (fun e => (a e,b e)) ↑E →
-      (∀ e ∈ E, p e ≠ 0) → (∀ e ∈ E, q e ≠ 0) →
-      (∀ e ∈ E, a e + p e • b e = q e • c e) → ShortCycles E a b c p q F →
-      (E.card:ℝ) < δ*(n:ℝ)^2 := by
-  filter_upwards [finite_coefficients k (show 0 < (δ/2)^2 by positivity) (normalized F),
-    eventually_gt_atTop 0] with n hn hn'
-  intro ι E P a b c p q ha hb hc hA hB hk hi hp hq he hF
-  by_contra! h
-  obtain ⟨i,D,hd,hm,hD⟩ := common_star hδ hn' ha hb hi h
-  obtain ⟨r,s,t,hr,hs,ht,hr',hs',hh⟩ := fix_gauges hd i hD hi hp hq he hF
-  exact hm.not_gt (hn D P _ _ _ ((stable_card hr hd).trans ha) ((stable_card hs hd).trans hb)
-    ((stable_card ht hd).trans hc) (hA.rescaled hd hr' hr) (hB.rescaled hd hs' hs) hk
-    (rescale_inj hA hB hi hd hr' hs') hh)
-end
-section
 open NumberField Height
 variable {F : Type*} [Field F] [NumberField F] {C : ℝ} {S : Finset (FinitePlace F)}
 def InBox (S : Finset (FinitePlace F)) (C : ℝ) (x : F) : Prop :=
@@ -32741,107 +32607,7 @@ structure Step (v : AbsoluteValue F ℝ) (C : ℝ) (p : F) (a b : ℝ) : Prop wh
   nonzero : p ≠ 0
   above : v p * a ≤ C * b
   below : b ≤ C * (v p * a)
-theorem Step.chain (hC : 0 ≤ C) (h : Step v C p a b) (g : Step v C q a c) :
-    Step v (C^2) (p/q) c b := by
-  have hp := v.pos h.nonzero
-  have hq := v.pos g.nonzero
-  refine ⟨g.finish,h.finish,div_ne_zero h.nonzero g.nonzero,?_,?_⟩
-  · rw [map_div₀,div_mul_eq_mul_div,div_le_iff₀ hq]
-    calc
-      _ ≤ v p * (C * (v q * a)) := mul_le_mul_of_nonneg_left g.below hp.le
-      _ = C * v q * (v p * a) := by ring
-      _ ≤ C * v q * (C * b) := mul_le_mul_of_nonneg_left h.above (by positivity)
-      _ = _ := by ring
-  · rw [map_div₀,div_mul_eq_mul_div,← mul_div_assoc,le_div_iff₀ hq]
-    calc
-      _ ≤ C * (v p * a) * v q := mul_le_mul_of_nonneg_right h.below hq.le
-      _ = C * v p * (v q * a) := by ring
-      _ ≤ C * v p * (C * c) := mul_le_mul_of_nonneg_left g.above (by positivity)
-      _ = _ := by ring
-theorem cycle_bound {r s : F} (hC : 0 ≤ C)
-    (h₁ : Step v C p a b) (h₂ : Step v C q a c)
-    (h₃ : Step v C r d b) (h₄ : Step v C s d c) :
-    v ((p/q)/(r/s)) ≤ C^4 := by
-  have hh := Step.chain (sq_nonneg C) (h₁.chain hC h₂) (h₃.chain hC h₄)
-  have he := hh.above
-  rw [← pow_mul] at he
-  exact le_of_mul_le_mul_right he h₁.finish
-variable {ι : Type*} {E : Finset ι} {A B D : ι → V} {P Q : ι → F}
-def Balanced (E : Finset ι) (A B D : ι → V) (P Q : ι → F) (v : AbsoluteValue F ℝ)
-    (C : ℝ) :=
-  ∃ w : V → ℝ, ∀ e ∈ E,
-    Step v C (P e) (w (B e)) (w (A e)) ∧ Step v C (P e/Q e) (w (B e)) (w (D e))
-theorem Balanced.cycle (h : Balanced E A B D P Q v C) (hC : 0 ≤ C)
-    {e i f g : ι} (he : e ∈ E) (hi : i ∈ E) (hf : f ∈ E) (hg : g ∈ E)
-    (hu : A f = A g) (ht : B f = B e) (hw : B g = B i) :
-    (A e = A i → v ((P f/P e)/(P g/P i)) ≤ C^4) ∧
-    (D e = D i → v ((P f/P e*Q e)/(P g/P i*Q i)) ≤ C^4) := by
-  obtain ⟨w,hh⟩ := h
-  have hf' := (hh _ hf).1
-  have hg' := (hh _ hg).1
-  rw [hu,ht] at hf'
-  rw [hw] at hg'
-  constructor
-  · intro hm
-    have hh' := (hh _ he).1
-    rw [hm] at hh'
-    exact cycle_bound hC hf' hh' hg' (hh _ hi).1
-  · intro hm
-    have hh' := (hh _ he).2
-    rw [hm] at hh'
-    have h₀ := cycle_bound hC hf' hh' hg' (hh _ hi).2
-    rwa [div_div_eq_mul_div (P f),div_div_eq_mul_div (P g),
-      ← div_mul_eq_mul_div,← div_mul_eq_mul_div (P g)] at h₀
 end
-open NumberField Height
-variable {F : Type*} [Field F] [NumberField F] {C : ℝ} {S : Finset (FinitePlace F)}
-variable {ι : Type*} {E : Finset ι} {a b c : ι → V} {p q : ι → F} {δ : ℝ}
-def Controlled (E : Finset ι) (a b c : ι → V) (p q : ι → F)
-    (S : Finset (FinitePlace F)) (C : ℝ) :=
-  (∀ v : InfinitePlace F, Balanced E a b c p q v.val C) ∧
-  ∀ v : FinitePlace F, Balanced E a b c p q v.val (if v ∈ S then C else 1)
-def closedRatios (σ : F →+* ℝ) (S : Finset (FinitePlace F)) (hC : 1 ≤ C) :=
-  (finite_box S (one_le_pow₀ (n := 4) hC)).toFinset.image σ
-theorem Controlled.cycles (h : Controlled E a b c p q S C)
-    (hC : 1 ≤ C) (σ : F →+* ℝ) :
-    ShortCycles E a b c (σ ∘ p) (σ ∘ q) (closedRatios σ S hC) := by
-  intro e he i hi f hf g hg hu ht hw
-  have hc := zero_le_one.trans hC
-  have hh (v : InfinitePlace F) :=
-    (h.1 v).cycle hc he hi hf hg hu ht hw
-  have hk (v : FinitePlace F) :=
-    (h.2 v).cycle (by split <;> positivity) he hi hf hg hu ht hw
-  constructor
-  · intro hm
-    have h' : InBox S (C^4) ((p f/p e)/(p g/p i)) := by
-      refine ⟨fun v => (hh v).1 hm,fun v => ?_⟩
-      simpa only [FinitePlace.coe_apply,ite_pow,one_pow] using (hk v).1 hm
-    refine mem_image.mpr ⟨(p f/p e)/(p g/p i),by simpa using h',?_⟩
-    simp only [Function.comp_apply,map_div₀]
-  · intro hm
-    have h' : InBox S (C^4) ((p f/p e*q e)/(p g/p i*q i)) := by
-      refine ⟨fun v => (hh v).2 hm,fun v => ?_⟩
-      simpa only [FinitePlace.coe_apply,ite_pow,one_pow] using (hk v).2 hm
-    refine mem_image.mpr ⟨(p f/p e*q e)/(p g/p i*q i),by simpa using h',?_⟩
-    simp only [Function.comp_apply,map_div₀,map_mul]
-theorem controlled_sparse (σ : F →+* ℝ) (S : Finset (FinitePlace F))
-    (hC : 1 ≤ C) (k : ℕ) (hδ : 0 < δ) :
-    ∀ᶠ n : ℕ in atTop, ∀ {ι : Type*} (E : Finset ι) (P : Finset (ℝ × ℝ))
-      (a b c : ι → V) (p q : ι → F), (E.image a).card ≤ n → (E.image b).card ≤ n →
-      (E.image c).card ≤ n → Represents P (E.image a) → Represents P (E.image b) →
-      Green69.AtMostOnLine k P → Set.InjOn (fun e => (a e,b e)) ↑E →
-      (∀ e ∈ E, a e + σ (p e) • b e = σ (q e) • c e) → Controlled E a b c p q S C →
-      (E.card:ℝ) < δ*(n:ℝ)^2 := by
-  filter_upwards [short_cycles k hδ (closedRatios σ S hC)] with n hn
-  intro ι E P a b c p q ha hb hc hA hB hk hi he h
-  obtain ⟨v⟩ := (inferInstance : Nonempty (InfinitePlace F))
-  obtain ⟨_,ht⟩ := h.1 v
-  refine hn E P _ _ _ _ _ ha hb hc hA hB hk hi ?_ ?_ he (h.cycles hC σ)
-  · intro e he'
-    exact (map_ne_zero σ).mpr (ht _ he').1.nonzero
-  · intro e he'
-    have hq : q e ≠ 0 := fun h0 => (ht _ he').2.nonzero (by rw [h0,div_zero])
-    exact (map_ne_zero σ).mpr hq
 end OrchardTriple.Homogeneous
 end
 open Finset Filter Topology EuclideanGeometry
@@ -33106,76 +32872,117 @@ theorem secondary_cover [FiniteDimensional ℝ E]
     he v hw _ (hy _ hi hp.left) _ (hy _ hj hp.right) _ (hy _ hk hp.result)⟩⟩
 end
 section
-variable {I L : Type*} {R : L → Homogeneous.V} {f g h : I → L} {T : Finset I}
-  {y : L → E} {l m : I → ℝ}
-theorem steps_ratio {a b d : ℝ} {u w : K} (hM : 1 ≤ M)
-    (hu : Step v M u a d) (hw : Step v M w b d) :
-    Step v (M^2) (w/u) b a ∧ Step v (M^2) ((w/u)/u⁻¹) b d := by
-  have hm := zero_le_one.trans hM
-  have h' := v.pos hu.nonzero
-  have he : M ≤ M^2 := by nlinarith
-  refine ⟨⟨hw.start,hu.start,div_ne_zero hw.nonzero hu.nonzero,?_,?_⟩,?_⟩
-  · rw [map_div₀,div_mul_eq_mul_div,div_le_iff₀ h']
-    apply (hw.above.trans (mul_le_mul_of_nonneg_left hu.below hm)).trans_eq
-    ring
-  · rw [map_div₀,div_mul_eq_mul_div,← mul_div_assoc,le_div_iff₀ h']
-    rw [mul_comm a]
-    apply (hu.above.trans (mul_le_mul_of_nonneg_left hw.below hm)).trans_eq
-    ring
-  rw [div_inv_eq_mul,div_mul_cancel₀ _ hu.nonzero]
-  exact ⟨hw.start,hw.finish,hw.nonzero,
-    hw.above.trans (mul_le_mul_of_nonneg_right he hw.finish.le),
-    hw.below.trans (mul_le_mul_of_nonneg_right he
-      (mul_nonneg (v.nonneg _) hw.start.le))⟩
-theorem balanced_model (hR : Function.Injective R) (hM : 1 ≤ M)
-    (hs : ∀ i ∈ T, Steps v C M (y (f i)) (y (g i)) (y (h i)) (l i) (m i)) :
-    Balanced T (R ∘ f) (R ∘ g) (R ∘ h) (fun i => takeK K (m i) / takeK K (l i))
-      (fun i => (takeK K (l i))⁻¹) v (M^2) := by
-  refine ⟨Function.extend R (fun i => mag v C (y i)) (fun _ => 0),fun i hi => ?_⟩
-  simp only [Function.comp_apply,hR.extend_apply]
-  exact steps_ratio hM (hs i hi).1 (hs i hi).2
-def pick (K : IntermediateField ℚ ℝ) (C : Chart E) (x : E) : ℝ :=
-  if h : Ray K C x then h.choose else 1
-theorem pick_ne (K : IntermediateField ℚ ℝ) (C : Chart E) (x : E) :
-    pick K C x ≠ 0 := by
-  unfold pick
-  split
-  · rename_i h; exact h.choose_spec.1
-  exact one_ne_zero
-theorem Ray.picked (h : Ray K C u) : Rational K C (pick K C u • u) := by
-  rw [pick,dif_pos h]
-  exact h.choose_spec.2
-theorem equation {x y z : Homogeneous.V} (ha : a ∈ K) (hb : b ∈ K)
-    (hn : a ≠ 0) (he : z = a • x + b • y) :
-    x + K.val.toRingHom (takeK K b/takeK K a) • y =
-      K.val.toRingHom ((takeK K a)⁻¹) • z := by
-  rw [map_div₀,map_inv₀,he]
-  change x + ((takeK K b : ℝ)/(takeK K a : ℝ)) • y =
-    (takeK K a : ℝ)⁻¹ • (a • x + b • y)
-  rw [coe_takeK ha,coe_takeK hb,smul_add,inv_smul_smul₀ hn,smul_smul,div_eq_inv_mul]
-variable [NumberField K] {S : Finset (FinitePlace K)}
-theorem Ready.steps (h : Ready S C M u w z)
-    (he : Coeff (pick K C u • u) (pick K C w • w) (pick K C z • z) a b)
-    (hv : Safe v C N u w z) :
-    Steps v C N (pick K C u • u) (pick K C w • w) (pick K C z • z) a b :=
-  hv _ _ _ (pick_ne K C u) (pick_ne K C w) (pick_ne K C z)
-    h.base.left.picked h.base.right.picked h.base.result.picked _ _ he
-theorem control_model (hR : Function.Injective R) (hM : 1 ≤ M)
-    (hs : ∀ i ∈ T, Ready S C M (y (f i)) (y (g i)) (y (h i)))
-    (he : ∀ i ∈ T, Coeff (pick K C (y (f i)) • y (f i)) (pick K C (y (g i)) • y (g i))
-      (pick K C (y (h i)) • y (h i)) (l i) (m i)) :
-    Controlled T (R ∘ f) (R ∘ g) (R ∘ h) (fun i => takeK K (m i) / takeK K (l i))
-      (fun i => (takeK K (l i))⁻¹) S (M^2) := by
-  let y' (l) := pick K C (y l) • y l
-  constructor
-  · exact fun v => balanced_model (y := y') (C := C) hR hM
-      (fun i hi => (hs _ hi).steps (he _ hi) ((hs _ hi).arch v))
-  intro v
-  have hn : 1 ≤ (if v ∈ S then M else 1) := by split <;> first | assumption | exact le_rfl
-  have hh := balanced_model (T := T) (y := y') (C := C) (f := f) (g := g) (h := h)
-    (l := l) (m := m) (v := v.val) hR hn
-    (fun i hi => (hs _ hi).steps (he _ hi) ((hs _ hi).finite v))
-  rwa [ite_pow,one_pow] at hh
+variable [NumberField K] {S : Finset (FinitePlace K)} {o : E} {i j : ℕ}
+
+def allowance (S : Finset (FinitePlace K)) (M : ℝ) (v : AbsoluteValue K ℝ) (N : ℝ) :=
+  (∃ w : InfinitePlace K, v=w.val ∧ N=M) ∨
+    ∃ w : FinitePlace K, v=w.val ∧ N=if w ∈ S then M else 1
+
+theorem allowance.one (h : allowance S M v N) (hm : 1 ≤ M) : 1 ≤ N := by
+  rcases h with ⟨_,_,rfl⟩ | ⟨_,_,rfl⟩
+  · exact hm
+  split <;> first | exact hm | exact le_rfl
+
+theorem Ready.at_place (h : Ready S C M u w z) (hv : allowance S M v N) :
+    Safe v C N u w z := by
+  rcases hv with ⟨l,rfl,rfl⟩ | ⟨l,rfl,rfl⟩
+  · exact h.arch l
+  exact h.finite l
+
+/-- All places use the same normalized vectors. One hop across a
+record costs one power of the local allowance. -/
+def Around (S : Finset (FinitePlace K)) (C : Chart E) (M : ℝ) (o u : E) (i : ℕ) :=
+  ∀ v N, allowance S M v N →
+    mag v C u ≤ N^i * mag v C o ∧ mag v C o ≤ N^i * mag v C u
+
+theorem Around.link (h : Around S C M o u i) (hm : 1 ≤ M)
+    (e : ∀ v N, allowance S M v N →
+      mag v C w ≤ N * mag v C u ∧ mag v C u ≤ N * mag v C w) :
+    Around S C M o w (i+1) := by
+  intro v N hv
+  obtain ⟨a,b⟩ := h v N hv
+  obtain ⟨c,d⟩ := e v N hv
+  have hn := zero_le_one.trans (hv.one hm)
+  exact ⟨c.trans ((mul_le_mul_of_nonneg_left a hn).trans_eq (by ring)),
+    b.trans ((mul_le_mul_of_nonneg_left d (pow_nonneg hn i)).trans_eq (by ring))⟩
+
+def Fits (S : Finset (FinitePlace K)) (C : Chart E) (M : ℝ) (o u : E) (p : ℝ) (i : ℕ) :=
+  p ≠ 0 ∧ Rational K C (p • u) ∧ Around S C M o (p • u) i
+
+theorem Ready.cross (h : Ready S C M u w z) (e : Coeff u w z a b)
+    (hr : r ≠ 0) (hz : Rational K C (r • z)) :
+    Rational K C ((r*a) • u) ∧ Rational K C ((r*b) • w) ∧
+      ∀ v N, allowance S M v N →
+        Steps v C N ((r*a) • u) ((r*b) • w) (r • z) 1 1 := by
+  obtain ⟨s,hs,hu⟩ := h.base.left
+  obtain ⟨t,ht,hw⟩ := h.base.right
+  obtain ⟨ha,hb⟩ := (e.scale hs ht hr).rational hu hw hz
+  have hu' := hu.smul ha
+  have hw' := hw.smul hb
+  rw [smul_smul,div_mul_cancel₀ _ hs] at hu'
+  rw [smul_smul,div_mul_cancel₀ _ ht] at hw'
+  have ha' := mul_ne_zero hr e.left
+  have hb' := mul_ne_zero hr e.right
+  refine ⟨hu',hw',fun v N hv => h.at_place hv _ _ _ ha' hb' hr hu' hw' hz 1 1 ?_⟩
+  simpa only [div_self ha',div_self hb'] using e.scale ha' hb' hr
+
+omit [NumberField K] in
+theorem compare_one {d f : ℝ} (h : Step v N (takeK K 1) d f) :
+    d ≤ N*f ∧ f ≤ N*d := by
+  have ht : takeK K 1 = 1 := takeK_coe (1 : K)
+  simpa only [ht,map_one,one_mul] using And.intro h.above h.below
+
+theorem Ready.forward (h : Ready S C M u w z) (hm : 1 ≤ M) (e : Coeff u w z a b)
+    (hr : Fits S C M o z r i) :
+    Fits S C M o u (r*a) (i+1) ∧ Fits S C M o w (r*b) (i+1) := by
+  obtain ⟨hr,hz,ho⟩ := hr
+  obtain ⟨hx,hy,hd⟩ := h.cross e hr hz
+  exact ⟨⟨mul_ne_zero hr e.left,hx,ho.link hm fun v N hv => compare_one (hd v N hv).1⟩,
+    mul_ne_zero hr e.right,hy,ho.link hm fun v N hv => compare_one (hd v N hv).2⟩
+
+theorem Ready.back (h : Ready S C M u w z) (hm : 1 ≤ M) (e : Coeff u w z a b)
+    (hp : Fits S C M o u p i) : Fits S C M o z (p/a) (i+1) := by
+  obtain ⟨hp,hu,ho⟩ := hp
+  obtain ⟨s,hs,hw⟩ := h.base.right
+  obtain ⟨r,hr,hz⟩ := h.base.result
+  have he := (e.scale hp hs hr).rational hu hw hz
+  have hg := hz.smul (K.inv_mem he.1)
+  rw [smul_smul,show (r*a/p)⁻¹*r = p/a by have := e.left; field_simp] at hg
+  have hn := div_ne_zero hp e.left
+  obtain ⟨_,_,hd⟩ := h.cross e hn hg
+  rw [div_mul_cancel₀ _ e.left] at hd
+  exact ⟨hn,hg,ho.link hm fun v N hv => (compare_one (hd v N hv).1).symm⟩
+theorem Fits.restrict (hu : Fits S C M o u p i) (hz : Fits S C M o z r j)
+    (hM : 1 ≤ M) (hij : i+j+1 ≤ 6)
+    (hh : ∀ v N, allowance S M v N → Step v N (takeK K a)
+      (mag v C (p • u)) (mag v C (r • z))) :
+    InBox S (M^6) (takeK K a) := by
+  have he (v N) (hv : allowance S M v N) : v (takeK K a) ≤ N^6 := by
+    have le := hv.one hM
+    have hn := zero_le_one.trans le
+    have h := hh v N hv
+    have h₁ := (hz.2.2 v N hv).1
+    have h₂ := (hu.2.2 v N hv).2
+    apply le_of_mul_le_mul_right _ h.start
+    refine h.above.trans ?_
+    calc
+      _ ≤ N * (N^j * (N^i * mag v C (p • u))) := by gcongr; exact h₁.trans (by gcongr)
+      _ = N^(i+j+1) * mag v C (p • u) := by rw [pow_succ,pow_add];ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (pow_le_pow_right₀ le hij) h.start.le
+  refine ⟨fun v => he v.val M (.inl ⟨v,rfl,rfl⟩),fun v => ?_⟩
+  have eq := he v.val (if v ∈ S then M else 1) (.inr ⟨v,rfl,rfl⟩)
+  rwa [ite_pow,one_pow] at eq
+
+theorem Ready.weights (h : Ready S C M u w z) (hM : 1 ≤ M) (e : Coeff u w z a b)
+    (hp : Fits S C M o u p 1) (hq : Fits S C M o w q 3) (hr : Fits S C M o z r 2) :
+    ∃ c d : K, InBox S (M^6) c ∧ InBox S (M^6) d ∧
+      (c:ℝ) = r*a/p ∧ (d:ℝ) = r*b/q := by
+  have he := e.scale hp.1 hq.1 hr.1
+  obtain ⟨ha,hb⟩ := he.rational hp.2.1 hq.2.1 hr.2.1
+  have hs (v N) (hv : allowance S M v N) := h.at_place hv _ _ _ hp.1 hq.1 hr.1
+    hp.2.1 hq.2.1 hr.2.1 _ _ he
+  exact ⟨_,_,hp.restrict hr hM (by decide) (fun v N hv => (hs v N hv).1),
+    hq.restrict hr hM (by decide) (fun v N hv => (hs v N hv).2),coe_takeK ha,coe_takeK hb⟩
 end
 open Infinity
 variable {I L : Type*} {R : L → Homogeneous.V} {A' : I → Fin 3 → L} {m : L → ℝ}
@@ -33190,41 +32997,67 @@ theorem sparse_ready (S : Finset (FinitePlace K)) (E : Type*) [NormedAddCommGrou
       (∀ i ∈ T, FirstThree A' m x i) →
       (∀ i ∈ T, Ready S C M (x (A' i 0)) (x (A' i 1)) (x (A' i 2))) →
       (T.card:ℝ) < ε*(n:ℝ)^2 := by
-  filter_upwards [controlled_sparse K.val.toRingHom S (one_le_pow₀ (n := 2) hM) k he]
-    with n hn
+  let D := (finite_box S (one_le_pow₀ (n:=6) hM)).toFinset
+  let F := (D ×ˢ D).image fun t => (-(t.1:ℝ),(t.2:ℝ))
+  filter_upwards [finite_coefficients k (show 0 < (ε/2)^2 by positivity) F,
+    eventually_gt_atTop 0] with n hn hn'
   intro C I L T A' m R x hR ht hh hs
-  obtain ⟨P,hP,hp⟩ := hR.bound
+  by_contra! h
   let g (j : Fin 3) i := A' i j
-  let f (l : L) := pick K C (x l)
-  have hf (l) : f l ≠ 0 := pick_ne _ _ _
-  let y (l) := (f l)⁻¹
-  have hy (l) : y l ≠ 0 := inv_ne_zero (hf _)
-  let Y := scaled R y
-  have hY : Function.Injective Y := fun l l' h => scaled_inj hR (hy l) (hy l') h
-  have hZ (j : Fin 3) : (T.image (Y ∘ g j)).card ≤ n := by
+  obtain ⟨i,W,hw,hc,he⟩ := common_star he hn' (ht 2) (ht 0)
+    (hR.pairs 2 0 (by decide)).injOn h
+  have hw' : W.Nonempty := card_pos.mp (Nat.cast_pos.mp
+    (lt_of_lt_of_le (by positivity : 0 < (ε/2)^2*(n:ℝ)^2) hc))
+  obtain ⟨f,hf,hi,_⟩ := he _ hw'.choose_spec
+  have hi' : Ray K C (x i) := hi ▸ (hs f hf).base.result
+  obtain ⟨t,ht',ht''⟩ := hi'
+  let o := t • x i
+  have root : Fits S C M o (x i) t 0 :=
+    ⟨ht',ht'',fun _ _ _ => by simp [o]⟩
+  let valid (r : Fin 3) (l : L) (p : ℝ) := Fits S C M o (x l) p (i:=(![1,3,2] r))
+  let s (r : Fin 3) (l : L) := Classical.epsilon (valid r l)
+  have pick (e) (h : e ∈ W) (r) : valid r (g r e) (s r (g r e)) := by
+    obtain ⟨f,hf,hi,hu⟩ := he _ h
+    have hr : Fits S C M o (x (g 2 f)) t 0 := by unfold g; rw [hi]; exact root
+    have h₀ := ((hs f hf).forward hM (hh f hf) hr).1
+    rw [hu] at h₀
+    have h₂ := (hs e (hw h)).back hM (hh e (hw h)) h₀
+    have h₁ := ((hs e (hw h)).forward hM (hh e (hw h)) h₂).2
+    apply Classical.epsilon_spec
+    fin_cases r
+    · exact ⟨_,h₀⟩
+    · exact ⟨_,h₁⟩
+    · exact ⟨_,h₂⟩
+  let y (r : Fin 3) (l : L) := (s r l)⁻¹
+  let Y r := scaled R (y r)
+  have hy (r) (e) (h : e ∈ W) : y r (g r e) ≠ 0 := inv_ne_zero (pick e h r).1
+  have hY (r) : (W.image (Y r ∘ g r)).card ≤ n := by
     rw [← image_image]
-    exact card_image_le.trans (ht j)
-  let a i := f (g 2 i)*(1-weight A' m i 2)/f (g 0 i)
-  let b i := f (g 2 i)*weight A' m i 2/f (g 1 i)
-  have ha (i) (hi : i ∈ T) :
-      Coeff (f (g 0 i) • x (g 0 i)) (f (g 1 i) • x (g 1 i))
-        (f (g 2 i) • x (g 2 i)) (a i) (b i) :=
-    Coeff.scale (hh _ hi) (hf _) (hf _) (hf _)
-  have hc := control_model (T := T) (y := x) (f := g 0) (g := g 1) (h := g 2)
-    (l := a) (m := b) hY hM hs ha
-  refine hn T P _ _ _ _ _ (hZ 0) (hZ 1) (hZ 2)
-    (scaled_rep hR hp (fun _ _ => hy _)) (scaled_rep hR hp (fun _ _ => hy _)) hP ?_ ?_ hc
-  · intro i _ j _ he
-    exact hR.pairs 0 1 (by decide) (Prod.ext (hY (congrArg Prod.fst he))
-      (hY (congrArg Prod.snd he)))
-  intro i hi
-  have h₀ := (hs _ hi).base
-  obtain ⟨h₁,h₂⟩ := (ha i hi).rational h₀.left.picked h₀.right.picked h₀.result.picked
-  apply equation h₁ h₂ (ha i hi).left
-  have he (l) : Y l = f l • R l := by simp [Y,scaled,y]
-  simp only [Function.comp_apply,he,a,b,g]
-  rw [hR.linear i 2,smul_add,smul_smul,smul_smul,smul_smul,smul_smul,
-    div_mul_cancel₀ _ (hf _),div_mul_cancel₀ _ (hf _)]
+    exact card_image_le.trans ((card_le_card (image_subset_image hw)).trans (ht r))
+  obtain ⟨P,hP,hp⟩ := hR.bound
+  apply hc.not_gt
+  refine hn W P (Y 2 ∘ g 2) (Y 0 ∘ g 0) (Y 1 ∘ g 1) (hY _) (hY _) (hY _)
+    (scaled_rep hR hp (hy 2)) (scaled_rep hR hp (hy 0)) hP ?_ ?_
+  · intro e hu f hv eq
+    exact hR.pairs 2 0 (by decide) (Prod.ext
+      (scaled_inj hR (hy 2 e hu) (hy 2 f hv) (congrArg Prod.fst eq))
+      (scaled_inj hR (hy 0 e hu) (hy 0 f hv) (congrArg Prod.snd eq)))
+  intro e h
+  have et := hw h
+  obtain ⟨a,b,ha,hb,h₁,h₂⟩ := (hs e et).weights hM (hh _ et)
+    (pick e h 0) (pick e h 1) (pick e h 2)
+  refine ⟨_,mem_image.mpr ⟨(a,b),mem_product.mpr ⟨by simpa [D] using ha,
+    by simpa [D] using hb⟩,rfl⟩,?_⟩
+  change compatible _ _ _ e (-(a:ℝ),(b:ℝ))
+  have hz (r) : Y r (g r e) = s r (g r e) • R (g r e) := by simp [Y,scaled,y]
+  have h₀ := (pick e h 0).1
+  have h₁' := (pick e h 1).1
+  have h₂' := (pick e h 2).1
+  simp only [compatible,Function.comp_apply,hz,h₁,h₂]
+  refine ⟨neg_ne_zero.mpr (div_ne_zero (mul_ne_zero h₂' (hh e et).left) h₀),?_⟩
+  rw [neg_smul,← sub_eq_add_neg,sub_eq_iff_eq_add',smul_smul,smul_smul,
+    div_mul_cancel₀ _ h₀,div_mul_cancel₀ _ h₁',← smul_smul,← smul_smul,← smul_add]
+  exact congrArg (_ • ·) (hR.linear e 2)
 end Atlas
 open Arrays Rooted Sweep
 section

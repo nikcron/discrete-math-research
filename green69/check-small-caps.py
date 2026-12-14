@@ -84,7 +84,7 @@ def reduction(n):
     return L,w,roots,inv
 
 
-def check(p,g,order,centers,deleted=0,extra=0):
+def incidence(p,g,order,centers,deleted=0,extra=0,left=0,node=0):
     # The affine chart has coordinates (x,x²+gamma/x) or (y,gamma*y²+1/y).
     n = p*g
     require(g%3==0 and n%6==0 and n%order==0,'Orders')
@@ -96,7 +96,11 @@ def check(p,g,order,centers,deleted=0,extra=0):
     def add(i,t,terms):
         exps = tuple(j%n for j in terms)
         marks.append((i,t,exps,sum(roots[j] for j in exps)%L))
+    require(left in (0,1) and node in (0,1),'Edits')
     for i in range(n):
+        if left and i==1:
+            require(3%n!=0,'Deleted a shared mark')
+            continue
         add(i, 'S' if 3*i%n==0 else 'A',(2*i,d-i))
     for k in range(1+deleted,g):
         i = k*p
@@ -105,7 +109,7 @@ def check(p,g,order,centers,deleted=0,extra=0):
     for j in range(centers):
         add((n//2+j*n//3)%n,'W',())
     N = len(marks)
-    require(N==n+g-3+centers-deleted,'Mark count')
+    require(N==n+g-3+centers-deleted-left,'Mark count')
     require(len({(i,v) for i,_,_,v in marks})==N,'Collision in reduction')
 
     def lift(P,Q,T):
@@ -145,12 +149,29 @@ def check(p,g,order,centers,deleted=0,extra=0):
         suffix.update(size for _,size in rays.values())
     hist = {t:suffix[t]-suffix[t+1] for t in sorted(suffix)}
     require(min(hist.values())>=0,'Suffix counts')
+    if node:
+        # The added node [0:0:1] is the vertical point at infinity.
+        # Each nonempty abscissa fiber gains one point.
+        for t in Counter(i for i,_,_,_ in marks).values():
+            if t>=2:
+                hist[t] -= 1
+            hist[t+1] = hist.get(t+1,0)+1
+        N += 1
+    require(min(hist.values())>=0,'Vertical-line counts')
     hist[2] += N*extra+extra*(extra-1)//2
     N += extra
     require(sum(t*(t-1)*v for t,v in hist.items())==N*(N-1),'Pair partition')
     R = N*(N-1)-2*hist[2]
     surplus = R-Fraction(p*p+1,(p+1)**2)*N*N
-    gap = Fraction(p*N,p+1)+Fraction(3,2)-Fraction(6,p-1)-n
+    largest = n-left+node
+    require(largest>g+9+centers+extra+node,'Maximum cubic size')
+    gap = Fraction(p*N,p+1)+Fraction(3,2)-Fraction(6,p-1)-largest
+    return N,L,w,hist,R,surplus,gap
+
+
+def check(p,g,order,centers,deleted=0,extra=0):
+    N,L,w,hist,R,surplus,gap = incidence(p,g,order,centers,deleted,extra)
+    n = p*g
     print(f'p={p}, g={g}, order={order}, centers={centers}, delete={deleted}, extra={extra}')
     print(f'  n={N}, prime={L}, primitive root of order {n} is {w}')
     print(f'  lines {hist}, rich ordered pairs {R}, surplus {surplus}, rounding gap {gap}')
