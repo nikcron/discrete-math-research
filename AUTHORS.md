@@ -10,6 +10,8 @@ In particular the proof adapts @ThVerg's [Erdős 101](https://github.com/lefttos
 
 An important mathematical source for the separate written treatment and sharp bounds is Nempnett Thrubwell, [Collinear triples, cubic curves and visibility Ramsey](https://hexagonmath.org/pdf/2612.01655v1). Several sharp refinements use [Han, Luo and Yu](https://arxiv.org/abs/2609.17233v4) or [Gao and Habegger](https://link.springer.com/article/10.1007/s00222-026-01443-3). See the individual notes for hypotheses and dependencies. A citation of a written result does not imply a formal verification of it.
 
+The spherical layers construction builds on [József Solymosi and Miloš Stojaković](https://arxiv.org/abs/1107.0327). They give an almost quadratic number of collinear $k$-tuples with no $k+1$ collinear, for $k>3$. Our [written proof](green69/Spheres.pdf) treats $k\ge3$ and controls the largest number on a cubic at the same time.
+
 ## Other topics
 
 * **Erdős 60, two copies.** [The team filing](https://github.com/lefttosolve2/open-math-agents/pull/273446) is by lead @thehalvo. The research extensions draw on the work of @thehalvo, @bravehon8690, @V16-git and @nickbryanmiller, and on [Howe, Huffman, Kohlmeyer and Kruer](https://hexagonmath.org/pdf/2611.00751v1). [The source](four-cycles/BinaryOrders.lean) preserves section-level credits. See also [Ning and Zhai](https://arxiv.org/abs/2112.15279v1) on an earlier announcement by He, Ma and Yang.

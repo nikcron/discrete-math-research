@@ -1,0 +1,12 @@
+Seven-point sets with a four-point line 720
+Remaining sets, all with at least two triples 996
+d 3 n 13 t3 4 t4 9 R 132
+  weight 2 n 6 degree 4 R 24
+d 4 n 40 t3 64 t4 58 R 1080
+  weight 2 n 12 degree 8 R 96
+d 5 n 121 t3 680 t4 330 R 8040
+  weight 2 n 20 degree 12 R 240
+d 6 n 364 t3 6080 t4 1771 R 57732
+  weight 2 n 30 degree 16 R 480
+  weight 4 n 120 degree 24 R 2880
+Exponent exceeds 1 + 42023/50000 = 1.84046.

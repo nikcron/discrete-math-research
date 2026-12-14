@@ -1,0 +1,11 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build SixLines e42908caebc4a1465451927ef5624d0ae7285ea044c09132aafa8856e9087785
+Build GaleFour c59b9bb55f7d9905e6434ccf55312146f46d099c87795f18c9d7d9969d8600e9
+Build FifteenData d0b5f9b480c7ca63d46f1a66e33cff3def9d1af34150699c073977883407405d
+Build Fifteen 1fdda2311ecbd4bfe8e585584d10ef4fb9932162baf20047e99d3e9182137336
+Checked SixLines: 284 constants, 212 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked GaleFour: 6 constants, 3 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked FifteenData: 24 constants, 13 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Fifteen: 40 constants, 33 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 4 result modules.

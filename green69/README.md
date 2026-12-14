@@ -12,6 +12,15 @@ The later sections document the progression of the work. The early notes prove s
 
 The [revised qualitative proof](GreenCandidate.lean) is based on [@CongressionalInsights’ proof in PR 286368](https://github.com/lefttosolve2/open-math-agents/pull/286368). Start with [the revision guide](Revision.md) and [the verification instructions](../verification/README.md). The common verifier builds every result from the released sources. The topic-specific logs are historical records. The project size check is separate from Lean's kernel checks.
 
+### Constructions with small cubic supports
+
+These written arguments concern sets below the positive-density regime. They are independent of every proposed proof of the qualitative problem.
+
+* [Twelve points on a cubic](Ternary.pdf) gives a generic projection of the projective ternary cube with largest cubic size exactly twelve in every vector dimension at least four. A single weight and padding give integer planar sets with no four collinear and more than $n^{1.84046}$ rich ordered pairs for every sufficiently large $n$. The [integer checks](check-ternary.py) cover the small plane, incidence counts through dimension six and the strict exponent inequality. See [their output](ternary-check.log).
+* [Almost quadratic counts and few marks on every cubic](Spheres.pdf) adapts the method of [Solymosi and Stojaković](https://arxiv.org/abs/1107.0327). For $k\ge3$ and $b>0$, any $C>2\sqrt{2\log(k-1)}+2(k-2)/b$ suffices for $n^2\exp(-C\sqrt{\log n})$ lines with exactly $k$ points, no longer line, and at most $b\sqrt{\log n}$ on any cubic. This applies to every sufficiently large $n$. A second tradeoff concerns fixed cubic bounds. The proof reduces large cubic supports to lattice circles in one layer.
+
+For a separate finite example, [Fifteen](Fifteen.lean) proves in Lean that fifteen explicit integer points with no four collinear give 162 rich ordered pairs and largest cubic size ten. [GaleFour](GaleFour.lean) turns a four-row check matrix into a lower bound of five on the number of missed points. [FifteenData](FifteenData.lean) checks the matrix and all four-column minors. See the [replay report](../verification/fifteen.log).
+
 ### Two fewer marks on a cubic
 
 [Two more marks on the nodal construction](Two-extra.pdf) gives a self-contained Lean proof of an infinite family with line cap **four** at rich-pair density $17/25$. Take $g\ge39$ odd and divisible by three but not by nine. There are $5g+2$ points with largest cubic size $4g$ and at least $17g^2+15g-48$ rich ordered pairs. The baseline $\lceil 4n/5-1/2\rceil$ equals $4g+2$. [FourFifths.lean](FourFifths.lean) and its imports prove this, including the 197-point instance with at least 26,394 rich ordered pairs. The [22-module report](../verification/four-fifths.log) includes the kernel replay and axiom checks.

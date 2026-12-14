@@ -23,7 +23,7 @@ The [verifier](../verify.py) needs the two built modules for the corresponding t
 ```sh
 sha256sum -c verification/lean.sha256
 python3 -I verify.py "$FC" --list
-python3 -I verify.py "$FC" SixtyNine SixLines TwentyFour
+python3 -I verify.py "$FC" SixtyNine SixLines TwentyFour Fifteen
 python3 -I verify.py "$FC" FourFifths
 python3 -I verify.py "$FC" Residues TwoMarks
 python3 -I verify.py "$FC" self-minors permutations cubic four-cycles

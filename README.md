@@ -10,6 +10,9 @@ How many points of a real planar set must lie on one cubic if a positive fractio
 
 | Start here | What is established |
 | --- | --- |
+| [Twelve points on a cubic](green69/Ternary.pdf) | The signed ternary construction has no four collinear after restriction to one weight and gives $R>n^{1.84046}$ with at most twelve on any cubic. A written proof and [exact small counts](green69/ternary-check.log). |
+| [Spherical layers](green69/Spheres.pdf) | A written construction with no four collinear, at least $n^2\exp(-4.36\sqrt{\log n})$ three-point lines and at most $\sqrt{\log n}$ points on every cubic. |
+| [Fifteen points](green69/Fifteen.lean) | [Lean verifies](verification/fifteen.log) a maximum of ten on a cubic for fifteen integer points with no four collinear and 162 rich ordered pairs. |
 | [Two more marks on the nodal construction](green69/Two-extra.pdf) | [Lean verifies](green69/FourFifths.lean) an infinite two-mark saving at density $17/25$ and line cap four. A written argument with [exact computations](green69/fixed-check.log) gives the optimal gain of 54 for the fixed-field additions and a 77-point example. |
 | [Secants over every intermediate group field](green69/Fixed-fields.pdf) | A written classification of all fixed points on secants lifts [two finite optima](green69/two-orders-check.log) for the nodal construction to all permitted multiples. |
 | [The rounding error in every residue class](green69/Residues.pdf) | The proposed exact lower limit at every rational slope and fixed cap of four or more, in each residue. [Lean checks the arithmetic](green69/Residues.lean) with explicit geometric hypotheses. Only $4/5$ can give a two-mark saving infinitely often. |
