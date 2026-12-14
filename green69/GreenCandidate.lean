@@ -20,6 +20,10 @@ in the bins replace matrix bounds. The table keeps its actual lines
 and points throughout the rank construction. Only the first two
 directional derivative identities are needed to recover redrawings.
 This avoids radial expansions and a separate degree reduction.
+Eventual inclusion of each index detects the polynomial relations
+in a finite-dimensional space by descending induction.
+Affine test sections need only two coefficients and two samples.
+The proof of algebraicity reuses the earlier free motion on a field.
 The statement and imports are unchanged.
 The following credits are from the source file.
 Credit: @CongressionalInsights. Prepared with OpenAI Codex (GPT-6).
@@ -16879,14 +16883,14 @@ def alongQ (f : Pt → ℝ) (m h : ℝ) (q : Polynomial ℝ) : ℝ :=
 @[simp] theorem alongQ_one (f : Pt → ℝ) (m h : ℝ) :
     alongQ f m h 1 = along f m h := by simp [alongQ,along]
 def Bounded (C : ℝ) (q : Polynomial ℝ) : Prop :=
-  q.natDegree ≤ 2 ∧ ∀ j ≤ 2, |q.coeff j| ≤ C
+  q.natDegree ≤ 1 ∧ ∀ j ≤ 1, |q.coeff j| ≤ C
 theorem Bounded.one (hc : 1 ≤ C) : Bounded C 1 := by
   refine ⟨by simp,fun j _ => ?_⟩
   rw [Polynomial.coeff_one]
   split <;> simp <;> linarith
 theorem Bounded.mono {q : Polynomial ℝ} {D : ℝ} (hq : Bounded C q) (h : C ≤ D) :
     Bounded D q := ⟨hq.1,fun j hj => (hq.2 j hj).trans h⟩
-abbrev Coeffs (C : ℝ) := ↥(Metric.closedBall (0 : Fin 3 → ℝ) C)
+abbrev Coeffs (C : ℝ) := ↥(Metric.closedBall (0 : Fin 2 → ℝ) C)
 def Bounded.pack {q : Polynomial ℝ} (hq : Bounded C q) : Coeffs C :=
   ⟨fun j => q.coeff j.val, by
     rw [Metric.mem_closedBall,dist_zero_right]
@@ -16894,11 +16898,11 @@ def Bounded.pack {q : Polynomial ℝ} (hq : Bounded C q) : Coeffs C :=
     intro j
     rw [Real.norm_eq_abs]
     exact hq.2 _ (Nat.le_of_lt_succ j.isLt)⟩
-def polyval (v : Coeffs C) (x : ℝ) : ℝ := ∑ j : Fin 3, v.1 j * x^j.val
+def polyval (v : Coeffs C) (x : ℝ) : ℝ := ∑ j : Fin 2, v.1 j * x^j.val
 theorem Bounded.eval {q : Polynomial ℝ} (hq : Bounded C q) (x : ℝ) :
     polyval hq.pack x = q.eval x := by
-  rw [Polynomial.eval_eq_sum_range' (n := 3) (Nat.lt_succ_iff.mpr hq.1)]
-  exact Fin.sum_univ_eq_sum_range (fun j => q.coeff j * x^j) 3
+  rw [Polynomial.eval_eq_sum_range' (n := 2) (Nat.lt_succ_iff.mpr hq.1)]
+  exact Fin.sum_univ_eq_sum_range (fun j => q.coeff j * x^j) 2
 theorem continuous_polyval (C : ℝ) :
     Continuous (fun w : Coeffs C × ℝ => polyval w.1 w.2) := by
   unfold polyval
@@ -17418,52 +17422,6 @@ theorem rich_interior (s : Survey P G F Y) (A : Cut P G) (Z : B.Routing)
 
 namespace Cut
 variable (A : Cut P G)
-theorem approach (s : Survey P G F Y) (Z : B.Routing) (hv : P.Generic v)
-    {l : B.Carrier} (hl : B.live D l) {u : ℝ} (hu : |u| < 1)
-    {ε : ℝ} (he : 0 < ε) :
-    ∀ᶠ i in F, ∃ k ∈ A.keep (Y i),
-      dist (P.feature v k) (P.feature v l) < ε ∧ |(Y i).off P k - u| < ε := by
-  let r := B.role l
-  let f := bump (P.feature v l) ε
-  have hf : Continuous f := continuous_bump _ _
-  let a := fun p : B.Node => if B.live D (B.atRole p r) then f (P.feature v (B.atRole p r)) else 0
-  obtain ⟨c,hc,h⟩ := hv.flags r f hf
-  have hh := h (fun _ => le_max_left _ _) l rfl hl (bump_zero _ he)
-  obtain ⟨C,hC,hb⟩ := liveField_bound s.geo hv hf r
-  have ha (p : B.Node) : |a p| ≤ C := by
-    change |(fun p => a p) p| ≤ C
-    simpa only [Physical.liveField,cells_node] using hb p.val
-  let z : Pt := (0,u)
-  have hz : len2 z < 1 := by
-    simp [len2,z]
-    nlinarith [abs_nonneg u,sq_abs u]
-  have hL := (S.patch 0).one_le
-  let η := ε/(1+L)
-  have hη : 0 < η := div_pos he (by linarith)
-  obtain ⟨γ,hγ,hh'⟩ := rich_interior s A Z (u := a) hh hc hC ha hz hη
-  filter_upwards [hh',s.pos] with i hi hr
-  obtain ⟨V,hcard,hV⟩ := hi
-  have hpos : (0:ℝ) < V.card := lt_of_lt_of_le (by positivity) hcard
-  obtain ⟨p,hp⟩ := card_pos.mp (Nat.cast_pos.mp hpos)
-  obtain ⟨hn,ho,hd,hz',hp'⟩ := hV p hp
-  have h₁ : B.live D (B.atRole p r) := by
-    by_contra h₁
-    simp [a,h₁] at hp'
-  rw [show a p = _ from if_pos h₁] at hp'
-  refine ⟨B.atRole p r,A.kept hn hd ho _ h₁,bump_pos.mp hp',?_⟩
-  let y := (Y i).site P p
-  have hu' := (Y i).site_incident P (B.incident_at p r)
-  rw [dist_eq_norm] at hz'
-  have hy : |y.2-u| < η := (snd_le _).trans_lt hz'
-  have hx : |y.1| < η := by
-    have hh := (fst_le _).trans_lt hz'
-    simpa only [Prod.fst_sub, z, sub_zero] using hh
-  rw [← sub_eq_iff_eq_add'.mpr hu',sub_right_comm]
-  apply (abs_sub _ _).trans_lt
-  rw [abs_mul]
-  have hb' := mul_le_mul (B.slope_bound (B.atRole p r)) hx.le (abs_nonneg _) (by linarith : 0 ≤ L)
-  have he' : (1+L)*η = ε := mul_div_cancel₀ _ (by linarith)
-  exact (add_lt_add_of_lt_of_le hy hb').trans_eq (by linarith)
 theorem recurrent (s : Survey P G F Y) (Z : B.Routing) (hv : P.Generic v)
     {p : B.Node} (hp : B.chosen D p)
     {U₀ : Set (Fin 3 → Feature d)} (hu : IsOpen U₀) (h : P.feature v ∘ B.atRole p ∈ U₀) :
@@ -17643,12 +17601,12 @@ theorem Survey.integrate_tests (s : Survey P G F Y) (Z : B.Routing)
   rw [← mul_sub,abs_mul,abs_sub_comm]
   exact (mul_le_of_le_one_left (abs_nonneg _) (hc j)).trans (hi j l hl)
 open Transverse (Bounded)
-def monomialTest (f : Pt → ℝ) (j : Fin 3 × Fin 3) (z : Pt) :=
+def monomialTest (f : Pt → ℝ) (j : Fin 2 × Fin 2) (z : Pt) :=
   f z * z.1^j.1.val * z.1^j.2.val
-def pairCoeff (q q' : Polynomial ℝ) (j : Fin 3 × Fin 3) :=
+def pairCoeff (q q' : Polynomial ℝ) (j : Fin 2 × Fin 2) :=
   q.coeff j.1.val * q'.coeff j.2.val
 theorem pairCoeff_le {q q' : Polynomial ℝ} (hq : Bounded 1 q) (hq' : Bounded 1 q')
-    (j : Fin 3 × Fin 3) : |pairCoeff q q' j| ≤ 1 := by
+    (j : Fin 2 × Fin 2) : |pairCoeff q q' j| ≤ 1 := by
   rw [pairCoeff,abs_mul]
   exact (mul_le_of_le_one_left (abs_nonneg _) (hq.2 _ (Nat.le_of_lt_succ j.1.isLt))).trans
     (hq'.2 _ (Nat.le_of_lt_succ j.2.isLt))
@@ -17670,7 +17628,7 @@ theorem Survey.integrate_products (s : Survey P G F Y) (Z : B.Routing)
     ∀ᶠ i in F, ∀ l ∈ (Y i).active G B K, ∀ q q' : Polynomial ℝ,
       Bounded 1 q → Bounded 1 q' →
       |Transverse.alongQ f (B.slope l) ((Y i).off P l) (q*q') -
-        ViewSample (Y i) P K (fun z => f z * (q*q').eval z.1) l| ≤ 9 * η := by
+        ViewSample (Y i) P K (fun z => f z * (q*q').eval z.1) l| ≤ 4 * η := by
   have hc : ∀ j, Continuous (monomialTest f j) := by
     intro j
     unfold monomialTest
@@ -17682,7 +17640,7 @@ theorem Survey.integrate_products (s : Survey P G F Y) (Z : B.Routing)
   intro l hl q q' hq hq'
   have hu := hi l hl _ (pairCoeff_le hq hq')
   simp only [← pair_expand f hq hq'] at hu
-  rw [show (Fintype.card (Fin 3 × Fin 3):ℝ) = 9 by norm_num] at hu
+  rw [show (Fintype.card (Fin 2 × Fin 2):ℝ) = 4 by norm_num] at hu
   exact hu
 end OrchardTriple.FiniteRank.Sweep
 end
@@ -18991,14 +18949,14 @@ theorem perpendicular_solution (hi : Incident a X m h) (hh : ∀ i, rad2 (m i) (
   · intro i
     exact Polynomial.natDegree_sub_le _ _ |>.trans (max_le (hq i) (images_degree hp i))
   · exact fun hz => hu (hz.symm ▸ hp)
-def Saturated (q : Rows Label) : Prop := ∃ i, ∃ j : Fin 3, |(q i).coeff j.val| = 1
-theorem normalize {q : Rows Label} (hd : ∀ i, (q i).natDegree ≤ 2) (hq : q ≠ 0) :
+def Saturated (q : Rows Label) : Prop := ∃ i, ∃ j : Fin 2, |(q i).coeff j.val| = 1
+theorem normalize {q : Rows Label} (hd : ∀ i, (q i).natDegree ≤ 1) (hq : q ≠ 0) :
     ∃ z : ℝ, (∀ i, Bounded 1 ((z • q) i)) ∧ Saturated (z • q) := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hq
-  let f : Label × Fin 3 → ℝ := fun w => |(q w.1).coeff w.2.val|
-  let j : Fin 3 := ⟨(q i).natDegree, Nat.lt_succ_iff.mpr (hd i)⟩
+  let f : Label × Fin 2 → ℝ := fun w => |(q w.1).coeff w.2.val|
+  let j : Fin 2 := ⟨(q i).natDegree, Nat.lt_succ_iff.mpr (hd i)⟩
   have hp : 0 < f (i,j) := abs_pos.mpr (Polynomial.leadingCoeff_ne_zero.mpr hi)
-  obtain ⟨w, _, hw⟩ := (univ : Finset (Label × Fin 3)).exists_max_image f
+  obtain ⟨w, _, hw⟩ := (univ : Finset (Label × Fin 2)).exists_max_image f
     ⟨(i,j), mem_univ _⟩
   have hs : 0 < f w := hp.trans_le (hw _ (mem_univ _))
   refine ⟨(f w)⁻¹, ?_, w.1, w.2, ?_⟩
@@ -19017,7 +18975,7 @@ theorem normalized_solution (hi : Incident a X m h) (hh : ∀ i, rad2 (m i) (h i
       (∀ i, (q i).natDegree ≤ d) ∧ Perpendicular ρ m h v d q ∧
       (∀ i, Bounded 1 (q i)) ∧ Saturated q := by
   obtain ⟨d, hd, q, hs, hq, hu, hn⟩ := perpendicular_solution hi hh hv hn
-  have hd' : d ≤ 2 := by simp at hd; omega
+  have hd' : d ≤ 1 := by simp at hd; omega
   obtain ⟨z, hb, hz⟩ := normalize (fun i => (hq i).trans hd') hn
   exact ⟨d, hd, z • q, hs.smul z, fun i => (Polynomial.natDegree_smul_le _ _).trans (hq i),
     hu.smul z, hb, hz⟩
@@ -19030,83 +18988,36 @@ theorem positive_minimum {E : Type*} [TopologicalSpace E] {S : Set E}
     exact ⟨f x, hp x hx, fun _ hy => hu hy⟩
   · exact ⟨1, one_pos, fun y hy => (hn ⟨y, hy⟩).elim⟩
 def expand (c : Coeffs 1) : Polynomial ℝ :=
-  ∑ j : Fin 3, Polynomial.C (c.val j) * Polynomial.X^j.val
+  ∑ j : Fin 2, Polynomial.C (c.val j) * Polynomial.X^j.val
 theorem expand_eval (c : Coeffs 1) (x : ℝ) : (expand c).eval x = polyval c x := by
-  simp [expand, polyval, Polynomial.eval_finsetSum]
-theorem expand_degree (c : Coeffs 1) : (expand c).natDegree ≤ 2 := by
-  apply Polynomial.natDegree_sum_le_of_forall_le
-  intro j _
-  apply Polynomial.natDegree_mul_le.trans
-  simpa only [Polynomial.natDegree_C, Polynomial.natDegree_X_pow, zero_add]
-    using Nat.le_of_lt_succ j.isLt
-theorem expand_coeff (c : Coeffs 1) (j : Fin 3) : (expand c).coeff j.val = c.val j := by
-  unfold expand
-  rw [Polynomial.finsetSum_coeff]
-  simp [Fin.val_inj]
-theorem pack_norm {p : Polynomial ℝ} (hp : Bounded 1 p) (j : Fin 3)
-    (hj : |p.coeff j.val| = 1) : ‖hp.pack.val‖ = 1 := by
-  apply le_antisymm
-  · simpa only [Metric.mem_closedBall, dist_zero_right] using hp.pack.property
-  · have hh := norm_le_pi_norm hp.pack.val j
-    rw [Real.norm_eq_abs] at hh
-    exact hj.symm.le.trans hh
-abbrev Samples := Coeffs 1 × (Fin 3 → ℝ)
-def amplitude (s : Samples) :=
-  max |polyval s.1 (s.2 0)| (max |polyval s.1 (s.2 1)| |polyval s.1 (s.2 2)|)
-theorem amplitude_continuous : Continuous amplitude := by
-  have hh (j : Fin 3) : Continuous (fun w : Samples => |polyval w.1 (w.2 j)|) :=
-    ((continuous_polyval 1).comp
-      (continuous_fst.prodMk ((continuous_apply j).comp continuous_snd))).abs
-  exact (hh 0).max ((hh 1).max (hh 2))
-theorem amplitude_pos (s : Samples) (hc : ‖s.1.val‖ = 1)
-    (h₁ : s.2 0 < s.2 1) (h₂ : s.2 1 < s.2 2) : 0 < amplitude s := by
-  by_contra! hh
-  simp only [amplitude, max_le_iff, abs_nonpos_iff] at hh
-  have hinj : Function.Injective s.2 := by
-    intro i j he
-    fin_cases i <;> fin_cases j <;> norm_num at he ⊢ <;> linarith!
-  have he : expand s.1 = 0 := by
-    apply Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero _ hinj
-    · intro i
-      rw [expand_eval]
-      fin_cases i
-      · exact hh.1
-      · exact hh.2.1
-      · exact hh.2.2
-    · rw [Fintype.card_fin]
-      exact Nat.lt_succ_iff.mpr (expand_degree _)
-  have hz : s.1.val = 0 := by
-    funext j
-    rw [← expand_coeff, he, Polynomial.coeff_zero]
-    rfl
-  rw [hz, norm_zero] at hc
-  exact zero_ne_one hc
-theorem three_samples {t : ℝ} (ht : 0 < t) :
-    ∃ b : ℝ, 0 < b ∧ ∀ p : Polynomial ℝ, Bounded 1 p → ∀ j : Fin 3, |p.coeff j.val| = 1 →
-      ∀ x y z : ℝ, |x| ≤ 2 → |y| ≤ 2 → |z| ≤ 2 → t ≤ y-x → t ≤ z-y →
-        b ≤ |p.eval x| ∨ b ≤ |p.eval y| ∨ b ≤ |p.eval z| := by
-  let S := (Set.univ : Set (Coeffs 1)) ×ˢ Metric.closedBall (0 : Fin 3 → ℝ) 2
-  let K := S ∩ {s : Samples | ‖s.1.val‖ = 1 ∧ t ≤ s.2 1 - s.2 0 ∧ t ≤ s.2 2 - s.2 1}
-  have hk : IsCompact K := by
-    apply (isCompact_univ.prod (isCompact_closedBall _ _)).inter_right
-    have hh (i j : Fin 3) : IsClosed {s : Samples | t ≤ s.2 i - s.2 j} :=
-      isClosed_le continuous_const (by fun_prop)
-    exact (isClosed_eq (by fun_prop) continuous_const).inter ((hh 1 0).inter (hh 2 1))
-  obtain ⟨b, hb, hu⟩ := positive_minimum hk amplitude amplitude_continuous (fun s hs =>
-    amplitude_pos s hs.2.1 (sub_pos.mp (ht.trans_le hs.2.2.1))
-      (sub_pos.mp (ht.trans_le hs.2.2.2)))
-  refine ⟨b, hb, fun p hp j hj x y z hx hy hz h₁ h₂ => ?_⟩
-  have he : ![x,y,z] ∈ Metric.closedBall (0 : Fin 3 → ℝ) 2 := by
-    rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by norm_num)]
-    intro r
-    rw [Real.norm_eq_abs]
-    fin_cases r
-    · exact hx
-    · exact hy
-    · exact hz
-  have hw := hu (hp.pack, ![x,y,z]) ⟨⟨Set.mem_univ _, he⟩, pack_norm hp j hj, h₁, h₂⟩
-  change b ≤ max |polyval hp.pack x| (max |polyval hp.pack y| |polyval hp.pack z|) at hw
-  rwa [le_max_iff, le_max_iff, hp.eval, hp.eval, hp.eval] at hw
+  simp [expand, polyval]
+/-- An affine polynomial with one coefficient of modulus one is large at
+one of two separated points. This gives an explicit uniform bound. -/
+theorem two_samples {t : ℝ} (ht : 0 < t) :
+    ∃ b : ℝ, 0 < b ∧ ∀ p : Polynomial ℝ, Bounded 1 p → ∀ j : Fin 2, |p.coeff j.val| = 1 →
+      ∀ x y : ℝ, |x| ≤ 2 → |y| ≤ 2 → t ≤ y-x →
+        b ≤ |p.eval x| ∨ b ≤ |p.eval y| := by
+  refine ⟨t/4,by positivity,?_⟩
+  intro p hp j hj x y hx hy hxy
+  have E (u) : p.eval u = p.coeff 0 + p.coeff 1 * u := by
+    rw [Polynomial.eval_eq_sum_range' (n:=2) (Nat.lt_succ_iff.mpr hp.1)]
+    simp [sum_range_succ]
+  by_contra! h
+  have bound : t ≤ |p.coeff j.val * (y-x)| := by
+    rw [abs_mul,hj,one_mul]
+    exact hxy.trans (le_abs_self _)
+  fin_cases j
+  · have eq : p.coeff 0 * (y-x) = y*p.eval x - x*p.eval y := by rw [E,E];ring
+    change t ≤ |p.coeff 0 * (y-x)| at bound
+    rw [eq] at bound
+    have hh := bound.trans (abs_sub _ _)
+    rw [abs_mul,abs_mul] at hh
+    linarith only [hh,mul_le_mul_of_nonneg_right hx (abs_nonneg (p.eval y)),
+      mul_le_mul_of_nonneg_right hy (abs_nonneg (p.eval x)),h.1,h.2]
+  · have eq : p.coeff 1 * (y-x) = p.eval y - p.eval x := by rw [E,E];ring
+    change t ≤ |p.coeff 1 * (y-x)| at bound
+    rw [eq] at bound
+    linarith only [bound.trans (abs_sub _ _),h.1,h.2,ht]
 abbrev Parameter := Coeffs 1 × ℝ × ℝ × ℝ
 def integrand (ρ : ℝ) (s : Parameter) (x : ℝ) :=
   weight ρ (x, s.2.1*x+s.2.2.1) * (polyval s.1 x)^2
@@ -19233,9 +19144,8 @@ def largeSites [Fintype Site] (a : Site → Fin 3 → Label) (X : Site → ℝ �
 def activeOthers [Fintype Label] (q : Rows Label) (b : ℝ) (i : Label) :=
   Finset.univ.filter fun j => i ≠ j ∧ Active q b j
 def Detects (t b : ℝ) : Prop :=
-  ∀ p : Polynomial ℝ, Bounded 1 p → ∀ j : Fin 3, |p.coeff j.val| = 1 →
-    ∀ x y z : ℝ, |x| ≤ 2 → |y| ≤ 2 → |z| ≤ 2 → t ≤ y-x → t ≤ z-y →
-      b ≤ |p.eval x| ∨ b ≤ |p.eval y| ∨ b ≤ |p.eval z|
+  ∀ p : Polynomial ℝ, Bounded 1 p → ∀ j : Fin 2, |p.coeff j.val| = 1 →
+    ∀ x y : ℝ, |x| ≤ 2 → |y| ≤ 2 → t ≤ y-x → b ≤ |p.eval x| ∨ b ≤ |p.eval y|
 variable [Fintype Site] [Fintype Label]
 
 namespace Good
@@ -19264,10 +19174,8 @@ theorem many_sites (ht : 0 < t) (hd : Detects t b) (hq : ∀ i, Bounded 1 (q i))
       exact mem_filter.mpr ⟨h₁, h₂, hl e h₃⟩)
   obtain ⟨x, hx, hu⟩ := low (f-3*t) (by rw [abs_le]; constructor <;> linarith)
   obtain ⟨y, hy, hv⟩ := low f (by rw [sub_self, abs_zero]; positivity)
-  obtain ⟨z, hz, hw⟩ := low (f+3*t) (by rw [abs_le]; constructor <;> linarith)
-  rw [abs_le] at hx hy hz
-  exact (hd _ (hq i) j hj _ _ _ (H.x_le x) (H.x_le y) (H.x_le z) (by linarith) (by linarith)).elim
-    hu.not_ge (fun h => h.elim hv.not_ge hw.not_ge)
+  rw [abs_le] at hx hy
+  exact (hd _ (hq i) j hj _ _ (H.x_le x) (H.x_le y) (by linarith)).elim hu.not_ge hv.not_ge
 theorem second_active (hL : 0 < L) (hs : 0 < sep) (hb : 0 < b)
     (hq : Valid a X m q) {i : Label} {e : Site} (he : e ∈ largeSites a X q b i) :
     ∃ j ∈ activeOthers q (transfer L sep b) i, carries a i e ∧ carries a j e := by
@@ -19333,7 +19241,7 @@ theorem extraction (hL : 0 < L) (hs : 0 < sep) (_hρ : 0 < ρ) (_hρ₁ : 1 ≤ 
       (∀ j, (fun i => v i j) ∈ redrawings a m) →
       (¬ Slope.LinearModel a X m h v ∨ ¬ Slope.ConstantModel a m h v) →
       ∃ d ∈ ({0, 1} : Finset ℕ), ∃ q, Witness a X m h v ρ ε R d q := by
-  obtain ⟨b, hb, hd⟩ := three_samples ht
+  obtain ⟨b, hb, hd⟩ := two_samples ht
   obtain ⟨η, hη, he⟩ := interior_energy ρ L ht (transfer_pos hL hs hb)
   refine ⟨2*c*η/5, by positivity, ?_⟩
   intro Site Label σ _ _ _ a X m h v R H hv hn
@@ -20041,7 +19949,7 @@ theorem polynomial_flags (s : Survey P G U (rootView ν)) (Z : B.Routing)
   obtain ⟨C₀,_,h₀⟩ := s.count Z A.K
   let M := max C C₀
   have hm : 0 ≤ M := hc.trans (le_max_left _ _)
-  apply to_zero (M^2 * 9)
+  apply to_zero (M^2 * 4)
   intro η hη
   filter_upwards [hq,hH,h₀,s.pos,s.integrate_products Z A.big hf (A.fits_disk.off ho) hη]
     with n hn hu hv hp ht
@@ -20053,7 +19961,7 @@ theorem polynomial_flags (s : Survey P G U (rootView ν)) (Z : B.Routing)
   rw [flagMean_weighted w P A.K (A.window w) g
     (fun l z => f z * (Q n l * H n l).eval z.1) (fun l hl z => by simp [hn.outside l hl])]
   rw [mul_assoc (M^2)]
-  exact Transverse.avg_error hp hm hI (by positivity : 0 ≤ 9 * η)
+  exact Transverse.avg_error hp hm hI (by positivity : 0 ≤ 4 * η)
     (fun l _ => (hg l).trans (le_max_left _ _))
     (fun l hl => ht l.val (mem_population.mp (A.window_subset w hl)) _ _ (hn.bounded l) (hu l))
 theorem moment_flags (s : Survey P G U (rootView ν)) (Z : B.Routing) (hv : P.Generic v)
@@ -26692,221 +26600,25 @@ end
 /- 10. Recurrence of secants and projection to finite coefficients -/
 noncomputable section
 section
-open Filter Topology MeasureTheory Finset
-open scoped Classical
-
-namespace OrchardTriple.FiniteRank.Sweep
-open Arrays
-theorem detectable {E X : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] [MetricSpace X] {T : Set X} {W : ℕ → Set X}
-    (hd : ∀ x ∈ T, ∀ ε : ℝ, 0 < ε → ∀ᶠ n in U, ∃ y ∈ W n, dist y x < ε)
-    (f : E → X → ℝ) (hf : Continuous (fun z : E × X => f z.1 z.2))
-    (hl : ∀ (c : ℝ) a x, f (c • a) x = c * f a x)
-    (ht : ∀ a, (∀ x ∈ T, f a x = 0) → a = 0) :
-    ∀ᶠ n in U, ∀ a, (∀ x ∈ W n, f a x = 0) → a = 0 := by
-  by_contra hn
-  have hh : ∀ᶠ n in U, ∃ a : E, (∀ x ∈ W n, f a x = 0) ∧ ‖a‖ = 1 := by
-    filter_upwards [Ultrafilter.eventually_not.mpr hn] with n he
-    push Not at he
-    obtain ⟨a,ha,ha'⟩ := he
-    exact ⟨‖a‖⁻¹ • a,fun x hx => by rw [hl,ha x hx,mul_zero],
-      by rw [norm_smul,Real.norm_eq_abs,abs_of_pos (by positivity : 0 < ‖a‖⁻¹),
-        inv_mul_cancel₀ (norm_ne_zero_iff.mpr ha')]⟩
-  let R (n : ℕ) (a : E) := (∀ x ∈ W n, f a x = 0) ∧ ‖a‖ = 1
-  let a := fun n => if h : ∃ a, R n a then h.choose else 0
-  have ha : ∀ᶠ n in U, R n (a n) := by
-    filter_upwards [hh] with n hn
-    rw [show a n = hn.choose from dif_pos hn]
-    exact hn.choose_spec
-  obtain ⟨b,hb,hb'⟩ := (isCompact_sphere (0:E) 1).ultrafilter_le_nhds
-    ((Ultrafilter.of (atTop : Filter ℕ)).map a)
-    (le_principal_iff.mpr (ha.mono fun _ h => mem_sphere_zero_iff_norm.mpr h.2))
-  have hb₀ : Tendsto a U (𝓝 b) := hb'
-  have he : b = 0 := by
-    apply ht
-    intro x hx
-    by_contra hn
-    have hu : {z : E × X | f z.1 z.2 ≠ 0} ∈ 𝓝 (b,x) :=
-      (isOpen_ne_fun hf continuous_const).mem_nhds hn
-    obtain ⟨A,hA,B,hB,h⟩ := mem_nhds_prod_iff.mp hu
-    obtain ⟨ε,hε,hε'⟩ := Metric.mem_nhds_iff.mp hB
-    obtain ⟨n,h₁,h₂,y,hy,hy'⟩ := (ha.and ((hb₀.eventually hA).and (hd x hx ε hε))).exists
-    exact h (show (a n,y) ∈ A ×ˢ B from ⟨h₂,hε' (Metric.mem_ball.mpr hy')⟩) (h₁.1 y hy)
-  exact zero_ne_one ((by rw [he,norm_zero] : (0:ℝ) = ‖b‖).trans
-    (mem_sphere_zero_iff_norm.mp hb))
-theorem coordinates {T σ : Type*} [Fintype σ] (x : T → σ → ℝ) (b : ℕ) :
-    ∃ (n : ℕ) (E : (Fin n → ℝ) ≃ₗ[ℝ] ↥(evalOn x b))
-      (f : (Fin n → ℝ) → (σ → ℝ) → ℝ),
-      Continuous (fun z : (Fin n → ℝ) × (σ → ℝ) => f z.1 z.2) ∧
-      (∀ (c : ℝ) a y, f (c • a) y = c * f a y) ∧
-      ∀ a i, f a (x i) = (E a).val i := by
-  let V := evalOn x b
-  let _ : Module.Finite ℝ V := by
-    unfold V evalOn
-    exact Module.Finite.map _ _
-  let n := Module.finrank ℝ V
-  let B := Module.finBasis ℝ V
-  have hh (i : Fin n) : ∃ p : MvPolynomial σ ℝ,
-      (fun t => MvPolynomial.eval (x t) p) = (B i).val := by
-    obtain ⟨p,_,h⟩ := mem_evalOn.mp (B i).property
-    exact ⟨p,h⟩
-  choose p hp using hh
-  let f := fun (a : Fin n → ℝ) (y : σ → ℝ) => ∑ i, a i * MvPolynomial.eval y (p i)
-  refine ⟨n,B.equivFun.symm,f,?_,?_,?_⟩
-  · exact continuous_finsetSum _ (fun i _ =>
-      ((continuous_apply i).comp continuous_fst).mul
-        ((MvPolynomial.continuous_eval (p i)).comp continuous_snd))
-  · intro c a y
-    simp only [f,Pi.smul_apply,smul_eq_mul,mul_assoc,mul_sum]
-  intro a t
-  rw [B.equivFun_symm_apply,Submodule.coe_sum,Finset.sum_apply]
-  refine sum_congr rfl fun i _ => ?_
-  rw [Submodule.coe_smul_of_tower,Pi.smul_apply,smul_eq_mul]
-  exact congrArg (a i * ·) (congrFun (hp i) t)
-def stableOn {T σ : Type*} (x : T → σ → ℝ) (I : Finset T) (h : T → ℝ) : Prop :=
-  ∀ f g k : T → ℝ, f ∈ evalOn x 4 → g ∈ evalOn x 4 → k ∈ evalOn x 4 →
-    (∀ i ∈ I, f i + h i * g i + (h i)^2 * k i = 0) → f = 0 ∧ g = 0 ∧ k = 0
-theorem quad_coeffs (a b c : ℝ)
-    (h : ∀ t : ℝ, |t| < 1 → a+t*b+t^2*c=0) :
-    a = 0 ∧ b = 0 ∧ c = 0 := by
-  have h₀ := h 0 (by norm_num)
-  have h₁ := h (1/2) (by norm_num)
-  have h₂ := h (-1/2) (by norm_num)
-  constructor
-  · linarith
-  constructor <;> linarith
-theorem stable {T σ : Type*} [Fintype σ] (x : T → σ → ℝ)
-    (I : ℕ → Finset T) (h : ℕ → T → ℝ)
-    (hd : ∀ i, ∀ t : ℝ, |t| < 1 → ∀ ε : ℝ, 0 < ε → ∀ᶠ n in U, ∃ l ∈ I n,
-      dist (x l) (x i) < ε ∧ |h n l - t| < ε) :
-    ∀ᶠ n in U, stableOn x (I n) (h n) := by
-  let T₀ : Set ((σ → ℝ) × ℝ) := {y | ∃ i, y.1 = x i ∧ |y.2| < 1}
-  let W (n : ℕ) : Set ((σ → ℝ) × ℝ) := {y | ∃ i ∈ I n, y = (x i,h n i)}
-  have hm : ∀ y ∈ T₀, ∀ ε : ℝ, 0 < ε → ∀ᶠ n in U, ∃ z ∈ W n, dist z y < ε := by
-    rintro ⟨y,t⟩ ⟨i,rfl,ht⟩ ε he
-    filter_upwards [hd i t ht ε he] with n hn
-    obtain ⟨l,hl,hx,ht'⟩ := hn
-    exact ⟨(x l,h n l),⟨l,hl,rfl⟩,by
-      rw [Prod.dist_eq,Real.dist_eq]
-      exact max_lt hx ht'⟩
-  obtain ⟨b,E,f,hf,hs,he⟩ := coordinates x 4
-  let F (a : Fin 3 → Fin b → ℝ) (y : (σ → ℝ) × ℝ) :=
-    f (a 0) y.1 + y.2 * f (a 1) y.1 + y.2^2 * f (a 2) y.1
-  have hc : Continuous (fun z : (Fin 3 → Fin b → ℝ) × ((σ → ℝ) × ℝ) => F z.1 z.2) := by
-    have hu (j : Fin 3) : Continuous
-        (fun z : (Fin 3 → Fin b → ℝ) × ((σ → ℝ) × ℝ) => f (z.1 j) z.2.1) :=
-      hf.comp (f := fun z : (Fin 3 → Fin b → ℝ) × ((σ → ℝ) × ℝ) => (z.1 j,z.2.1)) (by fun_prop)
-    exact ((hu 0).add (continuous_snd.snd.mul (hu 1))).add
-      ((continuous_snd.snd.pow 2).mul (hu 2))
-  have hl (c : ℝ) (a : Fin 3 → Fin b → ℝ) (y : (σ → ℝ) × ℝ) :
-      F (c • a) y = c * F a y := by
-    simp only [F,Pi.smul_apply,hs]
-    ring
-  have ht (a : Fin 3 → Fin b → ℝ) (ha : ∀ y ∈ T₀, F a y = 0) : a = 0 := by
-    have hu (i : T) : (E (a 0)).val i = 0 ∧ (E (a 1)).val i = 0 ∧ (E (a 2)).val i = 0 := by
-      apply quad_coeffs
-      intro t ht
-      simpa only [F,he] using ha (x i,t) ⟨i,rfl,ht⟩
-    funext j
-    apply E.injective
-    rw [Pi.zero_apply,map_zero]
-    apply Subtype.ext
-    funext i
-    fin_cases j
-    · exact (hu i).1
-    · exact (hu i).2.1
-    · exact (hu i).2.2
-  filter_upwards [detectable hm F hc hl ht] with n hn
-  intro u v w hu hv hw hz
-  let a := ![E.symm ⟨u,hu⟩, E.symm ⟨v,hv⟩, E.symm ⟨w,hw⟩]
-  have ha₀ : a 0 = E.symm ⟨u,hu⟩ := rfl
-  have ha₁ : a 1 = E.symm ⟨v,hv⟩ := rfl
-  have ha₂ : a 2 = E.symm ⟨w,hw⟩ := rfl
-  have ha : a = 0 := by
-    apply hn
-    rintro _ ⟨i,hi,rfl⟩
-    simp only [F,he,ha₀,ha₁,ha₂,
-      E.apply_symm_apply]
-    exact hz i hi
-  have hh (j : Fin 3) : (E (a j)).val = 0 := by rw [ha,Pi.zero_apply,map_zero];rfl
-  simpa only [ha₀,ha₁,ha₂,
-    E.apply_symm_apply] using And.intro (hh 0) (And.intro (hh 1) (hh 2))
-end OrchardTriple.FiniteRank.Sweep
-end
-section
-open scoped Classical IntermediateField.algebraAdjoinAdjoin
+open TrivSqZeroExt
 
 namespace OrchardTriple
 variable {L : Type*} [Field L] [CharZero L]
-private theorem smooth_adjoin (S : Set L) :
-    Algebra.FormallySmooth (Algebra.adjoin ℚ S) L := by
-  let R := Algebra.adjoin ℚ S
-  let K := IntermediateField.adjoin ℚ S
-  have : Algebra.FormallySmooth R K :=
-    Algebra.FormallySmooth.of_isLocalization (nonZeroDivisors R)
-  have : Algebra.FormallySmooth K L := by
-    obtain ⟨B,hB⟩ := exists_isTranscendenceBasis K L
-    have := hB.isAlgebraic_field
-    exact Algebra.FormallySmooth.of_algebraicIndependent_of_isSeparable hB.1
-  exact Algebra.FormallySmooth.comp R K L
-open TrivSqZeroExt in
-private theorem lift_derivation (R : Subalgebra ℚ L)
-    [Algebra.FormallySmooth R L] (φ : R →ₐ[ℚ] TrivSqZeroExt L L)
-    (hφ : ∀ a : R, (φ a).fst = (a : L)) :
-    ∃ D : Derivation ℚ L L, ∀ a : R, D a = (φ a).snd := by
-  let _ : Algebra R (TrivSqZeroExt L L) := φ.toRingHom.toAlgebra
-  let g : TrivSqZeroExt L L →ₐ[R] L :=
-    { (fstHom ℚ L L).toRingHom with commutes' := hφ }
-  have hg : Function.Surjective g := fun x => ⟨inl x, rfl⟩
-  have hk : IsNilpotent (RingHom.ker g) := ⟨2, kerIdeal_sq L L⟩
-  let F := Algebra.FormallySmooth.liftOfSurjective (AlgHom.id R L) g hg hk
-  have hF (x : L) : (F x).fst = x :=
-    Algebra.FormallySmooth.liftOfSurjective_apply (AlgHom.id R L) g hg hk x
-  let d : L →ₗ[ℚ] L :=
-    ((sndHom L L).toAddMonoidHom.comp F.toRingHom.toAddMonoidHom).toRatLinearMap
-  have h1 : d 1 = 0 := by
-    change (F 1).snd = 0
-    rw [map_one]
-    rfl
-  have hm (x y : L) : d (x * y) = x • d y + y • d x := by
-    change (F (x * y)).snd = x • (F y).snd + y • (F x).snd
-    rw [map_mul, snd_mul, hF, hF, op_smul_eq_smul]
-  refine ⟨⟨d,h1,hm⟩, fun a => ?_⟩
-  change (F (algebraMap R L a)).snd = (φ a).snd
-  rw [F.commutes]
-  rfl
-theorem exists_derivation_of_independent {ι : Type*} {v : ι → L}
-    (hv : AlgebraicIndependent ℚ v) (f : ι → L) :
-    ∃ D : Derivation ℚ L L, ∀ i, D (v i) = f i := by
-  let R := Algebra.adjoin ℚ (Set.range v)
-  have : Algebra.FormallySmooth R L := smooth_adjoin _
-  let M : ι → TrivSqZeroExt L L := fun i => ⟨v i, f i⟩
-  let H : MvPolynomial ι ℚ →ₐ[ℚ] TrivSqZeroExt L L := MvPolynomial.aeval M
-  let φ : R →ₐ[ℚ] TrivSqZeroExt L L := H.comp hv.aevalEquiv.symm.toAlgHom
-  have hX (i : ι) : H (MvPolynomial.X i) = M i := MvPolynomial.aeval_X M i
-  have hH : (TrivSqZeroExt.fstHom ℚ L L).comp H = MvPolynomial.aeval v := by
-    apply MvPolynomial.algHom_ext
-    intro i
-    rw [AlgHom.comp_apply, hX, MvPolynomial.aeval_X]
-    rfl
-  have hφ (a : R) : (φ a).fst = (a : L) := by
-    obtain ⟨p, rfl⟩ := hv.aevalEquiv.surjective a
-    change (H (hv.aevalEquiv.symm (hv.aevalEquiv p))).fst = _
-    rw [AlgEquiv.symm_apply_apply, hv.aevalEquiv_apply_coe]
-    exact DFunLike.congr_fun hH p
-  obtain ⟨D,hD⟩ := lift_derivation R φ hφ
-  refine ⟨D,fun i => ?_⟩
-  have hi := hD (hv.aevalEquiv (MvPolynomial.X i))
-  change D (hv.aevalEquiv (MvPolynomial.X i) : L) =
-    (H (hv.aevalEquiv.symm (hv.aevalEquiv (MvPolynomial.X i)))).snd at hi
-  rw [hv.aevalEquiv_apply_coe, MvPolynomial.aeval_X, AlgEquiv.symm_apply_apply, hX] at hi
-  exact hi
 theorem algebraic_of_deriv {x : L} (h : ∀ D : Derivation ℚ L L, D x = 0) : IsAlgebraic ℚ x := by
   by_contra ht
   have ha : AlgebraicIndependent ℚ (fun _ : Unit => x) :=
     algebraicIndependent_unique_type_iff.mpr ht
-  obtain ⟨D,hD⟩ := exists_derivation_of_independent ha (fun _ => 1)
-  exact zero_ne_one ((h D).symm.trans (hD ()))
+  obtain ⟨f,hf,_,hd⟩ := OrchardRoots.Motion.free_motion ha (fun _ => 1)
+  let d : L →ₗ[ℚ] L :=
+    ((sndHom L L).toAddMonoidHom.comp f.toAddMonoidHom).toRatLinearMap
+  have h1 : d 1 = 0 := by
+    change (f 1).snd = 0
+    rw [map_one]
+    rfl
+  have hm (x y : L) : d (x * y) = x • d y + y • d x := by
+    change (f (x * y)).snd = x • (f y).snd + y • (f x).snd
+    rw [map_mul,snd_mul,hf,hf,op_smul_eq_smul]
+  exact zero_ne_one ((h ⟨d,h1,hm⟩).symm.trans (hd ()))
 end OrchardTriple
 end
 section
@@ -27015,10 +26727,11 @@ open Filter Topology
 open scoped Classical
 
 namespace OrchardTriple.Correction
+section
 variable {E F G : Type*}
-  [NormedAddCommGroup E] [NormedSpace ℝ E]
-  [NormedAddCommGroup F] [NormedSpace ℝ F]
-  [NormedAddCommGroup G] [NormedSpace ℝ G]
+  [AddCommGroup E] [Module ℝ E]
+  [AddCommGroup F] [Module ℝ F]
+  [AddCommGroup G] [Module ℝ G]
 theorem pseudoinverse (D : E →ₗ[ℝ] F) :
     ∃ R : F →ₗ[ℝ] E, ∀ e, D (R (D e)) = D e := by
   obtain ⟨A,hA⟩ := D.rangeRestrict.exists_rightInverse_of_surjective D.range_rangeRestrict
@@ -27037,6 +26750,11 @@ theorem split_kernel (D : E →ₗ[ℝ] G) (J : F →ₗ[ℝ] E) (h : D.ker ≤ 
   obtain ⟨u,hu⟩ := h hm
   change R (D e) + J (K (e - R (D e))) = e
   rw [← hu,hK,hu,add_sub_cancel]
+end
+variable {E F G : Type*}
+  [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [NormedAddCommGroup F] [NormedSpace ℝ F]
+  [NormedAddCommGroup G] [NormedSpace ℝ G]
 variable [FiniteDimensional ℝ E] {ι : Type*} {l : Filter ι}
 theorem op_limit (A : ι → E →ₗ[ℝ] E) (h : ∀ e, Tendsto (fun n => A n e) l (𝓝 e)) :
     Tendsto (fun n => (A n).toContinuousLinearMap) l (𝓝 (1 : E →L[ℝ] E)) := by
@@ -27068,6 +26786,18 @@ theorem solve_near_id (A : ι → E →ₗ[ℝ] E) (h : ∀ e, Tendsto (fun n =>
   filter_upwards [hu] with n hn
   change (B n * Ring.inverse (B n)) (v n) = v n
   rw [Ring.mul_inverse_cancel _ hn,one_apply_eq_self]
+theorem near_injective (A : ι → E →ₗ[ℝ] E)
+    (h : ∀ x, Tendsto (fun n => A n x) l (𝓝 x)) :
+    ∀ᶠ n in l, Function.Injective (A n) := by
+  let : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have hu : ∀ᶠ n in l, IsUnit (LinearMap.toContinuousLinearMap (A n)) :=
+    (op_limit A h).eventually (Units.isOpen.eventually_mem isUnit_one)
+  filter_upwards [hu] with n hn
+  intro a b he
+  let C := (A n).toContinuousLinearMap
+  have hi := congrArg (fun g : E => Ring.inverse C g) he
+  change (Ring.inverse C * C) a = (Ring.inverse C * C) b at hi
+  rwa [Ring.inverse_mul_cancel C hn,one_apply_eq_self,one_apply_eq_self] at hi
 variable [FiniteDimensional ℝ G]
 theorem kernel_lift (D : E →ₗ[ℝ] G) (J : F →ₗ[ℝ] E) (h : D.ker ≤ J.range)
     (A : ι → E →ₗ[ℝ] G) (B : ι → F →ₗ[ℝ] E)
@@ -27091,19 +26821,8 @@ theorem kernel_lift (D : E →ₗ[ℝ] G) (J : F →ₗ[ℝ] E) (h : D.ker ≤ J
   have hq : Tendsto (fun n => Q (y n)) l (𝓝 0) := by
     simpa only [map_zero,Function.comp_def] using
       (Q.continuous_of_finiteDimensional.tendsto _).comp hy
-  have hi : ∀ᶠ n in l, Function.Injective (Z n) := by
-    let : CompleteSpace G := FiniteDimensional.complete ℝ G
-    have ht : ∀ᶠ n in l, IsUnit (LinearMap.toContinuousLinearMap (Z n)) :=
-      (op_limit Z hz).eventually (Units.isOpen.eventually_mem isUnit_one)
-    filter_upwards [ht] with n hn
-    intro a b he
-    let C : G →L[ℝ] G := (Z n).toContinuousLinearMap
-    have hi := congrArg (fun g : G => Ring.inverse C g) he
-    change (Ring.inverse C * C) a =
-      (Ring.inverse C * C) b at hi
-    rwa [Ring.inverse_mul_cancel C hn,one_apply_eq_self,one_apply_eq_self] at hi
   refine ⟨fun n => Q (y n),hq,?_⟩
-  filter_upwards [hi,hy',hc,hg] with n hin he hb' hx'
+  filter_upwards [near_injective Z hz,hy',hc,hg] with n hin he hb' hx'
   have hz : D (y n) = 0 := by
     apply hin
     rw [map_zero,← hx',← he]
@@ -28527,6 +28246,161 @@ end
 /- 11. Regularity and exclusion of concentrated windows -/
 noncomputable section
 section
+open Finset Filter Topology EuclideanGeometry
+open scoped Classical
+namespace OrchardTriple.FiniteRank
+open Arrays Rooted Sweep
+section
+variable {L a δ : ℝ} {S : Patches L a δ} {B B' : Rooted S}
+    {D : S.Data} {G : Schedule D.tests} {P : B.Physical D} {d : ℕ}
+    {v : B.Decoration d} {w : B'.Decoration d} {ν : ℕ → ℕ}
+    {k J : ℕ}
+open scoped BigOperators
+open Average Patches.Data
+variable (Z : B.Routing) (G)
+theorem flaw_limit (i : B.Incident) (j : ℕ) (t : ℤ) :
+    Tendsto (fun n => flaws G j n ((S.shift n ^ t) (B.flag i n))) U
+      (𝓝 (gate (B.bad G j (Z.point i t).val))) := by
+  let p := Z.point i t
+  apply (gate_limit (fun n => badCells G j n (S.atIndex B.root p n))).congr'
+  filter_upwards [Z.follows_zpow i t,p.property] with n hn hp
+  rw [← hn]
+  exact congrArg gate (propext (and_iff_right hp))
+def flawWeight (i : B.Incident) (j : ℕ) (t : ℤ) :=
+  gate (B.bad G j (Z.point i t).val)
+theorem flaw_counts (hc : Clean G B.root) (i : B.Incident) :
+    ∀ᶠ j in atTop, ∀ k : ℕ,
+    (∑ t ∈ range (k+1), flawWeight G Z i j (t:ℤ)) ≤ dyad j * (k+1) ∧
+    (∑ t ∈ range (k+1), flawWeight G Z i j (-(t:ℤ))) ≤ dyad j * (k+1) := by
+  obtain ⟨hp,hm⟩ := hc i.1.val i.1.2 i.2
+  filter_upwards [hp,hm] with j hj hj'
+  intro k
+  have he (f : ℕ → ℝ) (hh : (𝔼 t ∈ range (k+1), f t) ≤ dyad j) :
+      ∑ t ∈ range (k+1), f t ≤ dyad j * (k+1) := by
+    rw [expect_eq_sum_div_card, card_range,Nat.cast_succ,div_le_iff₀ (by positivity)] at hh
+    exact hh
+  constructor
+  · apply he
+    refine le_of_tendsto (f := fun n => shift (S.shift n) (k+1) (flaws G j n)
+      (B.flag i n)) ?_ (hj (k+1))
+    apply tendsto_average
+    intro t
+    simpa only [flawWeight, zpow_natCast] using flaw_limit G Z i j t
+  · apply he
+    refine le_of_tendsto (f := fun n => shift ((S.shift n)⁻¹) (k+1) (flaws G j n)
+      (B.flag i n)) ?_ (hj' (k+1))
+    apply tendsto_average
+    intro t
+    simpa only [flawWeight, zpow_neg, zpow_natCast, inv_pow] using flaw_limit G Z i j (-(t:ℤ))
+theorem flaw_segment (hc : Clean G B.root) (i : B.Incident) :
+    ∀ᶠ j in atTop, ∀ k : ℕ,
+    (∑ t ∈ segment k, flawWeight G Z i j t) ≤ 2 * dyad j * (k+1) := by
+  filter_upwards [flaw_counts G Z hc i] with j hj
+  intro k
+  let f := flawWeight G Z i j
+  let X := (range (k+1)).image (fun t : ℕ => (t:ℤ))
+  let Y := (range (k+1)).image (fun t : ℕ => -(t:ℤ))
+  have hs : segment k ⊆ X ∪ Y := by
+    intro t ht
+    obtain ⟨hl,hu⟩ := mem_Icc.mp ht
+    rcases le_total 0 t with hh|hh
+    · apply mem_union_left; apply mem_image.mpr; exact ⟨t.toNat,mem_range.mpr (by omega),by omega⟩
+    · apply mem_union_right; apply mem_image.mpr; exact ⟨(-t).toNat,mem_range.mpr (by omega),by omega⟩
+  have nn (t) : 0 ≤ f t := gate_nonneg _
+  apply (sum_le_sum_of_subset_of_nonneg hs (fun t _ _ => nn t)).trans
+  have he : ∑ t ∈ X ∪ Y, f t + ∑ t ∈ X ∩ Y, f t = ∑ t ∈ X, f t + ∑ t ∈ Y, f t := sum_union_inter
+  have ht := sum_nonneg (s := X ∩ Y) (fun t _ => nn t)
+  have hx : ∑ t ∈ X, f t ≤ dyad j * (k+1) := by
+    unfold X
+    rw [sum_image (by intro a _ b _ he; simp at he; exact he)]
+    exact (hj k).1
+  have hy : ∑ t ∈ Y, f t ≤ dyad j * (k+1) := by
+    unfold Y
+    rw [sum_image (by intro a _ b _ he; simp at he; exact he)]
+    exact (hj k).2
+  change (∑ t ∈ X ∪ Y, f t) ≤ _
+  linarith only [he,ht,hx,hy]
+end
+variable {L a δ : ℝ} {S : Patches L a δ} {B B' : Rooted S}
+    {D : S.Data} {G : Schedule D.tests} {P : B.Physical D} {d : ℕ}
+    {v : B.Decoration d} {w : B'.Decoration d} {T : Cut P G} {ν : ℕ → ℕ}
+    {k J : ℕ}
+theorem fixed_node (ν : ℕ → ℕ) {K : ℕ} (hK : 0 < K) (p : B.Node) :
+    ∀ᶠ n in atTop, p ∈ (rootView ν n).nodes B K := by
+  filter_upwards [eventually_ge_atTop (reach p.val)] with n hn
+  apply mem_nodes.mpr
+  apply box_mono (hn.trans (Nat.le_mul_of_pos_left n hK))
+  simpa only [rootView,zero_add] using reach_mem 0 p.val
+theorem fixed_inner (s : Survey P G atTop (rootView ν)) (p : B.Node) :
+    ∀ᶠ n in atTop, len2 ((rootView ν n).site P p) < 1 := by
+  have ht : Tendsto (fun n : ℕ => P.scaledRank 0 n p.val) atTop (𝓝 0) := by
+    simpa only [Physical.scaledRank,zero_smul,Pi.inv_apply] using
+      (tendsto_natCast_atTop_atTop (R := ℝ)).inv_tendsto_atTop.smul_const
+        (P.A (indexReal (p.val - 0)))
+  have ht' := ht.norm.eventually (gt_mem_nhds (show ‖(0:Pt)‖ < 1/4 by norm_num))
+  filter_upwards [ht', fixed_node ν (by decide : 0 < 1) p,
+    s.accurate 1 (1/4) (by norm_num)] with n hn hp ha
+  have h : ‖(rootView ν n).site P p‖ ≤ 1/2 := by
+    have hh := (norm_le_l1 _).trans (ha.site p (Or.inl (mem_nodes.mp hp)))
+    exact (norm_le_norm_sub_add _ (P.scaledRank 0 n p.val)).trans
+      ((add_le_add hh hn.le).trans (by norm_num))
+  rw [Prod.norm_def,Real.norm_eq_abs,Real.norm_eq_abs,max_le_iff] at h
+  have hx := pow_le_pow_left₀ (abs_nonneg _) h.1 2
+  have hy := pow_le_pow_left₀ (abs_nonneg _) h.2 2
+  rw [sq_abs] at hx hy
+  unfold len2
+  linarith
+theorem damage_bound (Z : B.Routing) {w : View} {i : B.Incident}
+    (hR : 0 < w.R) (hi : i.1 ∈ w.nodes B T.K) :
+    ((T.damaged w (B.carrier i)).card:ℝ) ≤
+      ∑ t ∈ segment (stepBound L T.K T.K * w.R), flawWeight G Z i w.j t := by
+  unfold flawWeight
+  rw [gate_sum]
+  apply Nat.cast_le.mpr
+  apply le_trans _ (card_image_le (f := Z.point i))
+  apply card_le_card
+  intro p hp
+  obtain ⟨hp',hh⟩ := mem_filter.mp hp
+  obtain ⟨hn,hb⟩ := mem_bad.mp hp'
+  obtain ⟨t,rfl⟩ := through_orbit Z hh
+  exact mem_image.mpr ⟨t,mem_filter.mpr ⟨travel_box Z hR hi hn,hb⟩,rfl⟩
+theorem Sweep.Cut.K_pos (T : Cut P G) : 0 < T.K :=
+  lt_of_lt_of_le (Nat.succ_pos _) T.big
+theorem Sweep.Cut.fixed_damage (T : Cut P G) (h : ListData G B v) (s : Survey P G atTop (rootView ν)) (l : B.Carrier) :
+    ∀ᶠ n in atTop, ((T.damaged (rootView ν n) l).card:ℝ) ≤ T.c * n := by
+  obtain ⟨Z⟩ := P.good.routing
+  let i := B.rep l
+  let M := stepBound L T.K T.K
+  have hs : ∀ᶠ j in atTop, 2 * dyad j * ((M:ℝ)+1) ≤ T.c := by
+    have ht := (dyad_zero.const_mul 2).mul_const ((M:ℝ)+1)
+    rw [mul_zero,zero_mul] at ht
+    exact ht.eventually (ge_mem_nhds T.density)
+  filter_upwards [s.late.eventually hs, s.late.eventually
+    (flaw_segment G Z h.root.clean i),fixed_node ν T.K_pos i.1,
+    eventually_gt_atTop 0] with n hn hf hi hp
+  have hd := damage_bound (T := T) (i := i) Z hp hi
+  rw [show B.carrier i = l from B.carrier_rep l] at hd
+  apply (hd.trans (hf (M*n))).trans
+  apply le_trans _ (mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg n))
+  rw [Nat.cast_mul,mul_assoc (2 * _),add_mul,one_mul]
+  exact mul_le_mul_of_nonneg_left (by gcongr; exact_mod_cast hp)
+    (mul_nonneg (by norm_num) (dyad_pos _).le)
+theorem Sweep.Cut.fixed_active (T : Cut P G) (h : ListData G B v) (s : Survey P G atTop (rootView ν)) {l : B.Carrier} (hl : B.live D l) :
+    ∀ᶠ n in atTop, l ∈ (rootView ν n).active G B T.K := by
+  let i := B.rep l
+  filter_upwards [fixed_node ν T.K_pos i.1, s.late.eventually
+    (h.root.rich.tail i.1.val)] with n hi hn
+  exact mem_active.mpr ⟨hl,i,B.carrier_rep l,hi,hn⟩
+theorem Sweep.Cut.fixed_keep (T : Cut P G) (h : ListData G B v) (s : Survey P G atTop (rootView ν)) {l : B.Carrier} (hl : B.live D l) :
+    ∀ᶠ n in atTop, l ∈ T.keep (rootView ν n) := by
+  let i := B.rep l
+  have he : B.incident l i.1 := ⟨i.2,B.carrier_rep l⟩
+  filter_upwards [T.fixed_active h s hl, T.fixed_damage h s l, fixed_inner s i.1] with n ha hd hi
+  refine (T.mem_keep).mpr ⟨ha,?_,fun hr => hd.not_gt (T.mem_removed.mp hr).2⟩
+  exact (radius2_le ((rootView ν n).site_incident P he)).trans_lt (hi.trans_le T.lower)
+end OrchardTriple.FiniteRank
+end
+section
 open Finset Filter EuclideanGeometry
 open scoped Classical
 
@@ -28563,17 +28437,37 @@ theorem injective_role (P : B.Physical D) (p : B.Node) :
   exact (sub_ne_zero.mpr (show B.slope (B.atRole p i) ≠ B.slope (B.atRole p j) from
     sub_ne_zero.mp (abs_pos.mp ((S.patch 0).pos.trans_le (P.blowup.transverse p p hn)))))
       (sub_eq_zero.mpr he)
+/-- A finite-dimensional space of functions is detected on every sufficiently
+large member of any sequence of windows eventually containing each index. -/
+theorem detected_on_windows {α : Type*} (V : Submodule ℝ (α → ℝ))
+    [FiniteDimensional ℝ V] (I : ℕ → Finset α)
+    (keep : ∀ i, ∀ᶠ n in atTop, i ∈ I n) :
+    ∀ᶠ n in atTop, ∀ f ∈ V, (∀ i ∈ I n, f i = 0) → f = 0 := by
+  have work (W : Submodule ℝ V) :
+      ∀ᶠ n in atTop, ∀ f ∈ W, (∀ i ∈ I n, f.val i = 0) → f = (0:V) := by
+    induction W using IsArtinian.induction with
+    | hgt W ih =>
+      by_cases h : ∀ f ∈ W, ∀ i, f.val i = 0
+      · exact Eventually.of_forall fun _ f hf _ => Subtype.ext (funext (h _ hf))
+      push Not at h
+      obtain ⟨f,hf,i,hi⟩ := h
+      let g := (LinearMap.proj i : (α → ℝ) →ₗ[ℝ] ℝ).comp V.subtype
+      have hs : W ⊓ LinearMap.ker g < W :=
+        inf_lt_left.mpr fun h => hi (h hf)
+      filter_upwards [ih _ hs,keep i] with n hn h₀
+      exact fun q hq hz => hn _ ⟨hq,hz i h₀⟩ hz
+  filter_upwards [work ⊤] with n hn
+  exact fun f hf hz => congrArg Subtype.val (hn ⟨f,hf⟩ Submodule.mem_top hz)
 theorem finite_frame (hS : Setting S k) (h : ListData G B v) (hw : A.Suitable w)
-    (hs : stableOn (vec D v) (A.window w) (w.height P)) :
+    (hs : ∀ F ∈ evalOn (vec D v) 3, (∀ i ∈ A.window w, F i = 0) → F = 0) :
     Slope.Frame (A.role w) (A.m w) (A.feat w v) 2 := by
   have closed : Slope.SpanClosed (A.role w) (A.feat w v) 3 := by
     intro p hp hz e t
     let F (l : Live B D) := MvPolynomial.eval (vec D v l) p
-    have hF : F ∈ evalOn (vec D v) 4 := mem_evalOn.mpr ⟨p,hp.trans (by decide),rfl⟩
+    have hF : F ∈ evalOn (vec D v) 3 := mem_evalOn.mpr ⟨p,hp,rfl⟩
     have zero : F = 0 := by
-      refine (hs F 0 0 hF (Submodule.zero_mem _) (Submodule.zero_mem _) ?_).1
+      apply hs F hF
       intro i hi
-      simp only [Pi.zero_apply,mul_zero,add_zero]
       exact hz ⟨i.val,A.mem_window.mp hi⟩
     exact hS.closed h P p hp (fun l => congrFun zero l) ⟨e.val,(A.mem_marks.mp e.property).2.1⟩ t
   refine ⟨le_rfl,A.used hw,(fun e => injective_role P e.val),
@@ -28606,15 +28500,6 @@ structure Rigid (w : View) (v : B.Decoration d) : Prop where
   frame : Slope.Frame (A.role w) (A.m w) (A.feat w v) 2
   affine : GeneratedOne (A.role w) (A.X w) (A.m w) (A.h w)
   constant : Slope.ConstantModel (A.role w) (A.m w) (A.h w) (A.feat w v)
-  stable : stableOn (vec D v) (A.window w) (w.height P)
-theorem stable_window {Y : ℕ → View} (s : Survey P G U Y) (Z : B.Routing) (hv : P.Generic v) :
-    ∀ᶠ i in U, stableOn (vec D v) (A.window (Y i)) ((Y i).height P) := by
-  apply stable
-  intro l t ht ε he
-  filter_upwards [A.approach s Z hv l.property ht he] with i hi
-  obtain ⟨k,hk,h₁,h₂⟩ := hi
-  rw [Prod.dist_eq] at h₁
-  exact ⟨⟨k,A.live hk⟩,A.mem_window.mpr hk,(max_lt_iff.mp h₁).1,h₂⟩
 end Cut
 structure Regular (A : Cut P G) (v : B.Decoration d) (ν : ℕ → ℕ) : Prop where
   list : ListData G B v
@@ -28638,10 +28523,15 @@ theorem regular_of_list (hS : Setting S k) (h : ListData G B v) (hrep : B.Reprod
   have hn := A.represented s (η := η) u Z hv h.spans h.redraws
     (le_refl J) hN hrep hw
   refine ⟨P,A,ν,h,hrep,ht,hν,?_⟩
-  filter_upwards [hw,hn,A.stable_window s Z hv] with n hw' hn' ht'
+  have hv : FiniteDimensional ℝ (evalOn (vec D v) 3) := by
+    unfold evalOn
+    exact Module.Finite.map _ _
+  have detect := Cut.detected_on_windows (evalOn (vec D v) 3) (fun n => A.window (rootView ν n))
+    (fun l => (A.fixed_keep h hν l.property).mono fun _ hl => A.mem_window.mpr hl)
+  filter_upwards [hw,hn,detect.filter_mono U_le] with n hw' hn' ht'
   have hf := A.finite_frame hS h hw' ht'
   exact ⟨hw',hf,hf.generate_one (A.incident _) (Classical.byContradiction fun he => hn' (.inl he)),
-    Classical.byContradiction (fun he => hn' (.inr he)),ht'⟩
+    Classical.byContradiction (fun he => hn' (.inr he))⟩
 end OrchardTriple.FiniteRank.Sweep
 end
 section
@@ -29957,158 +29847,14 @@ theorem MinimalBlock.diffuse (h : MinimalBlock G v f H) (hS : Setting S k)
   exact (Submodule.finrank_lt_finrank_of_lt (inf_lt_left.mpr hy)).not_ge
     (h.least C w z _ hw hz)
 end
-section
-variable {L a δ : ℝ} {S : Patches L a δ} {B B' : Rooted S}
-    {D : S.Data} {G : Schedule D.tests} {P : B.Physical D} {d : ℕ}
-    {v : B.Decoration d} {w : B'.Decoration d} {ν : ℕ → ℕ}
-    {k J : ℕ}
-open scoped BigOperators
-open Average Patches.Data
-variable (Z : B.Routing) (G)
-theorem flaw_limit (i : B.Incident) (j : ℕ) (t : ℤ) :
-    Tendsto (fun n => flaws G j n ((S.shift n ^ t) (B.flag i n))) U
-      (𝓝 (gate (B.bad G j (Z.point i t).val))) := by
-  let p := Z.point i t
-  apply (gate_limit (fun n => badCells G j n (S.atIndex B.root p n))).congr'
-  filter_upwards [Z.follows_zpow i t,p.property] with n hn hp
-  rw [← hn]
-  exact congrArg gate (propext (and_iff_right hp))
-def flawWeight (i : B.Incident) (j : ℕ) (t : ℤ) :=
-  gate (B.bad G j (Z.point i t).val)
-theorem flaw_counts (hc : Clean G B.root) (i : B.Incident) :
-    ∀ᶠ j in atTop, ∀ k : ℕ,
-    (∑ t ∈ range (k+1), flawWeight G Z i j (t:ℤ)) ≤ dyad j * (k+1) ∧
-    (∑ t ∈ range (k+1), flawWeight G Z i j (-(t:ℤ))) ≤ dyad j * (k+1) := by
-  obtain ⟨hp,hm⟩ := hc i.1.val i.1.2 i.2
-  filter_upwards [hp,hm] with j hj hj'
-  intro k
-  have he (f : ℕ → ℝ) (hh : (𝔼 t ∈ range (k+1), f t) ≤ dyad j) :
-      ∑ t ∈ range (k+1), f t ≤ dyad j * (k+1) := by
-    rw [expect_eq_sum_div_card, card_range,Nat.cast_succ,div_le_iff₀ (by positivity)] at hh
-    exact hh
-  constructor
-  · apply he
-    refine le_of_tendsto (f := fun n => shift (S.shift n) (k+1) (flaws G j n)
-      (B.flag i n)) ?_ (hj (k+1))
-    apply tendsto_average
-    intro t
-    simpa only [flawWeight, zpow_natCast] using flaw_limit G Z i j t
-  · apply he
-    refine le_of_tendsto (f := fun n => shift ((S.shift n)⁻¹) (k+1) (flaws G j n)
-      (B.flag i n)) ?_ (hj' (k+1))
-    apply tendsto_average
-    intro t
-    simpa only [flawWeight, zpow_neg, zpow_natCast, inv_pow] using flaw_limit G Z i j (-(t:ℤ))
-theorem flaw_segment (hc : Clean G B.root) (i : B.Incident) :
-    ∀ᶠ j in atTop, ∀ k : ℕ,
-    (∑ t ∈ segment k, flawWeight G Z i j t) ≤ 2 * dyad j * (k+1) := by
-  filter_upwards [flaw_counts G Z hc i] with j hj
-  intro k
-  let f := flawWeight G Z i j
-  let X := (range (k+1)).image (fun t : ℕ => (t:ℤ))
-  let Y := (range (k+1)).image (fun t : ℕ => -(t:ℤ))
-  have hs : segment k ⊆ X ∪ Y := by
-    intro t ht
-    obtain ⟨hl,hu⟩ := mem_Icc.mp ht
-    rcases le_total 0 t with hh|hh
-    · apply mem_union_left; apply mem_image.mpr; exact ⟨t.toNat,mem_range.mpr (by omega),by omega⟩
-    · apply mem_union_right; apply mem_image.mpr; exact ⟨(-t).toNat,mem_range.mpr (by omega),by omega⟩
-  have nn (t) : 0 ≤ f t := gate_nonneg _
-  apply (sum_le_sum_of_subset_of_nonneg hs (fun t _ _ => nn t)).trans
-  have he : ∑ t ∈ X ∪ Y, f t + ∑ t ∈ X ∩ Y, f t = ∑ t ∈ X, f t + ∑ t ∈ Y, f t := sum_union_inter
-  have ht := sum_nonneg (s := X ∩ Y) (fun t _ => nn t)
-  have hx : ∑ t ∈ X, f t ≤ dyad j * (k+1) := by
-    unfold X
-    rw [sum_image (by intro a _ b _ he; simp at he; exact he)]
-    exact (hj k).1
-  have hy : ∑ t ∈ Y, f t ≤ dyad j * (k+1) := by
-    unfold Y
-    rw [sum_image (by intro a _ b _ he; simp at he; exact he)]
-    exact (hj k).2
-  change (∑ t ∈ X ∪ Y, f t) ≤ _
-  linarith only [he,ht,hx,hy]
-end
 variable {L a δ : ℝ} {S : Patches L a δ} {B B' : Rooted S}
     {D : S.Data} {G : Schedule D.tests} {P : B.Physical D} {d : ℕ}
     {v : B.Decoration d} {w : B'.Decoration d} {T : Cut P G} {ν : ℕ → ℕ}
     {k J : ℕ}
-theorem fixed_node (ν : ℕ → ℕ) {K : ℕ} (hK : 0 < K) (p : B.Node) :
-    ∀ᶠ n in atTop, p ∈ (rootView ν n).nodes B K := by
-  filter_upwards [eventually_ge_atTop (reach p.val)] with n hn
-  apply mem_nodes.mpr
-  apply box_mono (hn.trans (Nat.le_mul_of_pos_left n hK))
-  simpa only [rootView,zero_add] using reach_mem 0 p.val
-theorem fixed_inner (s : Survey P G atTop (rootView ν)) (p : B.Node) :
-    ∀ᶠ n in atTop, len2 ((rootView ν n).site P p) < 1 := by
-  have ht : Tendsto (fun n : ℕ => P.scaledRank 0 n p.val) atTop (𝓝 0) := by
-    simpa only [Physical.scaledRank,zero_smul,Pi.inv_apply] using
-      (tendsto_natCast_atTop_atTop (R := ℝ)).inv_tendsto_atTop.smul_const
-        (P.A (indexReal (p.val - 0)))
-  have ht' := ht.norm.eventually (gt_mem_nhds (show ‖(0:Pt)‖ < 1/4 by norm_num))
-  filter_upwards [ht', fixed_node ν (by decide : 0 < 1) p,
-    s.accurate 1 (1/4) (by norm_num)] with n hn hp ha
-  have h : ‖(rootView ν n).site P p‖ ≤ 1/2 := by
-    have hh := (norm_le_l1 _).trans (ha.site p (Or.inl (mem_nodes.mp hp)))
-    exact (norm_le_norm_sub_add _ (P.scaledRank 0 n p.val)).trans
-      ((add_le_add hh hn.le).trans (by norm_num))
-  rw [Prod.norm_def,Real.norm_eq_abs,Real.norm_eq_abs,max_le_iff] at h
-  have hx := pow_le_pow_left₀ (abs_nonneg _) h.1 2
-  have hy := pow_le_pow_left₀ (abs_nonneg _) h.2 2
-  rw [sq_abs] at hx hy
-  unfold len2
-  linarith
-theorem damage_bound (Z : B.Routing) {w : View} {i : B.Incident}
-    (hR : 0 < w.R) (hi : i.1 ∈ w.nodes B T.K) :
-    ((T.damaged w (B.carrier i)).card:ℝ) ≤
-      ∑ t ∈ segment (stepBound L T.K T.K * w.R), flawWeight G Z i w.j t := by
-  unfold flawWeight
-  rw [gate_sum]
-  apply Nat.cast_le.mpr
-  apply le_trans _ (card_image_le (f := Z.point i))
-  apply card_le_card
-  intro p hp
-  obtain ⟨hp',hh⟩ := mem_filter.mp hp
-  obtain ⟨hn,hb⟩ := mem_bad.mp hp'
-  obtain ⟨t,rfl⟩ := through_orbit Z hh
-  exact mem_image.mpr ⟨t,mem_filter.mpr ⟨travel_box Z hR hi hn,hb⟩,rfl⟩
-theorem Sweep.Cut.K_pos (T : Cut P G) : 0 < T.K :=
-  lt_of_lt_of_le (Nat.succ_pos _) T.big
-theorem Sweep.Regular.damages (h : Regular T v ν) (l : B.Carrier) :
-    ∀ᶠ n in atTop, ((T.damaged (rootView ν n) l).card:ℝ) ≤ T.c * n := by
-  obtain ⟨Z⟩ := P.good.routing
-  let i := B.rep l
-  let M := stepBound L T.K T.K
-  have hs : ∀ᶠ j in atTop, 2 * dyad j * ((M:ℝ)+1) ≤ T.c := by
-    have ht := (dyad_zero.const_mul 2).mul_const ((M:ℝ)+1)
-    rw [mul_zero,zero_mul] at ht
-    exact ht.eventually (ge_mem_nhds T.density)
-  filter_upwards [h.survey.late.eventually hs, h.survey.late.eventually
-    (flaw_segment G Z h.list.root.clean i),fixed_node ν T.K_pos i.1,
-    eventually_gt_atTop 0] with n hn hf hi hp
-  have hd := damage_bound (T := T) (i := i) Z hp hi
-  rw [show B.carrier i = l from B.carrier_rep l] at hd
-  apply (hd.trans (hf (M*n))).trans
-  apply le_trans _ (mul_le_mul_of_nonneg_right hn (Nat.cast_nonneg n))
-  rw [Nat.cast_mul,mul_assoc (2 * _),add_mul,one_mul]
-  exact mul_le_mul_of_nonneg_left (by gcongr; exact_mod_cast hp)
-    (mul_nonneg (by norm_num) (dyad_pos _).le)
-theorem Sweep.Regular.fixed_active (h : Regular T v ν) {l : B.Carrier} (hl : B.live D l) :
-    ∀ᶠ n in atTop, l ∈ (rootView ν n).active G B T.K := by
-  let i := B.rep l
-  filter_upwards [fixed_node ν T.K_pos i.1, h.survey.late.eventually
-    (h.list.root.rich.tail i.1.val)] with n hi hn
-  exact mem_active.mpr ⟨hl,i,B.carrier_rep l,hi,hn⟩
-theorem Sweep.Regular.fixed_keep (h : Regular T v ν) {l : B.Carrier} (hl : B.live D l) :
-    ∀ᶠ n in atTop, l ∈ T.keep (rootView ν n) := by
-  let i := B.rep l
-  have he : B.incident l i.1 := ⟨i.2,B.carrier_rep l⟩
-  filter_upwards [h.fixed_active hl, h.damages l, fixed_inner h.survey i.1] with n ha hd hi
-  refine (T.mem_keep).mpr ⟨ha,?_,fun hr => hd.not_gt (T.mem_removed.mp hr).2⟩
-  exact (radius2_le ((rootView ν n).site_incident P he)).trans_lt (hi.trans_le T.lower)
 theorem Sweep.Regular.fixed_marks (h : Regular T v ν) {p : B.Node} (hp : B.chosen D p) :
     ∀ᶠ n in atTop, p ∈ T.marks (rootView ν n) := by
   have hk : ∀ᶠ n in atTop, ∀ i, B.atRole p i ∈ T.keep (rootView ν n) :=
-    eventually_all.mpr fun i => h.fixed_keep (P.good.chosen_live hp i)
+    eventually_all.mpr fun i => T.fixed_keep h.list h.survey (P.good.chosen_live hp i)
   filter_upwards [fixed_node ν T.K_pos p, fixed_inner h.survey p,hk] with n hn hi ha
   exact T.mem_marks.mpr ⟨hn,hp,(hi.le.trans T.lower).trans (le_add_of_nonneg_right
     (by unfold Sweep.margin; positivity)),ha⟩
@@ -30835,30 +30581,7 @@ namespace Refit
 variable {E F W : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [AddCommGroup W] [Module ℝ W]
     {ι : Type*} {l : Filter ι}
-theorem split (D : E →ₗ[ℝ] F) (J : W →ₗ[ℝ] E) (h : D.ker ≤ J.range) :
-    ∃ (R : F →ₗ[ℝ] E) (Q : E →ₗ[ℝ] W), ∀ e, R (D e) + J (Q e) = e := by
-  obtain ⟨R,hR⟩ := Correction.pseudoinverse D
-  obtain ⟨A,hA⟩ := J.rangeRestrict.exists_rightInverse_of_surjective J.range_rangeRestrict
-  have he (e) : ((LinearMap.id : E →ₗ[ℝ] E) - R.comp D) e ∈ J.range :=
-    h (LinearMap.mem_ker.mpr (by
-      rw [LinearMap.sub_apply,LinearMap.id_apply,LinearMap.comp_apply,map_sub,hR,sub_self]))
-  refine ⟨R,A.comp (((LinearMap.id : E →ₗ[ℝ] E) - R.comp D).codRestrict J.range he),fun e => ?_⟩
-  let z : J.range := ⟨_,he e⟩
-  have hh : J (A z) = e - R (D e) := congrArg Subtype.val (LinearMap.congr_fun hA z)
-  exact (congrArg (R (D e) + ·) hh).trans (add_sub_cancel _ _)
 variable [FiniteDimensional ℝ E] [FiniteDimensional ℝ W]
-theorem near_injective (A : ι → E →ₗ[ℝ] E)
-    (h : ∀ x, Tendsto (fun n => A n x) l (𝓝 x)) :
-    ∀ᶠ n in l, Function.Injective (A n) := by
-  let : CompleteSpace E := FiniteDimensional.complete ℝ E
-  have hu : ∀ᶠ n in l, IsUnit (LinearMap.toContinuousLinearMap (A n)) :=
-    (Correction.op_limit A h).eventually (Units.isOpen.eventually_mem isUnit_one)
-  filter_upwards [hu] with n hn
-  intro a b he
-  let C := (A n).toContinuousLinearMap
-  have hi := congrArg (fun g : E => Ring.inverse C g) he
-  change (Ring.inverse C * C) a = (Ring.inverse C * C) b at hi
-  rwa [Ring.inverse_mul_cancel C hn,one_apply_eq_self,one_apply_eq_self] at hi
 variable [FiniteDimensional ℝ F]
 theorem persist (D : E →ₗ[ℝ] F) (J : W →ₗ[ℝ] E) (h : D.ker ≤ J.range)
     (A : ι → E →ₗ[ℝ] F) (ha : ∀ x, Tendsto (fun n => A n x) l (𝓝 (D x)))
@@ -30866,7 +30589,7 @@ theorem persist (D : E →ₗ[ℝ] F) (J : W →ₗ[ℝ] E) (h : D.ker ≤ J.ran
     (hb : ∀ᶠ n in l, Function.Injective (B n) ∧ (B n).range ≤ (A n).ker)
     {x : E} (hx : x ∈ D.ker) :
     ∃ z : ι → E, Tendsto z l (𝓝 x) ∧ ∀ᶠ n in l, z n ∈ (A n).ker := by
-  obtain ⟨R,Q,hQ⟩ := split D J h
+  obtain ⟨R,Q,_,hQ⟩ := Correction.split_kernel D J h
   let T (n) := R.comp (A n) + J.comp Q
   have hh (e) : Tendsto (fun n => T n e) l (𝓝 e) := by
     have hu := ((R.continuous_of_finiteDimensional.tendsto _).comp (ha e)).add_const (J (Q e))
@@ -30875,7 +30598,7 @@ theorem persist (D : E →ₗ[ℝ] F) (J : W →ₗ[ℝ] E) (h : D.ker ≤ J.ran
   obtain ⟨z,hz,he⟩ := Correction.solve_near_id T hh (fun _ => x) x tendsto_const_nhds
   refine ⟨z,hz,?_⟩
   obtain ⟨y,hy⟩ := h hx
-  filter_upwards [hb,he,near_injective T hh] with n hn he' hi
+  filter_upwards [hb,he,Correction.near_injective T hh] with n hn he' hi
   have hc (w) : T n (B n w) = J (Q (B n w)) := by
     have hk : A n (B n w) = 0 := LinearMap.mem_ker.mp (hn.2 ⟨w,rfl⟩)
     simp only [T, LinearMap.add_apply,LinearMap.comp_apply,hk,map_zero,zero_add]
@@ -31498,10 +31221,10 @@ theorem MinimalBlock.finite_core (h : MinimalBlock G v f H) (hS : Setting S k)
   obtain ⟨Z⟩ := P.good.routing
   obtain ⟨p,hp,hf⟩ := h.block.2.2.1
   have hh : ∀ᶠ n in atTop, ∀ l ∈ neighborhood D v f 0 t, l ∈ T.keep (rootView ν n) :=
-    (eventually_all_finset _).mpr fun _ hl => g.fixed_keep (mem_neighborhood.mp hl).2.1
+    (eventually_all_finset _).mpr fun _ hl => T.fixed_keep g.list g.survey (mem_neighborhood.mp hl).2.1
   have hs := h.local_small hS g.survey Z T.K (half_pos T.density)
   obtain ⟨n,hn,hs',hl,hh'⟩ := (g.rigid.and
-    ((hs.and ((g.fixed_keep (P.good.chosen_live hp 0)).and hh)).filter_mono U_le)).exists
+    ((hs.and ((T.fixed_keep g.list g.survey (P.good.chosen_live hp 0)).and hh)).filter_mono U_le)).exists
   exact ⟨n,hn,hs',⟨⟨⟨_,hl⟩,hf⟩⟩,hh'⟩
 
 namespace Rooted.Transport
