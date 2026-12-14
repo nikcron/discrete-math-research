@@ -44,6 +44,12 @@ Taking one-sided limits along each axis selects the plane map.
 The trace bound in a tile also counts incidences in a compartment.
 One common-neighbor count serves in the motion, arithmetic and
 final projective arguments.
+For the polynomial grid bound, a lowest zero in each occupied
+rectangle lies on a wall or annihilates one partial derivative.
+One application of the existing intersection lemma counts them.
+The same projection transports the line cap in both liftings.
+At a zero of a redraw the remaining homogeneous vectors give
+the scaled agreement directly by eliminating the line parameter.
 The statement and imports are unchanged.
 The following credits are from the source file.
 Credit: @CongressionalInsights. Prepared with OpenAI Codex (GPT-6).
@@ -313,427 +319,6 @@ lemma ranks_inj (X : Finset ℝ) : Set.InjOn (ranks X) (↑(X ×ˢ X) : Set (ℝ
   obtain ⟨hz,hw⟩ := Finset.mem_product.mp hq
   exact Prod.ext (inj hx hz (congrArg Prod.fst h)) (inj hy hw (congrArg Prod.snd h))
 end Erdos101Parabola
-
-namespace Erdos101SecantOrder
-open Polynomial Set
-open scoped Classical
-def diff : ℕ → ℝ[X] → ℝ[X]
-  | 0, f => f
-  | i+1, f => diff i f.derivative
-def code (d : ℕ) (f : ℝ[X]) (x : ℝ) (i : Fin (d+1)) : SignType :=
-  SignType.sign ((diff i.val f).eval x)
-private lemma head {d : ℕ} {f g : ℝ[X]} {x y : ℝ} (h : code d f x = code d g y) :
-    SignType.sign (f.eval x) = SignType.sign (g.eval y) := congrFun h 0
-private lemma tail {d : ℕ} {f g : ℝ[X]} {x y : ℝ} (h : code (d+1) f x = code (d+1) g y) :
-    code d f.derivative x = code d g.derivative y := funext (fun i => congrFun h i.succ)
-private lemma combine {d : ℕ} {f g : ℝ[X]} {x y : ℝ}
-    (h : SignType.sign (f.eval x) = SignType.sign (g.eval y))
-    (t : code d f.derivative x = code d g.derivative y) : code (d+1) f x = code (d+1) g y := by
-  funext i; refine Fin.cases h (fun j => congrFun t j) i
-private lemma derivative_degree {f : ℝ[X]} {d : ℕ} (h : f.natDegree ≤ d+1) : f.derivative.natDegree ≤ d :=
-  (Polynomial.natDegree_derivative_le _).trans (by omega)
-private lemma constant_code {f : ℝ[X]} (deg : f.natDegree ≤ 0) (a b : ℝ) : code 0 f a = code 0 f b := by
-  funext i; fin_cases i; change SignType.sign (f.eval a) = SignType.sign (f.eval b)
-  rw [Polynomial.eq_C_of_natDegree_eq_zero (Nat.eq_zero_of_le_zero deg)]; simp
-private lemma sign_nonneg {x y : ℝ} (same : SignType.sign x = SignType.sign y) (hy : 0 ≤ y) : 0 ≤ x := by
-  by_contra! hx
-  exact (not_lt_of_ge hy) (sign_eq_neg_one_iff.mp (same.symm.trans (sign_neg hx)))
-private lemma sign_nonpos {x y : ℝ} (same : SignType.sign x = SignType.sign y) (hy : y ≤ 0) : x ≤ 0 := by
-  by_contra! hx
-  exact (not_lt_of_ge hy) (sign_eq_one_iff.mp (same.symm.trans (sign_pos hx)))
-private lemma directions {f : ℝ[X]} {a b : ℝ}
-    (constant : ∀ z ∈ Icc a b, SignType.sign (f.derivative.eval z) = SignType.sign (f.derivative.eval a)) :
-    (0 ≤ f.derivative.eval a → MonotoneOn f.eval (Icc a b)) ∧
-    (f.derivative.eval a ≤ 0 → AntitoneOn f.eval (Icc a b)) := by
-  constructor <;> intro h
-  · apply monotoneOn_of_deriv_nonneg (convex_Icc ..) f.continuous.continuousOn f.differentiable.differentiableOn
-    intro x hx; rw [f.deriv]; exact sign_nonneg (constant _ (interior_subset hx)) h
-  · apply antitoneOn_of_deriv_nonpos (convex_Icc ..) f.continuous.continuousOn f.differentiable.differentiableOn
-    intro x hx; rw [f.deriv]; exact sign_nonpos (constant _ (interior_subset hx)) h
-theorem interval_code (d : ℕ) {f : ℝ[X]} (deg : f.natDegree ≤ d) {a b : ℝ}
-    (same : code d f a = code d f b) {z : ℝ} (hz : z ∈ Icc a b) : code d f a = code d f z := by
-  induction d generalizing f a b z with
-  | zero => exact constant_code deg a z
-  | succ d ih =>
-    have t := tail same
-    have within (x : ℝ) (hx : x ∈ Icc a b) := ih (derivative_degree deg) t hx
-    apply combine _ (within z hz)
-    have dir := directions (fun x hx => (head (within x hx)).symm)
-    have ab := hz.1.trans hz.2
-    obtain pos | neg := le_total 0 (f.derivative.eval a)
-    · have mono := dir.1 pos
-      have left := SignType.sign.monotone (mono (left_mem_Icc.mpr ab) hz hz.1)
-      have right := SignType.sign.monotone (mono hz (right_mem_Icc.mpr ab) hz.2)
-      exact le_antisymm left (right.trans (head same).symm.le)
-    · have anti := dir.2 neg
-      have left := SignType.sign.monotone (anti (left_mem_Icc.mpr ab) hz hz.1)
-      have right := SignType.sign.monotone (anti hz (right_mem_Icc.mpr ab) hz.2)
-      exact le_antisymm ((head same).le.trans right) left
-theorem reverse_codes (d : ℕ) {f g : ℝ[X]} (df : f.natDegree ≤ d) (dg : g.natDegree ≤ d)
-    {a b c e : ℝ} (ab : a ≤ b) (ec : e ≤ c) (ac : code d f a = code d g c)
-    (be : code d f b = code d g e) : code d f a = code d f b := by
-  induction d generalizing f g with
-  | zero => exact constant_code df a b
-  | succ d ih =>
-    have df' := derivative_degree df
-    have dg' := derivative_degree dg
-    have t := ih df' dg' (tail ac) (tail be)
-    have tg := (tail be).symm.trans (t.symm.trans (tail ac))
-    have fdir := directions (fun x hx => (head (interval_code d df' t hx)).symm)
-    have gdir := directions (fun x hx => (head (interval_code d dg' tg hx)).symm)
-    have sg := head ((tail be).symm.trans t.symm)
-    apply combine _ t
-    obtain pos | neg := le_total 0 (f.derivative.eval a)
-    · have h := SignType.sign.monotone (fdir.1 pos (left_mem_Icc.mpr ab) (right_mem_Icc.mpr ab) ab)
-      have k := SignType.sign.monotone (gdir.1 (sign_nonneg sg pos) (left_mem_Icc.mpr ec) (right_mem_Icc.mpr ec) ec)
-      exact le_antisymm h ((head be).le.trans (k.trans (head ac).symm.le))
-    · have h := SignType.sign.monotone (fdir.2 neg (left_mem_Icc.mpr ab) (right_mem_Icc.mpr ab) ab)
-      have k := SignType.sign.monotone (gdir.2 (sign_nonpos sg neg) (left_mem_Icc.mpr ec) (right_mem_Icc.mpr ec) ec)
-      exact le_antisymm ((head ac).le.trans (k.trans (head be).symm.le)) h
-private lemma different_from_root {d : ℕ} {f : ℝ[X]} (df : f.natDegree ≤ d) (nonzero : f ≠ 0)
-    {a b : ℝ} (ab : a < b) (ra : f.eval a = 0) : code d f a ≠ code d f b := by
-  intro same
-  apply nonzero
-  apply Polynomial.eq_zero_of_infinite_isRoot
-  apply (Set.Icc_infinite ab).mono
-  intro z hz
-  have eq := head (interval_code d df same hz)
-  exact sign_eq_zero_iff.mp (eq.symm.trans (ra ▸ sign_zero))
-theorem cut_iff {d : ℕ} {f g : ℝ[X]} (df : f.natDegree ≤ d) (dg : g.natDegree ≤ d)
-    (nf : f ≠ 0) (ng : g ≠ 0) {u v t : ℝ} (fu : f.eval u = 0) (gv : g.eval v = 0)
-    (roots : code d f u = code d g v) (cuts : code d f t = code d g t) : u < t ↔ v < t := by
-  constructor
-  · intro h; by_contra! bad
-    exact different_from_root df nf h fu (reverse_codes d df dg h.le bad roots cuts)
-  · intro h; by_contra! bad
-    exact different_from_root dg ng h gv (reverse_codes d dg df h.le bad roots.symm cuts.symm)
-end Erdos101SecantOrder
-
-namespace Erdos101SecantCuts
-open Polynomial Set Erdos101SecantOrder
-open scoped Classical
-def SameSide (a b t : ℝ) : Prop := (a<t ↔ b<t) ∧ (a=t ↔ b=t)
-def SameCell (B : Finset ℝ) (a b : ℝ) : Prop := ∀ t ∈ B, SameSide a b t
-private lemma sameCell_symm {B : Finset ℝ} {a b : ℝ} (same : SameCell B a b) : SameCell B b a :=
-  fun t ht => ⟨(same t ht).1.symm,(same t ht).2.symm⟩
-private lemma no_cut {B : Finset ℝ} {a b : ℝ} (ab : a<b) (same : SameCell B a b)
-    {t : ℝ} (ht : t ∈ B) : t ∉ Icc a b := by
-  intro mem
-  rcases mem.1.eq_or_lt with eq | lt
-  · exact ab.ne (eq.trans (((same t ht).2.mp eq).symm))
-  · exact (not_lt_of_ge mem.2) ((same t ht).1.mp lt)
-private lemma constant_sign_forward (f : ℝ[X]) {a b : ℝ} (ab : a<b)
-    (same : SameCell f.roots.toFinset a b) : SignType.sign (f.eval a) = SignType.sign (f.eval b) := by
-  by_cases hz : f=0
-  · simp [hz]
-  have away (z : ℝ) (mem : z ∈ Icc a b) (zero : f.eval z=0) : False :=
-    no_cut ab same (Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hz).mpr zero)) mem
-  rcases lt_or_gt_of_ne (away a (left_mem_Icc.mpr ab.le)) with neg|pos
-  · have last : f.eval b < 0 := by
-      by_contra! bad
-      obtain ⟨z,mem,hz⟩ := intermediate_value_Icc ab.le f.continuous.continuousOn (show (0:ℝ) ∈ Icc (f.eval a) (f.eval b) from ⟨neg.le,bad⟩)
-      exact away z mem hz
-    rw [sign_neg neg, sign_neg last]
-  · have last : 0 < f.eval b := by
-      by_contra! bad
-      obtain ⟨z,mem,hz⟩ := intermediate_value_Icc' ab.le f.continuous.continuousOn (show (0:ℝ) ∈ Icc (f.eval b) (f.eval a) from ⟨bad,pos.le⟩)
-      exact away z mem hz
-    rw [sign_pos pos,sign_pos last]
-private lemma constant_sign (f : ℝ[X]) {a b : ℝ} (same : SameCell f.roots.toFinset a b) :
-    SignType.sign (f.eval a) = SignType.sign (f.eval b) := by
-  rcases lt_trichotomy a b with lt|eq|gt
-  · exact constant_sign_forward f lt same
-  · rw [eq]
-  · exact (constant_sign_forward f gt (sameCell_symm same)).symm
-private lemma root_unique {d : ℕ} {f : ℝ[X]} (deg : f.natDegree ≤ d) (nonzero : f ≠ 0)
-    {u t : ℝ} (root : f.eval u=0) (same : code d f u=code d f t) : u=t := by
-  have sub (a b : ℝ) (lt : a<b) (ra : f.eval a=0) (eq : code d f a=code d f b) : False := by
-    apply nonzero (f.eq_zero_of_infinite_isRoot ((Set.Icc_infinite lt).mono ?_))
-    intro z hz
-    have h := congrFun (interval_code d deg eq hz) 0
-    change SignType.sign (f.eval a) = SignType.sign (f.eval z) at h
-    exact sign_eq_zero_iff.mp (h.symm.trans (ra ▸ sign_zero))
-  rcases lt_trichotomy u t with h|h|h
-  · exact False.elim (sub u t h root same)
-  · exact h
-  · have hh := congrFun same 0
-    change SignType.sign (f.eval u) = SignType.sign (f.eval t) at hh
-    exact False.elim (sub t u h (sign_eq_zero_iff.mp (hh.symm.trans (root ▸ sign_zero))) same.symm)
-private lemma root_position {d : ℕ} {f g : ℝ[X]} (df : f.natDegree ≤ d) (dg : g.natDegree ≤ d)
-    (nf : f ≠ 0) (ng : g ≠ 0) {u v t : ℝ} (fu : f.eval u=0) (gv : g.eval v=0)
-    (rs : code d f u=code d g v) (cs : code d f t=code d g t) : SameSide u v t := by
-  refine ⟨cut_iff df dg nf ng fu gv rs cs,?_⟩
-  constructor
-  · rintro rfl; exact root_unique dg ng gv (rs.symm.trans cs)
-  · rintro rfl; exact root_unique df nf fu (rs.trans cs.symm)
-def Pulls (R : ℝ → ℝ → Prop) (K : ℕ) : Prop :=
-  ∀ t : ℝ, ∃ B : Finset ℝ, B.card ≤ K ∧ ∀ {x x' y y' : ℝ}, R x y → R x' y' →
-    SameCell B x x' → SameSide y y' t
-def Branch (f : ℝ → ℝ[X]) (d : ℕ) (σ : Fin (d+1) → SignType) (x y : ℝ) : Prop :=
-  f x ≠ 0 ∧ (f x).eval y=0 ∧ code d (f x) y=σ
-theorem branch_pulls (f : ℝ → ℝ[X]) (d e : ℕ) (degree : ∀ x, (f x).natDegree ≤ d)
-    (profiles : ∀ t : ℝ, ∀ i : Fin (d+1), ∃ P : ℝ[X], P.natDegree ≤ e ∧
-      ∀ x : ℝ, (diff i.val (f x)).eval t = P.eval x) (σ : Fin (d+1) → SignType) :
-    Pulls (Branch f d σ) ((d+1)*e) := by
-  classical
-  intro t
-  choose P deg val using profiles t
-  let B := Finset.univ.biUnion (fun i => (P i).roots.toFinset)
-  have bound : B.card ≤ (d+1)*e := calc
-    _ ≤ ∑ i : Fin (d+1), (P i).roots.toFinset.card := Finset.card_biUnion_le
-    _ ≤ ∑ _i : Fin (d+1), e := Finset.sum_le_sum (fun i _ => (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans (deg i)))
-    _ = _ := by simp
-  refine ⟨B,bound,?_⟩
-  intro x x' y y' h h' same
-  refine root_position (degree x) (degree x') h.1 h'.1 h.2.1 h'.2.1 (h.2.2.trans h'.2.2.symm) ?_
-  funext i
-  simp only [code,val]
-  apply constant_sign
-  exact fun u hu => same u (Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hu⟩)
-end Erdos101SecantCuts
-
-namespace Erdos101SecantBlocks
-open Erdos101SecantCuts Erdos101Parabola Erdos101OrderedGrid
-open scoped Classical
-private def key (B : Finset ℝ) (x : ℝ) := (rank B x,decide (x ∈ B))
-private lemma key_controls {B : Finset ℝ} {a b : ℝ} (eq : key B a=key B b) : SameCell B a b := by
-  have r : rank B a = rank B b := congrArg Prod.fst eq
-  have e : (a ∈ B) ↔ b ∈ B := by simpa only [key,decide_eq_decide] using congrArg Prod.snd eq
-  have eqIf {x y : ℝ} (rk : rank B x=rank B y) (hx : x∈B) (hy : y∈B) : x=y := by
-    rcases lt_trichotomy x y with lt|h|gt
-    · exact False.elim ((rank_strict B hx lt).ne rk)
-    · exact h
-    · exact False.elim ((rank_strict B hy gt).ne rk.symm)
-  intro z hz
-  have threshold {x y : ℝ} (rk : rank B x=rank B y) (mem : x∈B ↔ y∈B) (h : x<z) : y<z := by
-    by_contra! bad
-    rcases bad.eq_or_lt with gz|lt
-    · exact h.ne ((eqIf rk (mem.mpr (gz ▸ hz)) (gz ▸ hz)).trans gz.symm)
-    · exact ((rank_mono B h.le).trans_lt (rank_strict B hz lt)).ne rk
-  refine ⟨⟨threshold r e,threshold r.symm e.symm⟩,?_⟩
-  constructor
-  · rintro rfl; exact (eqIf r hz (e.mp hz)).symm
-  · rintro rfl; exact eqIf r (e.mpr hz) hz
-private lemma bucket_cuts (X : Finset ℝ) (g : ℝ → ℕ) (m : ℕ) (mono : Monotone g)
-    (bounded : ∀ x∈X, g x < m) : ∃ V : Finset ℝ, V.card ≤ m ∧
-      ∀ x ∈ X, ∀ y ∈ X, SameCell V x y → g x = g y := by
-  classical
-  let J := X.image g
-  let fiber (j : J) := X.filter (fun x => g x=j.val)
-  have active (j : J) : (fiber j).Nonempty := by
-    obtain ⟨x,hx,e⟩ := Finset.mem_image.mp j.property
-    exact ⟨x,Finset.mem_filter.mpr ⟨hx,e⟩⟩
-  let start (j : J) := (fiber j).min' (active j)
-  let V := J.attach.image start
-  have bound : J ⊆ Finset.range m := by
-    intro v hv; obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hv
-    exact Finset.mem_range.mpr (bounded x hx)
-  have small : V.card ≤ m := calc
-    _ ≤ J.attach.card := Finset.card_image_le
-    _ = J.card := Finset.card_attach
-    _ ≤ (Finset.range m).card := Finset.card_le_card bound
-    _ = _ := Finset.card_range _
-  refine ⟨V,small,?_⟩
-  intro x hx y hy cells
-  have forbid {a b : ℝ} (hb : b ∈ X) (cuts : ∀ z ∈ V, a<z ↔ b<z) (lt : g a<g b) : False := by
-    let j : J := ⟨g b,Finset.mem_image_of_mem g hb⟩
-    have hm : start j ∈ fiber j := Finset.min'_mem _ _
-    have value : g (start j)=g b := (Finset.mem_filter.mp hm).2
-    have top : start j ≤ b := Finset.min'_le (fiber j) b (show b ∈ fiber j from Finset.mem_filter.mpr ⟨hb,rfl⟩)
-    have bottom : a<start j := by
-      by_contra! other; exact (not_lt_of_ge (value ▸ mono other)) lt
-    have included : start j ∈ V := Finset.mem_image_of_mem _ (Finset.mem_attach _ _)
-    exact (not_lt_of_ge top) ((cuts _ included).mp bottom)
-  exact le_antisymm (le_of_not_gt (forbid hx (fun z h => (cells z h).1.symm)))
-    (le_of_not_gt (forbid hy (fun z h => (cells z h).1)))
-theorem occupied_le {R : ℝ → ℝ → Prop} {K : ℕ} (pull : Pulls R K) (X : Finset ℝ)
-    (P : Finset (ℝ × ℝ)) (inside : P ⊆ X ×ˢ X) (hits : ∀ p∈P, R p.1 p.2) (k : ℕ) :
-    (occupied (P.image (ranks X)) k).card ≤ 2*(K+2)*(X.card/k+1) := by
-  classical
-  let m := X.card/k+1
-  let g (a : ℝ) := rank X a/k
-  have mono : Monotone g := fun _ _ h => Nat.div_le_div_right (rank_mono X h)
-  have bounded (x : ℝ) (hx : x∈X) : g x < m := Nat.lt_succ_of_le (Nat.div_le_div_right (rank_lt_card X hx).le)
-  obtain ⟨V,small,controls⟩ := bucket_cuts X g m mono bounded
-  choose B size pulls using pull
-  let C := V ∪ V.biUnion B
-  have cb : C.card ≤ m + m*K := calc
-    _ ≤ V.card+(V.biUnion B).card := Finset.card_union_le ..
-    _ ≤ V.card+∑ t ∈ V, (B t).card := Nat.add_le_add_left Finset.card_biUnion_le _
-    _ ≤ V.card+∑ _ ∈ V, K := Nat.add_le_add_left (Finset.sum_le_sum (fun t _ => size t)) _
-    _ ≤ _ := by simpa using Nat.add_le_add small (Nat.mul_le_mul_right K small)
-  let cells := occupied (P.image (ranks X)) k
-  have found (b : cells) : ∃ p ∈ P, block k (ranks X p) = b.val := by
-    obtain ⟨w,hw,eq⟩ := Finset.mem_image.mp b.property
-    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hw
-    exact ⟨p,hp,eq⟩
-  choose pt mem blockEq using found
-  let index (j : cells) := key C (pt j).1
-  have inj : Function.Injective index := by
-    intro i j eq
-    have h := key_controls eq
-    have si := Finset.mem_product.mp (inside (mem i))
-    have sj := Finset.mem_product.mp (inside (mem j))
-    have inX : SameCell V (pt i).1 (pt j).1 := fun t ht => h t (Finset.mem_union_left _ ht)
-    have inY : SameCell V (pt i).2 (pt j).2 := by
-      intro t ht
-      apply pulls t (hits _ (mem i)) (hits _ (mem j))
-      exact fun z hz => h z (Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨t,ht,hz⟩))
-    apply Subtype.ext
-    rw [← blockEq i,← blockEq j]
-    exact Prod.ext (controls _ si.1 _ sj.1 inX) (controls _ si.2 _ sj.2 inY)
-  have bounds : cells.attach.image index ⊆ Finset.range (C.card+1) ×ˢ (Finset.univ : Finset Bool) := by
-    intro q hq; obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hq
-    exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.card_filter_le ..)),Finset.mem_univ _⟩
-  have cm := Finset.card_le_card bounds
-  rw [Finset.card_image_of_injective _ inj,Finset.card_attach,Finset.card_product,Finset.card_range] at cm
-  change cells.card ≤ 2*(K+2)*m
-  have mpos : 1 ≤ m := Nat.le_add_left 1 _
-  simp only [Finset.card_univ,Fintype.card_bool] at cm
-  nlinarith only [cm,cb,mpos]
-theorem colored_occupied {ι : Type*} [Fintype ι] (R : ι → ℝ → ℝ → Prop) {K : ℕ}
-    (pull : ∀ i, Pulls (R i) K) (X : Finset ℝ) (P : Finset (ℝ × ℝ))
-    (inside : P ⊆ X ×ˢ X) (hits : ∀ p∈P, ∃ i, R i p.1 p.2) (k : ℕ) :
-    (occupied (P.image (ranks X)) k).card ≤ (Fintype.card ι*(2*(K+2)))*(X.card/k+1) := by
-  classical
-  let part (i : ι) := P.filter (fun p => R i p.1 p.2)
-  let boxes (i : ι) := occupied ((part i).image (ranks X)) k
-  have cover : occupied (P.image (ranks X)) k ⊆ Finset.univ.biUnion boxes := by
-    intro b hb
-    obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hb
-    obtain ⟨p,hp,rfl⟩ := Finset.mem_image.mp hw
-    obtain ⟨i,hi⟩ := hits p hp
-    apply Finset.mem_biUnion.mpr
-    exact ⟨i,Finset.mem_univ _,Finset.mem_image_of_mem _ (Finset.mem_image_of_mem _ (Finset.mem_filter.mpr ⟨hp,hi⟩ : p ∈ part i))⟩
-  have bound (i : ι) : (boxes i).card ≤ 2*(K+2)*(X.card/k+1) :=
-    occupied_le (pull i) X (part i) ((Finset.filter_subset ..).trans inside) (fun _ hp => (Finset.mem_filter.mp hp).2) k
-  calc
-    _ ≤ (Finset.univ.biUnion boxes).card := Finset.card_le_card cover
-    _ ≤ ∑ i : ι, (boxes i).card := Finset.card_biUnion_le
-    _ ≤ ∑ _ : ι, 2*(K+2)*(X.card/k+1) := Finset.sum_le_sum (fun i _ => bound i)
-    _ = _ := by simp [Nat.mul_assoc]
-end Erdos101SecantBlocks
-
-namespace Erdos101SecantPolynomials
-open Polynomial Erdos101SecantOrder Erdos101SecantCuts
-open scoped Classical
-abbrev Bi := Polynomial (Polynomial ℝ)
-def specialize (P : Bi) (x : ℝ) : ℝ[X] := P.map (evalRingHom x)
-def evalAt (x y : ℝ) : Bi →+* ℝ := (evalRingHom y).comp (mapRingHom (evalRingHom x))
-def scalar (a : ℝ) : Bi := C (C a)
-def input : Bi := C X
-def output : Bi := X
-@[simp] lemma eval_scalar (x y a : ℝ) : evalAt x y (scalar a)=a := by simp [evalAt,scalar]
-@[simp] lemma eval_input (x y : ℝ) : evalAt x y input=x := by simp [evalAt,input]
-@[simp] lemma eval_output (x y : ℝ) : evalAt x y output=y := by simp [evalAt,output]
-def Box (d : ℕ) (P : Bi) : Prop := P.natDegree ≤ d ∧ ∀ i, (P.coeff i).natDegree ≤ d
-lemma Box.mono {P : Bi} {d e : ℕ} (Pbd : Box d P) (de : d ≤ e) : Box e P :=
-  ⟨Pbd.1.trans de,fun i => (Pbd.2 i).trans de⟩
-lemma box_scalar (a : ℝ) : Box 0 (scalar a) := by
-  refine ⟨by simp [scalar],?_⟩
-  intro i; rw [scalar,coeff_C]; split <;> simp
-lemma box_input : Box 1 input := by
-  refine ⟨by simp [input],?_⟩
-  intro i; rw [input,coeff_C]; split <;> simp
-lemma box_output : Box 1 output := by
-  refine ⟨by simp [output],?_⟩
-  intro i; rw [output,coeff_X]; split <;> simp
-lemma Box.add {P Q : Bi} {d : ℕ} (h : Box d P) (k : Box d Q) : Box d (P+Q) := by
-  refine ⟨(natDegree_add_le ..).trans (max_le h.1 k.1),?_⟩
-  intro i; rw [coeff_add]; exact (natDegree_add_le ..).trans (max_le (h.2 i) (k.2 i))
-lemma Box.mul {P Q : Bi} {d e : ℕ} (h : Box d P) (k : Box e Q) : Box (d+e) (P*Q) := by
-  refine ⟨natDegree_mul_le.trans (Nat.add_le_add h.1 k.1),?_⟩
-  intro i; rw [coeff_mul]; apply Polynomial.natDegree_sum_le_of_forall_le
-  intro u _; exact natDegree_mul_le.trans (Nat.add_le_add (h.2 u.1) (k.2 u.2))
-lemma Box.pow {P : Bi} {d : ℕ} (h : Box d P) (n : ℕ) : Box (d*n) (P^n) := by
-  induction n with
-  | zero => simpa [scalar] using box_scalar 1
-  | succ n ih => simpa only [Nat.mul_succ,pow_succ] using ih.mul h
-lemma box_sum {α : Type*} (A : Finset α) {P : α → Bi} {d : ℕ} (bd : ∀ a∈A, Box d (P a)) :
-    Box d (∑ a∈A, P a) := by
-  classical
-  induction A using Finset.induction_on with
-  | empty => simpa [scalar] using (box_scalar 0).mono (Nat.zero_le d)
-  | insert a T ha ih =>
-    rw [Finset.sum_insert ha]
-    exact (bd a (Finset.mem_insert_self ..)).add (ih (fun j hj => bd j (Finset.mem_insert_of_mem hj)))
-private def outerDiff : ℕ → Bi → Bi
-  | 0, P => P
-  | i+1, P => outerDiff i P.derivative
-private lemma diff_specialize (i : ℕ) (P : Bi) (x : ℝ) : diff i (specialize P x) = specialize (outerDiff i P) x := by
-  induction i generalizing P with
-  | zero => rfl
-  | succ i ih => simpa only [diff,outerDiff,specialize,derivative_map] using ih P.derivative
-private lemma diff_bound (i : ℕ) (P : Bi) {d : ℕ} (bd : ∀ n, (P.coeff n).natDegree ≤ d) :
-    ∀ n, ((outerDiff i P).coeff n).natDegree ≤ d := by
-  induction i generalizing P with
-  | zero => exact bd
-  | succ i ih =>
-    apply ih P.derivative
-    intro n; rw [coeff_derivative]
-    have e : (n : ℝ[X])+1=C ((n : ℝ)+1) := by simp
-    rw [e]; exact (natDegree_mul_C_le ..).trans (bd _)
-private lemma horizontal (P : Bi) {d : ℕ} (bd : ∀ n, (P.coeff n).natDegree ≤ d) (t : ℝ) :
-    (P.eval (C t)).natDegree ≤ d := by
-  rw [eval_eq_sum_range]; apply Polynomial.natDegree_sum_le_of_forall_le
-  intro i _; rw [← map_pow]; exact (natDegree_mul_C_le ..).trans (bd i)
-theorem polynomial_pulls (P : Bi) {d : ℕ} (bound : Box d P) (σ : Fin (d+1) → SignType) :
-    Pulls (Branch (specialize P) d σ) ((d+1)*d) := by
-  apply branch_pulls
-  · intro x; exact natDegree_map_le.trans bound.1
-  · intro t i
-    let Q := outerDiff i.val P
-    refine ⟨Q.eval (C t),horizontal Q (diff_bound i.val _ bound.2) t,?_⟩
-    intro x; rw [diff_specialize]
-    have h := Polynomial.eval_map_apply (p := Q) (f := evalRingHom x) (C t)
-    simpa [Q,specialize] using h
-end Erdos101SecantPolynomials
-
-namespace Erdos101SecantCoordinates
-open Erdos101SecantPolynomials Polynomial
-open scoped Classical
-abbrev Point := ℝ × ℝ
-abbrev PlanePoly := MvPolynomial (Fin 2) ℝ
-def value (F : PlanePoly) (p : Point) := MvPolynomial.eval ![p.1,p.2] F
-def subst (F : PlanePoly) (d : ℕ) (A B D : Bi) : Bi :=
-  ∑ m ∈ F.support, scalar (F.coeff m)*A^(m 0)*B^(m 1)*D^(d-(m 0+m 1))
-private lemma exponent_bound {F : PlanePoly} {d : ℕ} (deg : F.totalDegree ≤ d)
-    {m : Fin 2 →₀ ℕ} (hm : m ∈ F.support) : m 0 + m 1 ≤ d := by
-  have h := (MvPolynomial.le_totalDegree hm).trans deg
-  have exp : (m.sum fun _ e => e) = m 0 + m 1 := by
-    rw [Finsupp.sum_fintype _ _ (by simp),Fin.sum_univ_two]
-  exact exp ▸ h
-private lemma expansion (F : PlanePoly) (p : Point) :
-    value F p = ∑ m ∈ F.support, F.coeff m*p.1^(m 0)*p.2^(m 1) := by
-  change MvPolynomial.eval ![p.1,p.2] F = _
-  conv_lhs => rw [F.as_sum]
-  rw [map_sum]
-  apply Finset.sum_congr rfl
-  intro m _
-  rw [MvPolynomial.eval_monomial,Finsupp.prod_fintype _ _ (by simp),Fin.prod_univ_two]
-  simp [mul_assoc]
-lemma subst_box {F : PlanePoly} {d e : ℕ} (deg : F.totalDegree ≤ d) {A B D : Bi}
-    (ha : Box e A) (hb : Box e B) (hd : Box e D) : Box (e*d) (subst F d A B D) := by
-  apply box_sum
-  intro m hm
-  have total := exponent_bound deg hm
-  have ex : m 0 + m 1 + (d-(m 0+m 1)) = d := by omega
-  have sum : 0+e*(m 0)+e*(m 1)+e*(d-(m 0+m 1)) = e*d := by
-    rw [zero_add,← Nat.mul_add,← Nat.mul_add,ex]
-  rw [← sum]
-  exact (((box_scalar _).mul (ha.pow _)).mul (hb.pow _)).mul (hd.pow _)
-lemma subst_value {F : PlanePoly} {d : ℕ} (deg : F.totalDegree ≤ d) (x y u : ℝ) (p : Point)
-    (A B D : Bi) (ha : evalAt x y A=u*p.1) (hb : evalAt x y B=u*p.2) (hd : evalAt x y D=u) :
-    evalAt x y (subst F d A B D) = u^d*value F p := by
-  rw [subst,map_sum,expansion,Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro m hm
-  have total := exponent_bound deg hm
-  have powers : u^(m 0)*u^(m 1)*u^(d-(m 0+m 1))=u^d := by
-    rw [← pow_add,← pow_add]; congr 1; omega
-  simp only [map_mul,map_pow,eval_scalar,ha,hb,hd,mul_pow]
-  linear_combination (F.coeff m*p.1^(m 0)*p.2^(m 1))*powers
-end Erdos101SecantCoordinates
 
 namespace Erdos101SecantComponents
 open EuclideanGeometry MvPolynomial
@@ -3453,6 +3038,62 @@ lemma mem_hits {P Q : Finset V} {g : Homot V} {x : V} :
     x ∈ hits P Q g ↔ x ∈ P ∧ g.atPoint x ∈ Q := mem_filter
 end OrchardRoots.Homot
 
+section
+open Finset EuclideanGeometry
+open scoped Classical
+namespace OrchardTriple.Homogeneous
+open OrchardRoots
+abbrev V := ℝ × (ℝ × ℝ)
+def point (x : V) : (ℝ × ℝ) := x.1⁻¹ • x.2
+def represent (w : ℝ) (p : (ℝ × ℝ)) : V := (w,w • p)
+section
+variable {a b c d : V} {s t : ℝ} {P : Finset (ℝ × ℝ)} {X : Finset V} {k : ℕ}
+theorem point_rep (hs : s ≠ 0) (p : (ℝ × ℝ)) : point (represent s p) = p := by
+  simp [point,represent,smul_smul,hs]
+theorem point_mem (ha : a.1 ≠ 0) (hb : b.1 ≠ 0) (hc : c.1 ≠ 0)
+    (he : c = s • a + t • b) : point c ∈ line[ℝ,point a,point b] := by
+  have he₁ : c.1 = s*a.1 + t*b.1 := by rw [he]; rfl
+  have he₂ : c.2 = s • a.2 + t • b.2 := by rw [he]; rfl
+  refine mem_affineSpan_pair_iff_exists_lineMap_eq.mpr ⟨t*b.1/c.1,?_⟩
+  have h₁ : (1-t*b.1/c.1)*a.1⁻¹ = c.1⁻¹*s := by field_simp; linarith
+  have h₂ : (t*b.1/c.1)*b.1⁻¹ = c.1⁻¹*t := by field_simp
+  rw [AffineMap.lineMap_apply_module,point,point,point,he₂,smul_add]
+  simp only [smul_smul,h₁,h₂]
+structure Represents (P : Finset (ℝ × ℝ)) (X : Finset V) : Prop where
+  regular : ∀ x ∈ X, x.1 ≠ 0
+  hit : ∀ x ∈ X, point x ∈ P
+  inj : Set.InjOn point ↑X
+theorem Represents.lift (h : Represents P X) (hk : 0 < k) (cap : Capped P k) :
+    Capped X k := by
+  intro T ht p v hl
+  rcases le_or_gt T.card 1 with hm | hm
+  · omega
+  obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp hm
+  have inj := h.inj.mono (show (↑T : Set V) ⊆ ↑X from ht)
+  rw [← card_image_of_injOn inj]
+  refine cap (T.image point) (image_subset_iff.mpr
+    (fun _ hx => h.hit _ (ht hx))) (point i) (point j-point i) ?_
+  intro x mem
+  obtain ⟨l,hx,rfl⟩ := mem_image.mp mem
+  obtain ⟨a,ha⟩ := hl i hi
+  obtain ⟨b,hb⟩ := hl j hj
+  obtain ⟨c,hc⟩ := hl l hx
+  have ne : b ≠ a := fun e => hij (by rw [ha,hb,e])
+  let r := (c-a)/(b-a)
+  have hr : r*(b-a) = c-a := div_mul_cancel₀ _ (sub_ne_zero.mpr ne)
+  have he : l = (1-r) • i + r • j := by
+    rw [ha,hb,hc,show c = (1-r)*a+r*b by linarith]
+    module
+  have pm := point_mem (h.regular _ (ht hi)) (h.regular _ (ht hj)) (h.regular _ (ht hx)) he
+  obtain ⟨u,hu⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp pm
+  exact ⟨u,by rw [←hu,AffineMap.lineMap_apply,vsub_eq_sub,vadd_eq_add,add_comm]⟩
+theorem rep_smul (t : ℝ) (s : ℝ) (p : (ℝ × ℝ)) :
+    t • represent s p = represent (t*s) p := by
+  simp [represent,Prod.smul_mk,smul_smul]
+end
+end OrchardTriple.Homogeneous
+end
+
 namespace OrchardRoots.Spatial
 section
 open Finset Homot
@@ -3464,31 +3105,13 @@ def cut (Q : Finset Plane) (a b c : ℝ) :=
 lemma line_parameter {a b c : ℝ} (ab : a ≠ 0 ∨ b ≠ 0) {z w x : Plane} (zw : z ≠ w)
     (hz : a*z.1+b*z.2=c) (hw : a*w.1+b*w.2=c) (hx : a*x.1+b*x.2=c) :
     ∃ t : ℝ, x = z + t • (w-z) := by
-  by_cases f : w.1 = z.1
-  · have s : w.2 ≠ z.2 := fun e => zw (Prod.ext f.symm e.symm)
-    have zero : b*(w.2-z.2) = 0 := by rw [f] at hw; linarith
-    obtain rfl := (mul_eq_zero.mp zero).resolve_right (sub_ne_zero.mpr s)
-    have nz : a ≠ 0 := ab.resolve_right (not_not.mpr rfl)
-    have e : x.1 = z.1 := mul_left_cancel₀ nz (by linarith)
-    refine ⟨(x.2-z.2)/(w.2-z.2),Prod.ext ?_ ?_⟩
-    · simp [e,f]
-    · change x.2 = z.2 + (x.2-z.2)/(w.2-z.2)*(w.2-z.2)
-      rw [div_mul_cancel₀ _ (sub_ne_zero.mpr s)]
-      ring
-  · have nz : b ≠ 0 := by
-      intro e
-      have na : a ≠ 0 := ab.resolve_right (by simp [e])
-      apply f
-      exact mul_left_cancel₀ na (by rw [e] at hw hz; linarith)
-    refine ⟨(x.1-z.1)/(w.1-z.1),Prod.ext ?_ ?_⟩
-    · change x.1 = z.1 + (x.1-z.1)/(w.1-z.1)*(w.1-z.1)
-      rw [div_mul_cancel₀ _ (sub_ne_zero.mpr f)]
-      ring
-    · change x.2 = z.2 + (x.1-z.1)/(w.1-z.1)*(w.2-z.2)
-      have ne := sub_ne_zero.mpr f
-      field_simp
-      apply mul_left_cancel₀ nz
-      linear_combination (w.1-z.1)*hx - (x.1-z.1)*hw + (x.1-w.1)*hz
+  apply Motion.det_line zw
+  simp only [Motion.wedge,Prod.fst_sub,Prod.snd_sub]
+  rcases ab with ha|hb
+  · apply mul_left_cancel₀ ha
+    linear_combination (w.2-x.2)*hz - (z.2-x.2)*hw + (z.2-w.2)*hx
+  apply mul_left_cancel₀ hb
+  linear_combination (z.1-x.1)*hw - (w.1-x.1)*hz + (w.1-z.1)*hx
 def lift (d : Plane) : Space := (1,d)
 def dir (p r : Space) : Plane := (p.1-r.1)⁻¹ • (p.2-r.2)
 def valid (D : Finset Plane) (p r : Space) : Prop :=
@@ -4003,59 +3626,28 @@ lemma reduce_vertical (P R : Finset Space) {D : Finset Plane} {k : ℕ} (cap : C
   rw [count,count] at le
   exact ⟨E,sub,sep,le⟩
 def weighted (s : Plane → ℝ) (x : Plane) : Space := s x • lift x
+open OrchardTriple.Homogeneous
+lemma read_weight {s : Plane → ℝ} {x : Plane} (hs : s x ≠ 0) : point (weighted s x) = x := by
+  simp [point,weighted,lift,hs,smul_smul]
 lemma weighted_injective {A : Finset Plane} {s : Plane → ℝ} (ns : ∀ x ∈ A, s x ≠ 0) :
-    Set.InjOn (weighted s) (↑A) := by
-  intro x hx y _ e
-  have a : s x = s y := by simpa [weighted,lift] using congrArg Prod.fst e
-  have b : s x • x = s y • y := congrArg Prod.snd e
-  rw [← a] at b
-  have r : s x • (x-y) = 0 := by rw [smul_sub,b,sub_self]
-  exact sub_eq_zero.mp ((smul_eq_zero.mp r).resolve_left (ns x hx))
-lemma project {x y z : Plane} {s : Plane → ℝ} {t : ℝ} (ns : s z ≠ 0)
-    (e : weighted s z = weighted s x + t • (weighted s y - weighted s x)) :
-    ∃ v : ℝ, z = x + v • (y-x) := by
-  have a : s z = s x + t*(s y-s x) := by
-    simpa [weighted,lift] using congrArg Prod.fst e
-  have b : s z • z = s x • x + t • (s y • y-s x • x) := congrArg Prod.snd e
-  have w : s z • (z-x) = (t*s y) • (y-x) := by
-    rw [smul_sub,b,a]
-    module
-  refine ⟨(s z)⁻¹*(t*s y),?_⟩
-  rw [mul_smul,← w,inv_smul_smul₀ ns]
-  module
-lemma reparametrize {V : Type*} [AddCommGroup V] [Module ℝ V] {x y z p v : V}
-    (ne : x ≠ y) {s t u : ℝ} (a : x = p + s • v)
-    (b : y = p + t • v) (c : z = p + u • v) :
-    ∃ r : ℝ, z = x + r • (y-x) := by
-  have h : t-s ≠ 0 := sub_ne_zero.mpr (fun h => ne (by rw [a,b,h]))
-  refine ⟨(u-s)/(t-s),?_⟩
-  have e : y-x = (t-s) • v := by rw [a,b]; module
-  rw [e,← mul_smul,div_mul_cancel₀ _ h,a,c]
-  module
+    Set.InjOn (weighted s) (↑A) := fun x hx y hy e =>
+  (read_weight (ns x hx)).symm.trans ((congrArg point e).trans (read_weight (ns y hy)))
 theorem lift_cap {A : Finset Plane} {s : Plane → ℝ} {k : ℕ} (hk : 0 < k)
     (cap : Capped A k) (ns : ∀ x ∈ A, s x ≠ 0) :
     Capped (A.image (weighted s)) k := by
-  intro T sub p v line
-  let X := A.filter fun x => weighted s x ∈ T
-  have size : T.card ≤ X.card := by
-    apply card_le_card_of_surjOn (weighted s)
-    intro y hy
-    obtain ⟨x,hx,rfl⟩ := mem_image.mp (sub hy)
-    exact ⟨x,mem_filter.mpr ⟨hx,hy⟩,rfl⟩
-  by_cases tiny : T.card ≤ 1
-  · exact tiny.trans hk
-  obtain ⟨x,hx,y,hy,ne⟩ := one_lt_card.mp ((not_le.mp tiny).trans_le size)
-  obtain ⟨ax,tx⟩ := mem_filter.mp hx
-  obtain ⟨ay,ty⟩ := mem_filter.mp hy
-  have diff : weighted s x ≠ weighted s y := fun e => ne (weighted_injective ns ax ay e)
-  refine size.trans (cap X (filter_subset ..) x (y-x) ?_)
-  intro z hz
-  obtain ⟨az,tz⟩ := mem_filter.mp hz
-  obtain ⟨_,a⟩ := line _ tx
-  obtain ⟨_,b⟩ := line _ ty
-  obtain ⟨_,c⟩ := line _ tz
-  obtain ⟨_,e⟩ := reparametrize diff a b c
-  exact project (ns z az) e
+  apply Represents.lift _ hk cap
+  constructor
+  · intro p hp
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hp
+    simpa [weighted,lift] using ns x hx
+  · intro p hp
+    obtain ⟨x,hx,rfl⟩ := mem_image.mp hp
+    rwa [read_weight (ns x hx)]
+  intro a ha b hb eq
+  obtain ⟨x,hx,rfl⟩ := mem_image.mp ha
+  obtain ⟨y,hy,rfl⟩ := mem_image.mp hb
+  rw [read_weight (ns x hx),read_weight (ns y hy)] at eq
+  exact congrArg _ eq
 lemma weighted_edge {A : Finset Plane} {s t : Plane → ℝ} {x z y : Plane}
     (ax : x ∈ A) (az : z ∈ A) (ay : y ∈ A) (ne : x ≠ z) (sx : s x ≠ 0)
     (eq : s x • (x-y) = t z • (z-y)) :
@@ -6166,77 +5758,190 @@ theorem bezout (hf : Irreducible f) (bad : ¬ f ∣ g)
   nlinarith only [aux']
 end
 section
-open Motion Web Finset MvPolynomial Erdos101OrderedGrid Erdos101Parabola Erdos101SecantOrder Erdos101SecantCuts Erdos101SecantBlocks Erdos101SecantPolynomials
+open Motion Web Finset MvPolynomial Erdos101OrderedGrid Erdos101Parabola
+open Filter Topology
 open scoped Classical
 variable {d n : ℕ} {f : Curve} {U : Finset ℝ}
 def sectionPts (U : Finset ℝ) (f : Curve) :=
   (U ×ˢ U).filter fun p => value f p = 0
-lemma whole_column (irr : Irreducible f) {x : ℝ} (all : ∀ y, value f (x,y) = 0) :
-    ∀ p : P, value f p = 0 → p.1 = x := by
-  let g : Curve := X 0 - C x
-  have e (p : P) : value g p = p.1-x := by
-    simp [g,value,atPt]
-  have h : f ∣ g := by
-    by_contra no
-    let m := f.totalDegree*g.totalDegree
-    let b := fun i : Fin (m+1) => (x,(i.val:ℝ))
-    let S := univ.image b
-    have card : S.card = m+1 := by
-      have inj : Function.Injective b := by
-        intro i j e
-        exact Fin.ext (by exact_mod_cast (Prod.mk.inj e).2)
-      rw [card_image_of_injective _ inj,card_univ,Fintype.card_fin]
-    have a : S.card ≤ m := by
-      apply bezout irr no
-      · intro p hp
-        obtain ⟨i,_,rfl⟩ := mem_image.mp hp
-        exact all _
-      intro p hp
-      obtain ⟨i,_,rfl⟩ := mem_image.mp hp
-      rw [e]
-      exact sub_self _
-    omega
-  intro p hp
-  obtain ⟨w,hw⟩ := h
-  apply sub_eq_zero.mp
-  rw [← e,hw]
-  exact (map_mul (eval (atPt p)) _ _).trans (mul_eq_zero_of_left hp _)
-def boxCost (d : ℕ) := Fintype.card (Fin (d+1) → SignType) * (2*((d+1)*d+2)) + 1
+lemma xDer (f : Curve) (x y : ℝ) :
+    HasDerivAt (fun t => value f (t,y)) (value (pderiv 0 f) (x,y)) x := by
+  induction f using MvPolynomial.induction_on with
+  | C c => simpa [value] using hasDerivAt_const x c
+  | add p q hp hq => simpa [value] using! hp.add hq
+  | mul_X p i hp =>
+    have xi : HasDerivAt (fun t => value (X i) (t,y)) (value (pderiv 0 (X i)) (x,y)) x := by
+      fin_cases i
+      · simpa [value,atPt] using hasDerivAt_id' x
+      · simpa [value,atPt] using hasDerivAt_const x y
+    simpa only [pderiv_mul,value,map_add,map_mul] using! hp.mul xi
+
+/-- At the lowest zero away from the boundary, opposite horizontal
+    signs are impossible. They would persist a little lower. -/
+lemma wall_or_critical {a b p : P} (hp : p ∈ Set.Icc a b) (h : value f p = 0) :
+    ∃ q ∈ Set.Icc a b, value f q = 0 ∧
+      (q.1 = a.1 ∨ q.1 = b.1 ∨ q.2 = a.2 ∨
+       pderiv 0 f ≠ 0 ∧ value (pderiv 0 f) q = 0) := by
+  have hc : Continuous (value f) := (continuous_eval f).comp
+    (show Continuous atPt from continuous_pi fun i => by fin_cases i <;> simp [atPt] <;> fun_prop)
+  have hc' (x : ℝ) : Continuous fun y => value f (x,y) :=
+    hc.comp (continuous_const.prodMk continuous_id)
+  by_cases dz : pderiv 0 f = 0
+  · have eq := is_const_of_deriv_eq_zero (fun x => (xDer f x p.2).differentiableAt)
+      (fun x => by rw [(xDer f x p.2).deriv,dz]; exact map_zero _) a.1 p.1
+    exact ⟨(a.1,p.2),⟨⟨le_rfl,hp.1.2⟩,hp.1.1.trans hp.2.1,hp.2.2⟩,eq.trans h,.inl rfl⟩
+  have cp := (isCompact_Icc (a := a) (b := b)).inter_right (isClosed_eq hc (continuous_const (y := 0)))
+  obtain ⟨q,⟨hq,hz⟩,low⟩ := cp.exists_isMinOn ⟨p,hp,h⟩ continuous_snd.continuousOn
+  change value f q = 0 at hz
+  refine ⟨q,hq,hz,?_⟩
+  refine or_iff_not_imp_left.mpr fun ha => or_iff_not_imp_left.mpr fun hb =>
+    or_iff_not_imp_left.mpr fun hy => ⟨dz,?_⟩
+  have hx : Set.Icc a.1 b.1 ∈ 𝓝 q.1 :=
+    Icc_mem_nhds (lt_of_le_of_ne hq.1.1 (Ne.symm ha)) (lt_of_le_of_ne hq.2.1 hb)
+  have extr : IsLocalExtr (fun x => value f (x,q.2)) q.1 := by
+    suffices ∀ x ∈ Set.Icc a.1 b.1, value f (x,q.2) < 0 →
+        ∀ z ∈ Set.Icc a.1 b.1, value f (z,q.2) ≤ 0 by
+      by_cases m : ∀ x ∈ Set.Icc a.1 b.1, 0 ≤ value f (x,q.2)
+      · exact .inl ((eventually_mem_set.mpr hx).mono fun x h => hz.le.trans (m x h))
+      push Not at m
+      obtain ⟨x,hm,hn⟩ := m
+      exact .inr ((eventually_mem_set.mpr hx).mono fun z h => (this x hm hn z h).trans hz.ge)
+    intro x hxm hn z hzm
+    by_contra! hpos
+    have e : ∀ᶠ t in 𝓝[<] q.2, value f (x,t)<0 ∧ 0<value f (z,t) :=
+      (((hc' x).continuousAt.eventually (gt_mem_nhds hn)).and
+        ((hc' z).continuousAt.eventually (lt_mem_nhds hpos))).filter_mono nhdsWithin_le_nhds
+    obtain ⟨t,⟨l,r⟩,u,v⟩ := ((eventually_mem_set.mpr
+      (Ico_mem_nhdsLT (lt_of_le_of_ne hq.1.2 (Ne.symm hy)))).and e).exists
+    obtain ⟨w,hw,eq⟩ := (isPreconnected_Icc.intermediate_value hxm hzm
+      (show ContinuousOn (fun a => value f (a,t)) _ from
+        (hc.comp (continuous_id.prodMk continuous_const)).continuousOn)) (show 0 ∈ Set.Icc _ _ from ⟨u.le,v.le⟩)
+    exact r.not_ge (low (a := (w,t)) ⟨⟨⟨hw.1,l⟩,hw.2,r.le.trans hq.2.2⟩,eq⟩)
+  exact extr.hasDerivAt_eq_zero (xDer f q.1 q.2)
+theorem degree_pderiv (i : Fin 2) (p : Curve) :
+    (pderiv i p).totalDegree ≤ p.totalDegree - 1 := by
+  unfold totalDegree
+  apply Finset.sup_le
+  intro s hs
+  have hh : s + Finsupp.single i 1 ∈ p.support := by
+    rw [mem_support_iff,coeff_pderiv] at hs
+    exact mem_support_iff.mpr (left_ne_zero_of_mul hs)
+  have he : (s + Finsupp.single i 1).degree ≤ p.totalDegree := le_totalDegree hh
+  rw [map_add,Finsupp.degree_single] at he
+  change s.degree ≤ p.totalDegree - 1
+  omega
+lemma active_drop (i : Fin 2) {F : Curve} (h : pderiv i F ≠ 0) :
+    (pderiv i F).totalDegree < F.totalDegree := by
+  have hd := degree_pderiv i F
+  have hp : F.totalDegree ≠ 0 := by
+    intro hz
+    rw [totalDegree_eq_zero_iff_eq_C.mp hz,pderiv_C] at h
+    contradiction
+  omega
+
+/-- The order on one axis keeps a whole block interval in the block. -/
+lemma intervals (U : Finset ℝ) (r : ℝ → ℕ) (h : Monotone r) :
+    ∃ a b : ℕ → ℝ, ∀ x ∈ U, x ∈ Set.Icc (a (r x)) (b (r x)) ∧
+      ∀ t ∈ Set.Icc (a (r x)) (b (r x)), r t = r x := by
+  let T (i : ℕ) := U.filter fun t => r t = i
+  have ends (i : ℕ) (ne : (T i).Nonempty) :
+      ∃ a b, r a = i ∧ r b = i ∧ ∀ t ∈ T i, t ∈ Set.Icc a b :=
+    ⟨_,_,(mem_filter.mp ((T i).min'_mem ne)).2,(mem_filter.mp ((T i).max'_mem ne)).2,
+      fun t ht => ⟨min'_le _ t ht,le_max' _ t ht⟩⟩
+  choose! a b ha hb hi using ends
+  refine ⟨a,b,?_⟩
+  intro x hx
+  have m : x ∈ T (r x) := mem_filter.mpr ⟨hx,rfl⟩
+  have ne : (T (r x)).Nonempty := ⟨x,m⟩
+  exact ⟨hi _ ne _ m,fun t ht =>
+    le_antisymm ((h ht.2).trans_eq (hb _ ne)) ((ha _ ne).symm.trans_le (h ht.1))⟩
+
+def boxCost (d : ℕ) := d*(4+d)+2
+
 lemma box_count (irr : Irreducible f) (deg : f.totalDegree ≤ d) (U : Finset ℝ)
     (k : ℕ) : (occupied ((sectionPts U f).image (ranks U)) k).card ≤
       boxCost d * (U.card/k+1) := by
-  by_cases vert : ∃ x, ∀ y, value f (x,y) = 0
-  · obtain ⟨x,hx⟩ := vert
-    have sub : occupied ((sectionPts U f).image (ranks U)) k ⊆
-        {Erdos101Parabola.rank U x / k} ×ˢ range (U.card/k+1) := by
+  let r (x) := Erdos101Parabola.rank U x / k
+  let m := U.card/k+1
+  let R (p : P) := (r p.1,r p.2)
+  have hr (x) : r x ∈ range m :=
+    mem_range.mpr (Nat.lt_succ_of_le (Nat.div_le_div_right (card_filter_le _ _)))
+  obtain ⟨a,b,h⟩ := intervals U r (fun _ _ hz => Nat.div_le_div_right (rank_mono U hz))
+  let B := (range m).image a ∪ (range m).image b
+  let wall (t : ℝ) : Curve := (X 0-C t)*(X 1-C t)
+  let W := ∏ t ∈ B, wall t
+  have boundW : W.totalDegree ≤ 4*m := by
+    have bw (t : ℝ) : (wall t).totalDegree ≤ 1+1 :=
+      (totalDegree_mul ..).trans (Nat.add_le_add
+        ((totalDegree_sub ..).trans (by simp)) ((totalDegree_sub ..).trans (by simp)))
+    have sz : B.card ≤ m+m :=
+      (card_union_le ..).trans (Nat.add_le_add (card_image_le.trans_eq (card_range _))
+        (card_image_le.trans_eq (card_range _)))
+    refine (totalDegree_finsetProd B wall).trans ((sum_le_sum (fun t _ => bw t)).trans ?_)
+    rw [sum_const,Nat.nsmul_eq_mul]
+    omega
+  let D : Curve := if pderiv 0 f = 0 then 1 else pderiv 0 f
+  have small : D.totalDegree < f.totalDegree := by
+    unfold D
+    split
+    · rw [totalDegree_one]
+      exact Erdos101SecantComponents.irreducible_degree_pos irr
+    next hn => exact active_drop 0 hn
+  let S := occupied ((sectionPts U f).image (ranks U)) k
+  have lift (c) (hc : c ∈ S) : ∃ q, R q = c ∧ value f q = 0 ∧ value (W*D) q = 0 := by
+    obtain ⟨w,hw,rfl⟩ := mem_image.mp hc
+    obtain ⟨p,hp,rfl⟩ := mem_image.mp hw
+    obtain ⟨u,hp⟩ := mem_filter.mp hp
+    obtain ⟨ux,uy⟩ := mem_product.mp u
+    obtain ⟨hx,ex⟩ := h p.1 ux
+    obtain ⟨hy,ey⟩ := h p.2 uy
+    obtain ⟨q,hq,eq,edge⟩ := wall_or_critical (f := f)
+      (a := (a (r p.1),a (r p.2))) (b := (b (r p.1),b (r p.2)))
+      ⟨⟨hx.1,hy.1⟩,hx.2,hy.2⟩ hp
+    refine ⟨q,Prod.ext (ex _ ⟨hq.1.1,hq.2.1⟩) (ey _ ⟨hq.1.2,hq.2.2⟩),eq,?_⟩
+    rw [value,map_mul]
+    have stop (t : ℝ) (ht : t ∈ B) (e : q.1=t ∨ q.2=t) : eval (atPt q) W = 0 := by
+      unfold W
+      rw [map_prod]
+      apply prod_eq_zero ht
+      rcases e with e | e <;> simp [wall,atPt,e]
+    rcases edge with l|u|v|⟨hn,hz⟩
+    · exact mul_eq_zero_of_left (stop _ (mem_union_left _ (mem_image_of_mem _ (hr _))) (.inl l)) _
+    · exact mul_eq_zero_of_left (stop _ (mem_union_right _ (mem_image_of_mem _ (hr _))) (.inl u)) _
+    · exact mul_eq_zero_of_left (stop _ (mem_union_left _ (mem_image_of_mem _ (hr _))) (.inr v)) _
+    · rw [show D = pderiv 0 f from if_neg hn]
+      exact mul_eq_zero_of_right _ hz
+  choose! q read z stage using lift
+  by_cases hit : f ∣ W
+  · obtain ⟨t,_,dvd⟩ := (irr.prime.dvd_finsetProd_iff wall).mp hit
+    have ss : S ⊆ ({r t} ×ˢ range m) ∪ (range m ×ˢ {r t}) := by
       intro c hc
-      obtain ⟨w,hw,rfl⟩ := mem_image.mp hc
-      obtain ⟨p,hp,rfl⟩ := mem_image.mp hw
-      obtain ⟨m,e⟩ := mem_filter.mp hp
-      have a := whole_column irr hx p e
-      have b := rank_lt_card U (mem_product.mp m).2
-      refine mem_product.mpr ⟨mem_singleton.mpr ?_,mem_range.mpr
-        (Nat.lt_succ_of_le (Nat.div_le_div_right b.le))⟩
-      exact congrArg (fun z => Erdos101Parabola.rank U z / k) a
-    apply (card_le_card sub).trans
-    rw [card_product,card_singleton,card_range]
-    exact Nat.mul_le_mul_right _ (by unfold boxCost;omega)
-  let B := Erdos101SecantCoordinates.subst f d input output (scalar 1)
-  have bd : Box d B := by
-    simpa [B] using Erdos101SecantCoordinates.subst_box deg box_input box_output
-      ((box_scalar 1).mono (show 0 ≤ 1 from by decide))
-  have same (x y : ℝ) : (specialize B x).eval y = value f (x,y) := by
-    change evalAt x y B = _
-    simpa only [one_pow,one_mul,B,Erdos101SecantCoordinates.value,Motion.value,atPt] using Erdos101SecantCoordinates.subst_value deg x y 1
-      (x,y) input output (scalar 1) (by simp) (by simp) (by simp)
-  have hits : ∀ p ∈ sectionPts U f, ∃ i, Branch (specialize B) d i p.1 p.2 := by
-    intro p hp
-    refine ⟨code d _ p.2,?_,(same p.1 p.2).trans (mem_filter.mp hp).2,rfl⟩
-    intro h
-    apply vert
-    exact ⟨p.1,fun y => by rw [← same,h,Polynomial.eval_zero]⟩
-  exact (colored_occupied _ (polynomial_pulls B bd) U _ (filter_subset ..) hits k).trans
-    (Nat.mul_le_mul_right _ (Nat.le_succ _))
+      have zero := value_of_dvd dvd (z c hc)
+      rw [← read c hc]
+      simp only [wall,value,map_mul,map_sub,eval_X,eval_C,mul_eq_zero,sub_eq_zero] at zero
+      change (q c).1=t ∨ (q c).2=t at zero
+      rcases zero with l|l <;> simp [R,l,hr]
+    refine (card_le_card ss).trans ((card_union_le ..).trans ?_)
+    simp only [card_product,card_singleton,card_range,mul_one,one_mul]
+    change m+m ≤ boxCost d*m
+    rw [boxCost,add_mul]
+    omega
+  have ne : D ≠ 0 := by unfold D; split; exact one_ne_zero; assumption
+  have no : ¬ f ∣ W*D := fun h =>
+    small.not_ge (totalDegree_le_of_dvd_of_isDomain ((irr.prime.dvd_or_dvd h).resolve_left hit) ne)
+  have inj : Set.InjOn q ↑S := fun x hx y hy e =>
+    (read _ hx).symm.trans ((congrArg R e).trans (read _ hy))
+  change S.card ≤ boxCost d*m
+  rw [← card_image_of_injOn inj]
+  refine (bezout irr no ?_ ?_).trans ?_
+  · exact forall_mem_image.mpr z
+  · exact forall_mem_image.mpr stage
+  have hl : d ≤ d*m := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
+  have hd : (W*D).totalDegree ≤ (4+d)*m :=
+    (totalDegree_mul ..).trans ((Nat.add_le_add boundW (small.le.trans (deg.trans hl))).trans_eq
+      (add_mul ..).symm)
+  exact (Nat.mul_le_mul deg hd).trans (by rw [boxCost,← mul_assoc,add_mul]; omega)
+
 end
 open Motion Web Finset MvPolynomial Erdos101OrderedGrid Erdos101Parabola
 open scoped Classical
@@ -7858,28 +7563,6 @@ end
 section
 open Motion Finset MvPolynomial
 open scoped Classical
-private lemma drops {K : Type*} [Field K]
-    {F : MvPolynomial (Fin 2) K} (i : Fin 2) (h : MvPolynomial.pderiv i F ≠ 0) :
-    (MvPolynomial.pderiv i F).totalDegree < F.totalDegree := by
-  have hstep (m : Fin 2 →₀ ℕ) (hm : m ∈ (MvPolynomial.pderiv i F).support) :
-      m.sum (fun _ e => e) + 1 ≤ F.totalDegree := by
-    have hm' := MvPolynomial.mem_support_iff.mp hm
-    rw [MvPolynomial.coeff_pderiv] at hm'
-    have hmF : m + Finsupp.single i 1 ∈ F.support :=
-      MvPolynomial.mem_support_iff.mpr (fun hzero => hm' (by rw [hzero, zero_mul]))
-    have hsum : (m + Finsupp.single i 1).sum (fun _ e => e) =
-        m.sum (fun _ e => e) + 1 := by
-      rw [Finsupp.sum_add_index' (fun _ => rfl) (fun _ _ _ => rfl)]
-      simp
-    exact hsum ▸ MvPolynomial.le_totalDegree hmF
-  obtain ⟨m, hm⟩ : (MvPolynomial.pderiv i F).support.Nonempty := by simpa using h
-  have hpos := hstep m hm
-  have hd : (MvPolynomial.pderiv i F).totalDegree ≤ F.totalDegree - 1 := by
-    apply Finset.sup_le_iff.mpr
-    intro n hn
-    have hbound := hstep n hn
-    omega
-  omega
 lemma has_partial {F : Curve} {p : P} (ne : F ≠ 0) (h : value F p = 0) :
     ∃ i : Fin 2, pderiv i F ≠ 0 := by
   by_contra! no
@@ -7913,7 +7596,7 @@ theorem regularize {α : Type*} (f : α → P) (d : ℕ) {F : Curve} {S : Finset
     refine ⟨F,deg,S,Subset.rfl,by simp,?_⟩
     intro a ha
     obtain ⟨i,hi⟩ := has_partial ne (h a ha)
-    have := drops i hi
+    have := Cross.active_drop i hi
     omega
   | succ d ih =>
     let T := S.filter fun a => Regular F (f a)
@@ -7928,7 +7611,7 @@ theorem regularize {α : Type*} (f : α → P) (d : ℕ) {F : Curve} {S : Finset
     have us : U ⊆ S := filter_subset ..
     obtain ⟨a,ha⟩ := card_pos.mp (show 0 < U.card by omega)
     obtain ⟨i,hi⟩ := has_partial ne (h a (us ha))
-    have lo := drops i hi
+    have lo := Cross.active_drop i hi
     obtain ⟨G,hg,V,vs,vb,hv⟩ := ih hi (S := U) (by omega) (by
       intro b hb
       have r : (mark F (f b)).2 = 0 := by
@@ -16023,18 +15706,7 @@ theorem degree_proj [Fintype σ] {G : σ → Poly} {D : ℕ}
   apply (totalDegree_finsetSum _ _).trans
   exact Finset.sup_le fun j _ => (totalDegree_mul _ _).trans
     (by rw [totalDegree_C,zero_add]; exact hG j)
-theorem degree_pderiv (i : Fin 2) (p : Poly) :
-    (pderiv i p).totalDegree ≤ p.totalDegree - 1 := by
-  unfold totalDegree
-  apply Finset.sup_le
-  intro s hs
-  have hh : s + Finsupp.single i 1 ∈ p.support := by
-    rw [mem_support_iff,coeff_pderiv] at hs
-    exact mem_support_iff.mpr (left_ne_zero_of_mul hs)
-  have he : (s + Finsupp.single i 1).degree ≤ p.totalDegree := le_totalDegree hh
-  rw [map_add,Finsupp.degree_single] at he
-  change s.degree ≤ p.totalDegree - 1
-  omega
+open OrchardRoots.Cross (degree_pderiv)
 theorem degree_dSlope (m : ℝ) (p : Poly) :
     (dSlope m p).totalDegree ≤ p.totalDegree - 1 := by
   refine (totalDegree_add _ _).trans (max_le (degree_pderiv _ _) ?_)
@@ -16484,7 +16156,7 @@ theorem degree_part (ρ : ℝ) (i : Fin 2) (n : ℕ) (p : Poly) :
   apply max_le
   · rw [C_mul']
     refine (totalDegree_smul_le _ _).trans ((totalDegree_mul _ _).trans ?_)
-    have hd := degree_pderiv i (shell ρ)
+    have hd := OrchardRoots.Cross.degree_pderiv i (shell ρ)
     have hs := degree_shell ρ
     omega
   · by_cases hz : p.totalDegree = 0
@@ -16493,7 +16165,7 @@ theorem degree_part (ρ : ℝ) (i : Fin 2) (n : ℕ) (p : Poly) :
       rw [he,mul_zero,totalDegree_zero]
       exact Nat.zero_le _
     · apply (totalDegree_mul _ _).trans
-      have hd := degree_pderiv i p
+      have hd := OrchardRoots.Cross.degree_pderiv i p
       have hs := degree_shell ρ
       omega
 theorem degree_step (ρ m : ℝ) (n : ℕ) (p : Poly) :
@@ -26097,54 +25769,10 @@ open scoped Classical Pointwise
 
 namespace OrchardTriple.Homogeneous
 open OrchardRoots
-abbrev V := ℝ × (ℝ × ℝ)
-def point (x : V) : (ℝ × ℝ) := x.1⁻¹ • x.2
-def represent (w : ℝ) (p : (ℝ × ℝ)) : V := (w,w • p)
-section
-variable {a b c d : V} {s t : ℝ} {P : Finset (ℝ × ℝ)} {X : Finset V} {k : ℕ}
-theorem point_rep (hs : s ≠ 0) (p : (ℝ × ℝ)) : point (represent s p) = p := by
-  simp [point,represent,smul_smul,hs]
-theorem point_mem (ha : a.1 ≠ 0) (hb : b.1 ≠ 0) (hc : c.1 ≠ 0)
-    (he : c = s • a + t • b) : point c ∈ line[ℝ,point a,point b] := by
-  have he₁ : c.1 = s*a.1 + t*b.1 := by rw [he]; rfl
-  have he₂ : c.2 = s • a.2 + t • b.2 := by rw [he]; rfl
-  refine mem_affineSpan_pair_iff_exists_lineMap_eq.mpr ⟨t*b.1/c.1,?_⟩
-  have h₁ : (1-t*b.1/c.1)*a.1⁻¹ = c.1⁻¹*s := by field_simp; linarith
-  have h₂ : (t*b.1/c.1)*b.1⁻¹ = c.1⁻¹*t := by field_simp
-  rw [AffineMap.lineMap_apply_module,point,point,point,he₂,smul_add]
-  simp only [smul_smul,h₁,h₂]
-structure Represents (P : Finset (ℝ × ℝ)) (X : Finset V) : Prop where
-  regular : ∀ x ∈ X, x.1 ≠ 0
-  hit : ∀ x ∈ X, point x ∈ P
-  inj : Set.InjOn point ↑X
-theorem Represents.capped (h : Represents P X) (hk : Green69.AtMostOnLine k P) :
-    Capped X (k+1) := by
-  intro T ht p v hl
-  rcases le_or_gt T.card 1 with hm | hm
-  · omega
-  obtain ⟨i,hi,j,hj,hij⟩ := one_lt_card.mp hm
-  have inj := h.inj.mono (show (↑T : Set V) ⊆ ↑X from ht)
-  rw [← card_image_of_injOn inj]
-  refine (Motion.capped_of_green hk (T.image point) (image_subset_iff.mpr
-    (fun _ hx => h.hit _ (ht hx))) (point i) (point j-point i) ?_).trans (Nat.le_succ _)
-  intro x mem
-  obtain ⟨l,hx,rfl⟩ := mem_image.mp mem
-  obtain ⟨a,ha⟩ := hl i hi
-  obtain ⟨b,hb⟩ := hl j hj
-  obtain ⟨c,hc⟩ := hl l hx
-  have ne : b ≠ a := fun e => hij (by rw [ha,hb,e])
-  let r := (c-a)/(b-a)
-  have hr : r*(b-a) = c-a := div_mul_cancel₀ _ (sub_ne_zero.mpr ne)
-  have he : l = (1-r) • i + r • j := by
-    rw [ha,hb,hc,show c = (1-r)*a+r*b by linarith]
-    module
-  have pm := point_mem (h.regular _ (ht hi)) (h.regular _ (ht hj)) (h.regular _ (ht hx)) he
-  obtain ⟨u,hu⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.mp pm
-  exact ⟨u,by rw [←hu,AffineMap.lineMap_apply,vsub_eq_sub,vadd_eq_add,add_comm]⟩
-theorem rep_smul (t : ℝ) (s : ℝ) (p : (ℝ × ℝ)) :
-    t • represent s p = represent (t*s) p := by
-  simp [represent,Prod.smul_mk,smul_smul]
-end
+theorem Represents.capped {P : Finset (ℝ × ℝ)} {X : Finset V} {k : ℕ}
+    (h : Represents P X) (hk : Green69.AtMostOnLine k P) : Capped X (k+1) :=
+  h.lift (Nat.succ_pos _) fun T ht p u e =>
+    Nat.le_succ_of_le (Motion.capped_of_green hk T ht p u e)
 variable {ι : Type*} {x y z : ι → V} {E : Finset ι} {t u : ℝ} {k n : ℕ} {δ : ℝ}
 def compatible (x y z : ι → V) (e : ι) (q : ℝ × ℝ) :=
   q.1 ≠ 0 ∧ x e + q.1 • y e = q.2 • z e
@@ -27110,119 +26738,12 @@ theorem secants (F : Type) [NormedAddCommGroup F] [NormedSpace ℝ F] [ProperSpa
 end OrchardRoots.Net
 end
 
-namespace OrchardRoots.Spatial.Shadow
-open Finset
-open scoped Classical
-theorem difference {x y z : Plane} {a b c s t u v : ℝ}
-    (hs : s ≠ 0) (ht : t ≠ 0)
-    (h₀ : c = u*a+v*b)
-    (h₁ : c • z = u • a • x + v • b • y)
-    (h₂ : t = u*s) :
-    (a / s) • (x-y) = (c / t) • (z-y) := by
-  have hh : c • (z-y) = (u*a) • (x-y) := by
-    rw [smul_sub,h₁,← mul_smul,← mul_smul,h₀,add_smul]
-    module
-  rw [div_eq_inv_mul,div_eq_inv_mul,mul_smul,mul_smul,hh,← mul_smul,← mul_smul]
-  congr 1
-  field_simp
-  rw [h₂]
-  ring
-section
-variable {I L : Type*} {k C n : ℕ}
-def factor (p : L → Plane) (w f : L → ℝ) (x : Plane) : ℝ :=
-  if h : ∃ i, p i = x ∧ f i ≠ 0 then w h.choose / f h.choose else 1
-theorem factor_ne {p : L → Plane} {w f : L → ℝ} (hw : ∀ i, w i ≠ 0) (x : Plane) :
-    factor p w f x ≠ 0 := by
-  unfold factor
-  split
-  · rename_i h
-    exact div_ne_zero (hw _) h.choose_spec.2
-  exact one_ne_zero
-theorem factor_apply {p : L → Plane} {w f : L → ℝ} {l : L}
-    (hp : Function.Injective p) (hf : f l ≠ 0) :
-    factor p w f (p l) = w l / f l := by
-  let h : ∃ i, p i = p l ∧ f i ≠ 0 := ⟨l,rfl,hf⟩
-  rw [factor,dif_pos h,hp h.choose_spec.1]
-theorem few {T : Finset I} {A : Finset Plane} {x y z : I → L}
-    {p : L → Plane} {w f : L → ℝ}
-    (hk : 0 < k) (hC : 0 < C) (hn : Speed.limit k C ≤ n)
-    (ha : A.card ≤ n) (hc : Capped A k)
-    (hp : Function.Injective p) (hA : ∀ i, p i ∈ A) (hw : ∀ i, w i ≠ 0)
-    (hi : Set.InjOn (fun e => (x e,z e)) ↑T)
-    (h : ∀ e ∈ T, x e ≠ z e ∧ f (x e) ≠ 0 ∧ f (z e) ≠ 0 ∧ f (y e) = 0 ∧
-      ∃ u v : ℝ, w (z e) = u*w (x e)+v*w (y e) ∧
-        w (z e) • p (z e) = u • w (x e) • p (x e) + v • w (y e) • p (y e) ∧
-        f (z e) = u*f (x e) + v*f (y e)) :
-    C*T.card < n^2 := by
-  let g := factor p w f
-  have nz : ∀ x ∈ A, g x ≠ 0 := fun _ _ => factor_ne hw _
-  apply lt_of_le_of_lt _ (Speed.triples k C hk hC n hn A ha hc g g nz nz)
-  apply Nat.mul_le_mul_left
-  apply card_le_card_of_injOn (fun e => (p (x e),p (z e)))
-  · intro e he
-    obtain ⟨ne,hx,hz,hy,u,v,h₀,h₁,h₂⟩ := h e he
-    rw [hy,mul_zero,add_zero] at h₂
-    refine mem_filter.mpr ⟨mem_product.mpr ⟨hA _,hA _⟩,hp.ne ne,p (y e),hA _,?_⟩
-    change factor p w f (p (x e)) • _ = factor p w f (p (z e)) • _
-    rw [factor_apply hp hx,factor_apply hp hz]
-    exact difference hx hz h₀ h₁ h₂
-  intro i h₁ j h₂ he
-  obtain ⟨ha,hb⟩ := Prod.mk.inj he
-  exact hi h₁ h₂ (Prod.ext (hp ha) (hp hb))
-end
-theorem recenter {V : Type*} [AddCommGroup V] [Module ℝ V] {J : Type*}
-    {s : J → ℝ} {p : J → V} {x y : V}
-    (h : ∀ r, p r = (1-s r) • x + s r • y)
-    (a b c : J) (hne : s a ≠ s b) :
-    p c = (1-(s c-s a)/(s b-s a)) • p a + ((s c-s a)/(s b-s a)) • p b := by
-  let t := (s c-s a)/(s b-s a)
-  have e : t * (s b-s a) = s c-s a := div_mul_cancel₀ _ (sub_ne_zero.mpr hne.symm)
-  have h₁ : (1-t)*(1-s a)+t*(1-s b) = 1-s c := by linarith
-  have h₂ : (1-t)*s a+t*s b = s c := by linarith
-  change p c = (1-t) • p a + t • p b
-  rw [h c,h a,h b,smul_add,smul_add,← mul_smul,← mul_smul,← mul_smul,← mul_smul]
-  rw [add_add_add_comm,← add_smul,← add_smul,h₁,h₂]
-variable {I L J : Type*} {k C n : ℕ}
-theorem exceptional {A : Finset Plane} {p : L → Plane} {w f : L → ℝ}
-    {T : Finset I} {r : I → J → L} {s : I → J → ℝ}
-    {a b c d e : J}
-    (hk : 0 < k) (hC : 0 < C) (hn : Speed.limit k C ≤ n)
-    (ha : A.card ≤ n) (hc : Capped A k) (hp : Function.Injective p)
-    (hA : ∀ i, p i ∈ A) (hw : ∀ i, w i ≠ 0)
-    (hi : Set.InjOn (fun i => (r i a,r i c)) ↑T)
-    (hab : a ≠ b) (hac : a ≠ c) (hcb : c ≠ b)
-    (hs : ∀ i ∈ T, Function.Injective (s i))
-    (hr : ∀ i ∈ T, Function.Injective (r i))
-    (h₁ : ∀ i ∈ T, ∀ j, w (r i j) = (1-s i j)*w (r i d) + s i j*w (r i e))
-    (h₂ : ∀ i ∈ T, ∀ j, w (r i j) • p (r i j) =
-      (1-s i j) • w (r i d) • p (r i d) + s i j • w (r i e) • p (r i e))
-    (h₃ : ∀ i ∈ T, ∀ j, f (r i j) = (1-s i j)*f (r i d) + s i j*f (r i e))
-    (h₄ : ∀ i ∈ T, ∀ j, f (r i j) = 0 ↔ j = b) :
-    C*T.card < n^2 := by
-  apply few (f := f) (x := fun i => r i a) (y := fun i => r i b)
-    (z := fun i => r i c) hk hC hn ha hc hp hA hw hi
-  intro i h
-  have hn' := (hs i h).ne hab
-  let t := (s i c-s i a)/(s i b-s i a)
-  refine ⟨(hr i h).ne hac,mt (h₄ i h a).mp hab,mt (h₄ i h c).mp hcb,
-    (h₄ i h b).mpr rfl,1-t,t,?_,?_,?_⟩
-  · exact recenter (s := s i) (p := w ∘ r i)
-      (x := w (r i d)) (y := w (r i e)) (h₁ i h) a b c hn'
-  · exact recenter (s := s i) (p := fun j => w (r i j) • p (r i j))
-      (x := w (r i d) • p (r i d)) (y := w (r i e) • p (r i e)) (h₂ i h) a b c hn'
-  exact recenter (s := s i) (p := f ∘ r i)
-    (x := f (r i d)) (y := f (r i e)) (h₃ i h) a b c hn'
-end OrchardRoots.Spatial.Shadow
 open Finset EuclideanGeometry Filter
 open scoped Classical
 
 namespace OrchardTriple.FiniteRank.Infinity
 open OrchardTriple.Homogeneous OrchardRoots.Spatial
-theorem sides (b : Fin 3) : ∃ a c : Fin 3, a ≠ b ∧ a ≠ c ∧ c ≠ b := by
-  fin_cases b
-  · exact ⟨1,2,by decide⟩
-  · exact ⟨0,2,by decide⟩
-  · exact ⟨0,1,by decide⟩
+theorem sides : ∀ b : Fin 3, ∃ a c : Fin 3, a ≠ b ∧ a ≠ c ∧ c ≠ b := by decide
 theorem one_role (k : ℕ) {δ : ℝ} (hd : 0 < δ) :
     ∀ᶠ n : ℕ in atTop, ∀ {Site Label : Type*} [Fintype Label] (E : Finset Site)
       (A : Site → Fin 3 → Label) (m : Label → ℝ) (R : Label → V)
@@ -27245,29 +26766,55 @@ theorem one_role (k : ℕ) {δ : ℝ} (hd : 0 < δ) :
   have px : X.card ≤ n := card_image_le.trans (by rwa [card_univ])
   have inj : Function.Injective f := hR.faithful
   have label (l) : f l ∈ X := mem_image_of_mem _ (mem_univ _)
-  have t (e : Site) (_ : e ∈ E) : Function.Injective (weight A m e) := by
-    intro i j h
-    have ne := sub_ne_zero.mpr ((ht e).ne (by decide : (1 : Fin 3) ≠ 0))
-    exact ht e (sub_left_inj.mp ((div_left_inj' ne).mp h))
-  have eq (l) : (R l).1 • f l = (R l).2 := smul_inv_smul₀ (hR.regular l) _
+  let scale l := if y l = 0 then 1 else (R l).1 / y l
+  let g := Function.extend f scale 1
+  have eg l : g (f l) = scale l := inj.extend_apply ..
+  have ng : ∀ t ∈ X, g t ≠ 0 := by
+    intro t ht
+    obtain ⟨i,_,rfl⟩ := mem_image.mp ht
+    rw [eg]
+    unfold scale
+    split
+    · exact one_ne_zero
+    next hi => exact div_ne_zero (hR.regular _) hi
   have few : C*E.card < n^2 := by
-    refine Shadow.exceptional (A := X) (p := f) (r := A) (s := weight A m)
-      (a := a) (b := w) (c := b) (d := 0) (e := 1) (f := y)
-      (Nat.succ_pos _) cp hn px cap inj label hR.regular
-      (hR.pairs a b hb).injOn ha hb hw t (fun i _ => (ht i).of_comp) ?_ ?_ ?_ ?_
-    · intro i _ j
-      exact congrArg Prod.fst (hR.linear i j)
-    · intro i _ j
-      rw [eq,eq,eq]
-      exact congrArg Prod.snd (hR.linear i j)
-    · intro i _ j
-      rw [weight_eq ht hy i j]
-      ring
-    intro i hi j
-    constructor
-    · exact fun e => Classical.byContradiction fun h => (he i hi).2 j h e
-    rintro rfl
-    exact (he i hi).1
+    apply lt_of_le_of_lt _ (Speed.triples (k+1) C (Nat.succ_pos _) cp n hn X px cap g g ng ng)
+    apply Nat.mul_le_mul_left
+    apply card_le_card_of_injOn (fun e => (f (A e a),f (A e b)))
+    · intro e h
+      have lo := (he e h).2 a ha
+      have hi := (he e h).2 b hw
+      have eq := (he e h).1
+      refine mem_filter.mpr ⟨mem_product.mpr ⟨label _,label _⟩,inj.ne ((ht e).of_comp.ne hb),
+        f (A e w),label _,?_⟩
+      change g (f (A e a)) • _ = g (f (A e b)) • _
+      rw [eg,eg,show scale (A e a) = _ from if_neg lo,show scale (A e b) = _ from if_neg hi]
+      let z (j : Fin 3) := R (A e j)
+      let s (j : Fin 3) := y (A e j)
+      have join : s b • z a - s a • z b = (s b - s a) • z w := by
+        calc
+          _ = s b • z a - s a • z b - s w • (z a - z b) := by
+            rw [show s w = 0 from eq,zero_smul,sub_zero]
+          _ = _ := by
+            simp only [s,z,hR.linear e a,hR.linear e b,hR.linear e w,
+              weight_eq ht hy e a,weight_eq ht hy e b,weight_eq ht hy e w]
+            module
+      have r : s b * (z a).1 - s a * (z b).1 = (s b-s a)*(z w).1 := congrArg Prod.fst join
+      have t : s b • (z a).2 - s a • (z b).2 = (s b-s a) • (z w).2 := congrArg Prod.snd join
+      have proj (j) : (z j).1 • f (A e j) = (z j).2 := smul_inv_smul₀ (hR.regular _) _
+      rw [←proj a,←proj b,←proj w] at t
+      change ((z a).1 / s a) • _ = ((z b).1 / s b) • _
+      rw [← smul_right_inj (mul_ne_zero lo hi)]
+      change (s a*s b) • _ = (s a*s b) • _
+      rw [smul_smul,smul_smul]
+      have cancel i j (hn : s i ≠ 0) : s i*s j*((z i).1/s i) = s j*(z i).1 := by field_simp
+      simp only [smul_smul] at t
+      rw [←r,sub_smul] at t
+      rw [cancel a b lo,mul_comm (s a) (s b),cancel b a hi,smul_sub,smul_sub,sub_eq_sub_iff_add_eq_add]
+      rw [sub_eq_sub_iff_add_eq_add] at t
+      exact t.trans (add_comm ..)
+    intro i _ j _ e
+    exact hR.pairs a b hb (Prod.ext (inj (congrArg Prod.fst e)) (inj (congrArg Prod.snd e)))
   apply lt_of_mul_lt_mul_left _ c.le
   have g : (C:ℝ)*E.card < (n:ℝ)^2 := by exact_mod_cast few
   rw [←mul_assoc]
@@ -28637,6 +28184,7 @@ theorem Escapes.sparse (hs : Escapes S) (hr : S.Real k) : SecantSparse S := by
     (wgt.trans (Nat.mul_le_mul_left _ ct)))
 end OrchardTriple.FiniteRank
 end
+
 /- 12. Localization and moving finite tables -/
 noncomputable section
 section
@@ -33424,21 +32972,9 @@ lemma line_preserved (ha : wt f a ≠ 0) (hb : wt f b ≠ 0) (hu : wt f u ≠ 0)
     · change (1:ℝ) = (1-t)*1+t*1
       ring
     change u = (1-t) • a + t • b
-    rw [←ht,AffineMap.lineMap_apply,vsub_eq_sub,vadd_eq_add]
-    module
-  have e := congrArg f eq
-  rw [map_add,map_smul,map_smul,scale ha,scale hb,scale hu,smul_smul,smul_smul] at e
-  let x := (1-t)*wt f a
-  let y := t*wt f b
-  have sum : wt f u = x+y := by
-    have hh : wt f u * 1 = x*1+y*1 := congrArg Prod.fst e
-    simpa only [mul_one] using hh
-  have z : wt f u • pt f u = x • pt f a + y • pt f b := congrArg Prod.snd e
-  have zz : pt f u = pt f a + (y / wt f u) • (pt f b-pt f a) := by
-    rw [←smul_right_inj hu,smul_add,smul_smul,mul_div_cancel₀ _ hu,z]
-    rw [sum,add_smul,smul_sub]
-    abel
-  exact zz.symm ▸ OrchardRoots.Motion.affine_mem _ _ _
+    rw [←ht,AffineMap.lineMap_apply_module]
+  exact Homogeneous.point_mem (a := f (1,a)) (b := f (1,b)) (c := f (1,u))
+    (s := 1-t) (t := t) ha hb hu (by rw [eq,map_add,map_smul,map_smul])
 theorem line_iff (ha : wt f a ≠ 0) (hb : wt f b ≠ 0) (hu : wt f u ≠ 0) :
     pt f u ∈ line[ℝ,pt f a,pt f b] ↔ u ∈ line[ℝ,a,b] := by
   refine ⟨fun h => ?_,line_preserved ha hb hu⟩
