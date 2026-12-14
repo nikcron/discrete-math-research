@@ -10,6 +10,8 @@ How many points of a real planar set must lie on one cubic if a positive fractio
 
 | Start here | What is established |
 | --- | --- |
+| [Seventeen exceptional fractions](green69/Seventeen.pdf) | A proposed classification of the rational fractions where rounding fails infinitely often, at every fixed line cap of at least six. Lean checks the [arithmetic](green69/RationalScreen.lean) and [nine-point calculation](green69/PencilNine.lean). |
+| [Sharp bounds for mixed triples](green69/Sharp-mixing.pdf) | Written sharp coefficients of 87 for ordered triples and 36 for additional rich ordered pairs, in units of the common divisor. Includes an [elementary torsion test in Lean](green69/TorsionChords.lean). |
 | [Several cubics](green69/Several-cubics.pdf) | The sharp leading guarantees for up to a fixed number of cubics. The simultaneous lower bounds are proved in [Lean](green69/CompleteProfile.lean) using the qualitative proof. The matching examples are written arguments. |
 | [An infinite exception](green69/Six-lines.pdf) | [Lean proof](green69/SixLines.lean) of an infinite family at density 5/8 for which the simple proposed integer formula fails at line cap six. |
 | [69 points](green69/Sixty-nine.pdf) | [Lean proof](green69/SixtyNine.lean) of a real configuration with no four collinear, 3,210 rich ordered pairs and largest cubic size exactly 54. |
@@ -18,7 +20,7 @@ How many points of a real planar set must lie on one cubic if a positive fractio
 | [Rational coordinates of two Abelian integrals](green69/Meromorphic-primitives.pdf) | A sharper written estimate of order $\log^2(2N)\log\log(3N)$ for shifted rational pairs with denominators at most $N$. The bound applies to grids on real cubic groups and also to more general integrals. |
 | [Counting grids on real cubic groups](green69/Circle-grids.pdf) | A written bound for two real grids using Wronskians. It removes the uniform Mordell–Lang preprint from the lower-limit proof at cap three. A separate counting argument covers products. |
 | [Local counts at all scales](green69/Trace-scales.pdf) | [Lean proof](green69/MaximalTraces.lean) of a square-root threshold for local cubic traces. The extension to exponents above $14/37$ is a written proof. |
-| [One change of order](green69/Crossing-orders.pdf) | [Two](green69/CrossingOrders.lean) [finite proofs](green69/ChordSweep.lean) in Lean give orders along auxiliary chords. The resulting simpler argument for stationary arrangements is written mathematics. |
+| [One change of order](green69/Crossing-orders.pdf) | Lean checks the [direction criterion](green69/CrossingOrders.lean) and the [comparison rule](green69/ChordSweep.lean) for auxiliary chords. The resulting simpler argument for stationary arrangements is written mathematics. |
 | [Alternative argument](green69/Green-69.pdf) | A proposed four-part treatment following [Nempnett Thrubwell](https://hexagonmath.org/pdf/2612.01655v1). Parts of its finite reasoning are formalized. Its limiting argument is written mathematics. |
 
 The [full Green 69 guide](green69/README.md) includes the hypotheses for each result, many earlier special cases and a [Wiki contribution index](green69/Layers-wiki.md). Those earlier papers describe the scope of their own arguments.

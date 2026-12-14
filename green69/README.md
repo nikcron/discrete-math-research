@@ -12,6 +12,20 @@ The later sections document the progression of the work. The early notes prove s
 
 The [revised qualitative proof](GreenCandidate.lean) is based on [@CongressionalInsights’ proof in PR 286368](https://github.com/lefttosolve2/open-math-agents/pull/286368). Start with [the revision guide](Revision.md) and [the verification instructions](../verification/README.md). The common verifier builds every result from the released sources. The topic-specific logs are historical records. The project size check is separate from Lean's kernel checks.
 
+### Seventeen exceptional fractions
+
+[Seventeen exceptional fractions](Seventeen.pdf) gives a **written classification** for the rich ordered pair condition. Put $x=p/(p+q)$ with coprime integers $p>q>0$ and take density $x^2+(1-x)^2$. Write $D=3/2-6q/(p-q)$. At every fixed line cap $k\ge6$, the lower bound $m_k(n)\ge\lceil xn+D\rceil$ fails at infinitely many sizes exactly when $q=1$ and
+
+$$p\in\{3,4,5,6,7,8,10,12,13,14,15,16,17,18,19,20,22\}.$$
+
+For the other rational fractions equality holds for all sufficiently large $n$. The condition selecting triples can have different exceptions. For that condition the same note proves eventual equality if $k\ge4$ and either $q\ge6$ or $p+q\ge84$.
+
+[Sharp bounds for mixed triples](Sharp-mixing.pdf) is the counting input. For two closed cosets of orders $a,b$ on distinct smooth or acnodal cubics, write $g=\gcd(a,b)$. At a fixed line cap, allowing deletions and a bounded number of extra marks, there are at most $87g+O(1)$ ordered collinear triples internal to neither part and at most $36g+O(1)$ rich ordered pairs which are rich in neither part. The same examples attain both coefficients, already with no seven collinear. Bounded remainders use the uniform torsion cover of Han, Luo and Yu. The alternative with polylogarithmic remainders suffices for the classification.
+
+* [MixedRoots.lean](MixedRoots.lean) and [TorsionChords.lean](TorsionChords.lean) prove a divisibility test for roots of unity and the conic of mixed chords on a pair of nodal cubics. [MixingCounts.lean](MixingCounts.lean) gives finite counting implications including the bounds from the geometric alternatives.
+* [RationalScreen.lean](RationalScreen.lean) proves the necessary list from the specified integer inequalities. It checks all numerical margins for the examples. [PencilNine.lean](PencilNine.lean) checks the smooth rational pair used for the last two examples, including its 729 chord and tangent cases. [HessePencil.lean](HessePencil.lean) verifies scalar identities for a separate varying family. See the [six-module replay](../verification/mixing.log).
+* [Exact line enumeration](check-mixing.py) reproduces the [counts](mixing-check.log) on six configurations. [A second program](check-fractions.py) checks the [fraction table](fractions-check.log) and the common nine-point group. The passage to unbounded orders, the general geometric bounds and the resulting classification have no complete Lean proof here.
+
 ### Counting on real cubic groups
 
 [Rational coordinates of two Abelian integrals](Meromorphic-primitives.pdf) improves the two-factor bound to **$O_d(\log^2(2N)\log\log(3N))$** and allows different denominators through $N$ at each point. Both coordinates can be bounded integrals of real meromorphic differentials on the same algebraic curve if there is no polynomial relation on the arc. Two applications of Rolle’s theorem give a quadratic zero bound, and periodic derivatives in logarithmic coordinates control degenerating annuli. Sections 17–20 give a separate real derivative estimate. This is a written proof.

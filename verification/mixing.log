@@ -1,0 +1,15 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build HessePencil d815a419f54317989e8c8150d55c3bc59e854c0833d413b917464dbd9e2d5691
+Build PencilNine 8b5ad7608c8c2ed71e4e1819d41dc0bd1ef114003ce23578cf649963afb093f2
+Build MixingCounts 82f5ccdd1e6ca39550195c7a87b52281a73ebac0e715c49e578af671a3c6803f
+Build RationalScreen beceebf10c27acff512d3ba7cac7bfa20080f355cc2d8e74fe7652a413656676
+Build MixedRoots b5b5850b5e96b45a5334816bb479ccef07a7734f8e078bbdf7940beb8483aab0
+Build TorsionChords 7df4fea91ff28b1e1854a18f0aa8bb7f47573b6c54d745e895b6e359e2b9c26f
+Checked MixedRoots: 27 constants, 24 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked TorsionChords: 18 constants, 17 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked MixingCounts: 56 constants, 42 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked RationalScreen: 104 constants, 90 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PencilNine: 28 constants, 21 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked HessePencil: 13 constants, 12 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 6 result modules.

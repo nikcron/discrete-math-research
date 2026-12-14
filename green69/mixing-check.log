@@ -1,0 +1,24 @@
+g=12, n=37, lines by size {2: 195, 3: 114, 4: 9, 5: 6, 6: 1}.
+  Ordered mixed triples 762 = 87g -282.
+  Additional rich ordered pairs 324 = 36g -108.
+  Total ordered triples 1380, rich ordered pairs 942.
+g=24, n=73, lines by size {2: 939, 3: 474, 4: 21, 6: 1, 7: 6}.
+  Ordered mixed triples 2058 = 87g -30.
+  Additional rich ordered pairs 708 = 36g -156.
+  Total ordered triples 4728, rich ordered pairs 3378.
+g=36, n=109, lines by size {2: 2211, 3: 1098, 4: 21, 5: 6, 6: 13}.
+  Ordered mixed triples 2850 = 87g -282.
+  Additional rich ordered pairs 1188 = 36g -108.
+  Total ordered triples 9012, rich ordered pairs 7350.
+g=48, n=145, lines by size {2: 4107, 3: 1938, 4: 33, 6: 13, 7: 6}.
+  Ordered mixed triples 4146 = 87g -30.
+  Additional rich ordered pairs 1572 = 36g -156.
+  Total ordered triples 15240, rich ordered pairs 12666.
+g=60, n=181, lines by size {2: 6531, 3: 3042, 4: 33, 5: 6, 6: 25}.
+  Ordered mixed triples 4938 = 87g -282.
+  Additional rich ordered pairs 2052 = 36g -108.
+  Total ordered triples 22404, rich ordered pairs 19518.
+g=72, n=217, lines by size {2: 9579, 3: 4362, 4: 45, 6: 25, 7: 6}.
+  Ordered mixed triples 6234 = 87g -30.
+  Additional rich ordered pairs 2436 = 36g -156.
+  Total ordered triples 31512, rich ordered pairs 27714.

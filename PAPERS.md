@@ -56,6 +56,8 @@ The first volume combines the four papers that follow it. The approach follows [
 | [Arithmetic frames for stationary triples](green69/Arithmetic-frames.pdf) | 25 | [Typst](green69/Arithmetic-frames.typ) |
 | [How many labels lie near a record?](green69/Trace-scales.pdf) | 13 | [Typst](green69/Trace-scales.typ) |
 | [One change of order along a family of pivots](green69/Crossing-orders.pdf) | 16 | [Typst](green69/Crossing-orders.typ) |
+| [Sharp bounds for mixed triples](green69/Sharp-mixing.pdf) | 29 | [Typst](green69/Sharp-mixing.typ) |
+| [Seventeen exceptional fractions in Green 69](green69/Seventeen.pdf) | 24 | [Typst](green69/Seventeen.typ) |
 
 ## Subconfigurations, pivots and algebraic constraints
 
