@@ -12,6 +12,14 @@ The later sections document the progression of the work. The early notes prove s
 
 The [revised qualitative proof](GreenCandidate.lean) is based on [@CongressionalInsights’ proof in PR 286368](https://github.com/lefttosolve2/open-math-agents/pull/286368). Start with [the revision guide](Revision.md) and [the verification instructions](../verification/README.md). The common verifier builds every result from the released sources. The topic-specific logs are historical records. The project size check is separate from Lean's kernel checks.
 
+### A second configuration of 69 points
+
+[Finite examples with many rich pairs and small cubic supports](Finite-orchards.pdf) gives a catalogue and a complete list of maximizing equations for each entry. The 69-point example has **3,294 rich ordered pairs** with at most four points on a line. Its maximum on a cubic is **13**.
+
+* [OrchardProof](OrchardProof.lean) and its imports verify the size, line cap, pair count and $13\le M\le30$ in Lean. In degree ten a modular rank calculation and an auxiliary polynomial through 35 points rule out a cubic through 31. See the [eight-module report](../verification/orchards.log) and the [matrices](OrchardMatrix.lean).
+* The **exact maximum of 13** uses a separate [enumeration](verify-orchards.py) with [C++ source](orchards.cpp). All 35 maximizing projective cubics are smooth. Their real loci are connected in 25 cases and have two components in ten. At size 80 the maximum is again 13, with 4,206 rich pairs. The finite computations and their mathematical justification are outside Lean.
+* [Coordinates and witnesses](orchards.json), [all maximizing equations](largest-cubics.json), [enumeration counts and hashes](orchard-check.log), [component checker](check-cubic-types.py) and [component counts](cubic-types.log) permit independent checks. See [reproduction instructions](../verification/README.md#finite-orchards).
+
 ### Constructions with small cubic supports
 
 These written arguments concern sets below the positive-density regime. They are independent of every proposed proof of the qualitative problem.
@@ -260,6 +268,8 @@ This follows the strategy of [Thrubwell, §§10–13](https://hexagonmath.org/pd
 The stationary step in this paper remains outside Lean. Rebuild [Arithmetic-frames.typ](Arithmetic-frames.typ) with `build-frames2.py`.
 
 ## Four auxiliary labels and stationary rigidity
+
+[Recovering polynomial data on lines from transverse intersections](Transverse.pdf) gives a **written** replacement for the smoothing step in the chord comparison. Each line has an $m$-component column and polynomial data of degree below $k$. Under the two spatial distribution assumptions, local fitting and spanning after deletion of any one slope, the limiting field has total degree at most $(m+1)k-2$. The proof gives an explicit coefficient formula by integrating along one chord, treats atoms in the direction distribution and proves sharpness. Sections 12–13 explain the application to Green 69. The Lean proof uses a different argument.
 
 [Quadratic identities and strip averages](Strip-averages.pdf) proves the stationary rigidity step in writing under a finite pattern exclusion on the marked incidences. This follows the strategy of [Thrubwell, §§7–9](https://hexagonmath.org/pdf/2612.01655v1#page=29) and uses the one-sided label theorem here. The proof takes a stationary basis of all bounded scalar solutions in the realization. An integral over the intersection of two strips is stable under small independent translations of the strips. This controls the error of smoothing a fitted vector field. One scalar differential equation then suffices for the classification.
 

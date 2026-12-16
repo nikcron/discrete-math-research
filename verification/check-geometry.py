@@ -9,6 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]/'green69'
 LOGS = {
+    'cubic-types':'cubic-types',
     'ternary':'ternary-check',
     'two-orders':'two-orders-check',
     'four-fifths':'four-fifths-check','fixed':'fixed-check',

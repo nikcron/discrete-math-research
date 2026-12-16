@@ -24,6 +24,7 @@ The [verifier](../verify.py) needs the two built modules for the corresponding t
 sha256sum -c verification/lean.sha256
 python3 -I verify.py "$FC" --list
 python3 -I verify.py "$FC" SixtyNine SixLines TwentyFour Fifteen
+python3 -I verify.py --jobs 1 "$FC" OrchardProof
 python3 -I verify.py "$FC" FourFifths
 python3 -I verify.py "$FC" Residues TwoMarks
 python3 -I verify.py "$FC" self-minors permutations cubic four-cycles
@@ -51,9 +52,27 @@ python3 -I verification/recheck-numerics.py --only cubic --all
 python3 -I verification/recheck-numerics.py --only permutations --all
 ```
 
-The [geometry replay](check-geometry.py) uses the Python standard library. It compares all of the exact-check outputs and the incidence data of the 69-point configuration with their released versions. The [numerical replay](recheck-numerics.py) runs the shorter controls by default. The two full commands repeat the tabulation and simulations in temporary directories.
+The [geometry replay](check-geometry.py) uses the Python standard library. It compares the short exact-check outputs and the incidence data of the first 69-point configuration with their released versions. The full orchard search has a separate command below. The [numerical replay](recheck-numerics.py) runs the shorter controls by default. The two full commands repeat the tabulation and simulations in temporary directories.
 
 For the latter two use x86-64 Linux, GCC with C++20, libquadmath, and OpenMP with at least five threads available. The cubic enumerators compare exact interval reports, including checksums and rare values. The permutation check compares the reported pseudorandom trials and pooled table, excluding only elapsed time columns. Results of floating-point sampling can vary across toolchains. See [the sampling notes](../permutations/README.md) for normalization, approximation and sources of uncertainty. Agreement of computed tables makes no assertion about an infinite tail or a limiting coefficient.
+
+## Finite orchards
+
+For the second 69-point configuration, the [eight-module Lean replay](orchards.log) proves the size, line cap, number of rich ordered pairs and the bounds 13 through 30 on the maximum. Rebuilding the matrix and incidence certificates is computationally intensive. Run one Lean process at a time on hosts with limited memory.
+
+The [enumeration](../green69/verify-orchards.py) uses a C++17 compiler and Python 3.10 or later with assertions enabled. It checks the input coordinates and witnesses, then counts all candidate supports over a finite field and recovers the real maximizing equations using integer arithmetic. The full command below can take hours. The last line compares the recomputed report to the published one. The example commands can be run on their own.
+
+```sh
+python3 -I green69/check-cubic-types.py
+python3 -I green69/verify-orchards.py --size 15
+python3 -I green69/verify-orchards.py --size 69 --equations
+python3 -I green69/verify-orchards.py --all > orchard-replay.log
+diff -u green69/orchard-check.log orchard-replay.log
+```
+
+[The search utility](../green69/exchange.cpp) is optional. Its header explains how to pass a set of primitive triples and a box bound. It explores exchanges with a four-point line cap. The score is the number of rich ordered pairs divided by six. Only the independent verifier is used for claims about the catalogue.
+
+The [short component check](../green69/check-cubic-types.py) verifies the published equations against their support counts and hashes and determines the real projective component counts for the irreducible curves. It is included in the geometry replay. Completeness of the equation lists depends on the full enumeration. See [the note](../green69/Finite-orchards.pdf) for the proof of the search cover and the quartic test. Those arguments and the programs are outside Lean.
 
 ## Papers
 

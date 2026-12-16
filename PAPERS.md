@@ -12,6 +12,7 @@ For complete formal constructions see [FourFifths](green69/FourFifths.lean), [Si
 | [Secants over every intermediate group field](green69/Fixed-fields.pdf) | 14 | [Typst](green69/Fixed-fields.typ) |
 | [Twelve points on a cubic](green69/Ternary.pdf) | 10 | [Typst](green69/Ternary.typ) |
 | [Almost quadratic counts and few marks on every cubic](green69/Spheres.pdf) | 13 | [Typst](green69/Spheres.typ) |
+| [Finite examples with many rich pairs and small cubic supports](green69/Finite-orchards.pdf) | 16 | [Typst](green69/Finite-orchards.typ) |
 | [69 points for Green 69](green69/Sixty-nine.pdf) | 10 | [Typst](green69/Sixty-nine.typ) |
 | [An infinite rounding exception at density five eighths](green69/Six-lines.pdf) | 12 | [Typst](green69/Six-lines.typ) |
 | [Several cubics in Green 69](green69/Several-cubics.pdf) | 16 | [Typst](green69/Several-cubics.typ) |
@@ -71,6 +72,7 @@ The first volume combines the four papers that follow it. The approach follows [
 | [One local witness for the inverse orchard problem](green69/Local-witness.pdf) | 15 | [Typst](green69/Local-witness.typ) |
 | [Quadratic identities and strip averages in the inverse orchard problem](green69/Strip-averages.pdf) | 26 | [Typst](green69/Strip-averages.typ) |
 | [Arithmetic frames for stationary triples](green69/Arithmetic-frames.pdf) | 25 | [Typst](green69/Arithmetic-frames.typ) |
+| [Recovering polynomial data on lines from transverse intersections](green69/Transverse.pdf) | 14 | [Typst](green69/Transverse.typ) |
 | [How many labels lie near a record?](green69/Trace-scales.pdf) | 13 | [Typst](green69/Trace-scales.typ) |
 | [One change of order along a family of pivots](green69/Crossing-orders.pdf) | 16 | [Typst](green69/Crossing-orders.typ) |
 

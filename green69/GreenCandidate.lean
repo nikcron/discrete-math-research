@@ -50,6 +50,10 @@ One application of the existing intersection lemma counts them.
 The same projection transports the line cap in both liftings.
 At a zero of a redraw the remaining homogeneous vectors give
 the scaled agreement directly by eliminating the line parameter.
+One projection lemma now treats both polynomial spaces. A single
+transverse average covers the mass and the vanishing moment case.
+The estimates in the final selection use the tangent to the cube
+and the sum of squares of the three area differences.
 The statement and imports are unchanged.
 The following credits are from the source file.
 Credit: @CongressionalInsights. Prepared with OpenAI Codex (GPT-6).
@@ -17085,41 +17089,38 @@ theorem pair_pos {ρ : ℝ} (hρ : 0 < ρ) (k : ℕ) {p : Poly} (hp : p ≠ 0) :
       exact mul_nonneg (mul_nonneg (weight_nonneg _ _) (pow_nonneg
         ((show 0 < value (shell ρ) z from by rw [value_shell]; exact hz).le) k)) (sq_nonneg _)
     · rw [weighted_off _ hz,zero_mul]
-def gram (ρ : ℝ) (D : ℕ) : (restrictTotalDegree (Fin 2) ℝ D) →ₗ[ℝ]
-    Module.Dual ℝ (restrictTotalDegree (Fin 2) ℝ D) where
-  toFun p :=
-    { toFun := fun q => pair ρ q.val p.val
-      map_add' := fun _ _ => pair_add _ _ _ _
-      map_smul' := fun _ _ => pair_smul _ _ _ _ }
-  map_add' p q := by
-    apply LinearMap.ext
-    intro x
-    change pair ρ x.val (p.val+q.val) = pair ρ x.val p.val + pair ρ x.val q.val
-    rw [pair_comm,pair_add,pair_comm _ p.val,pair_comm _ q.val]
-  map_smul' c p := by
-    apply LinearMap.ext
-    intro x
-    change pair ρ x.val (c • p.val) = c * pair ρ x.val p.val
-    rw [pair_comm,pair_smul,pair_comm]
-theorem gram_surjective {ρ : ℝ} (hρ : 0 < ρ) (D : ℕ) : Function.Surjective (gram ρ D) := by
-  apply (LinearMap.injective_iff_surjective_of_finrank_eq_finrank Subspace.dual_finrank_eq.symm).mp
-  rw [← LinearMap.ker_eq_bot,LinearMap.ker_eq_bot']
-  intro p hp
-  apply Subtype.ext
-  change p.val = 0
-  by_contra hn
-  have h : pair ρ p.val p.val = 0 := DFunLike.congr_fun hp p
-  have hg := pair_pos hρ 0 hn
-  rw [pow_zero,one_mul,h] at hg
-  exact lt_irrefl _ hg
+/- Two projections below use the same finite-dimensional argument.
+The ambient space, for example a space of polynomial rows, may be infinite. -/
+section
+variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+def symmetricPair (B : E → E → ℝ) (comm : ∀ a b, B a b = B b a)
+    (add : ∀ a b c, B (a+b) c = B a c + B b c)
+    (scale : ∀ (z : ℝ) a b, B (z • a) b = z * B a b) : LinearMap.BilinForm ℝ E :=
+  (LinearMap.mk₂ ℝ B add scale
+    (fun a b c => by rw [comm,add,comm b,comm c])
+    (fun z a b => by rw [comm,scale,comm]; rfl)).flip
+theorem represent (B : LinearMap.BilinForm ℝ E) (pos : ∀ x ≠ 0, 0 < B x x)
+    (V : Submodule ℝ E) [FiniteDimensional ℝ V] (L : Module.Dual ℝ E) :
+    ∃ x ∈ V, ∀ y ∈ V, L y = B x y := by
+  have hs : Function.Surjective (B.restrict V) := by
+    apply (LinearMap.injective_iff_surjective_of_finrank_eq_finrank Subspace.dual_finrank_eq.symm).mp
+    rw [← LinearMap.ker_eq_bot,LinearMap.ker_eq_bot']
+    intro p hp
+    apply Subtype.ext
+    by_contra hn
+    exact (pos p.val hn).ne' (DFunLike.congr_fun hp p)
+  obtain ⟨x,hx⟩ := hs (L.domRestrict V)
+  exact ⟨x.val,x.property,fun y hy => (DFunLike.congr_fun hx ⟨y,hy⟩).symm⟩
+end
 theorem gram_representation {ρ : ℝ} (hρ : 0 < ρ) (D : ℕ)
     (F : (Pt → ℝ) → ℝ) (hl : IsLinearMap ℝ (fun p : Poly => F (weighted ρ p))) :
     ∃ G : Poly, G.totalDegree ≤ D ∧
       ∀ p : Poly, p.totalDegree ≤ D → F (weighted ρ p) = pair ρ p G := by
   let L : Poly →ₗ[ℝ] ℝ := hl.mk' _
-  obtain ⟨g,hg⟩ := gram_surjective hρ D (L.domRestrict _)
-  refine ⟨g.val,(mem_restrictTotalDegree _ _ _).mp g.property,fun p hp => ?_⟩
-  exact (DFunLike.congr_fun hg ⟨p,(mem_restrictTotalDegree _ _ _).mpr hp⟩).symm
+  have hp (p : Poly) (hn : p ≠ 0) : 0 < pair ρ p p := by simpa using pair_pos hρ 0 hn
+  obtain ⟨g,hg,h⟩ := represent (symmetricPair (pair ρ) (pair_comm ρ) (pair_add ρ) (pair_smul ρ))
+    hp (restrictTotalDegree (Fin 2) ℝ D) L
+  exact ⟨g,(mem_restrictTotalDegree ..).mp hg,fun p he => h p ((mem_restrictTotalDegree ..).mpr he)⟩
 theorem pair_proj [Fintype σ] (ρ : ℝ) (a : σ → ℝ) (G : σ → Poly) (p : Poly) :
     pair ρ p (proj a G) = ∑ j, a j * pair ρ p (G j) := by
   simp only [pair,value_proj,mul_sum]
@@ -17381,27 +17382,19 @@ theorem Faithful.positive (H : Faithful G Λ) (hv : ∀ j, col v j ∈ G)
   refine hp.trans_eq (sum_congr rfl fun j _ => ?_)
   rw [mul_comm (dot v x),H.expand hv (hv j)]
   rfl
-def action (M : σ → σ → ℝ) : (σ → ℝ) →ₗ[ℝ] (σ → ℝ) where
-  toFun x j := ∑ k, M j k * x k
-  map_add' x y := by funext j; simp [mul_add,sum_add_distrib]
-  map_smul' c x := by
-    funext j
-    simp only [Pi.smul_apply,smul_eq_mul,RingHom.id_apply,mul_sum]
-    exact sum_congr rfl fun _ _ => mul_left_comm _ _ _
+def action (M : σ → σ → ℝ) := (Matrix.of M).mulVecLin
 variable {M : σ → σ → ℝ}
-theorem action_bijective (hp : Positive M) : Function.Bijective (action M) := by
-  suffices hi : Function.Injective (action M) from
-    ⟨hi,LinearMap.injective_iff_surjective.mp hi⟩
+theorem action_injective (hp : Positive M) : Function.Injective (action M) := by
   rw [← LinearMap.ker_eq_bot,LinearMap.ker_eq_bot']
   intro x hx
   by_contra hn
   have hh : 0 < ∑ j, action M x j * x j := hp _ hn
   simp [hx] at hh
 def solve (hp : Positive M) : (σ → ℝ) ≃ₗ[ℝ] (σ → ℝ) :=
-  (LinearEquiv.ofBijective (action M) (action_bijective hp)).symm
+  (LinearEquiv.ofInjectiveEndo (action M) (action_injective hp)).symm
 theorem solve_spec (hp : Positive M) (b : σ → ℝ) (j : σ) :
     ∑ k, M j k * solve hp b k = b j := by
-  exact congrFun ((LinearEquiv.ofBijective (action M) (action_bijective hp)).apply_symm_apply b) j
+  exact congrFun ((LinearEquiv.ofInjectiveEndo (action M) (action_injective hp)).apply_symm_apply b) j
 theorem Faithful.project (H : Faithful G Λ) (hv : ∀ j, col v j ∈ G) (hp : Positive (gram Λ v))
     {g : Label → ℝ} (hg : g ∈ G) :
     ∃ a : σ → ℝ, ∀ j, Λ ((g - dot v a) * col v j) = 0 := by
@@ -18108,59 +18101,22 @@ theorem linePair_smul (ρ m h z : ℝ) (p q : Polynomial ℝ) :
   exact integral_const_mul _ _
 variable {Label : Type*} [Fintype Label]
 abbrev Rows (Label : Type*) := Label → Polynomial ℝ
-def pairing (ρ : ℝ) (m h : Label → ℝ) : Rows Label →ₗ[ℝ] Module.Dual ℝ (Rows Label) where
-  toFun p :=
-    { toFun := fun q => ∑ i, linePair ρ (m i) (h i) (q i) (p i)
-      map_add' := by
-        intro q u
-        simp only [Pi.add_apply, linePair_add, sum_add_distrib]
-      map_smul' := by
-        intro z q
-        simp only [Pi.smul_apply, linePair_smul, ← mul_sum, RingHom.id_apply, smul_eq_mul] }
-  map_add' := by
-    intro p q
-    apply LinearMap.ext
-    intro u
-    change (∑ i, linePair ρ (m i) (h i) (u i) (p i + q i)) =
-      (∑ i, linePair ρ (m i) (h i) (u i) (p i)) + ∑ i, linePair ρ (m i) (h i) (u i) (q i)
-    rw [← sum_add_distrib]
-    refine sum_congr rfl fun i _ => ?_
-    rw [linePair_comm, linePair_add, linePair_comm _ _ _ (p i), linePair_comm _ _ _ (q i)]
-  map_smul' := by
-    intro z p
-    apply LinearMap.ext
-    intro u
-    change (∑ i, linePair ρ (m i) (h i) (u i) (z • p i)) =
-      z * ∑ i, linePair ρ (m i) (h i) (u i) (p i)
-    rw [mul_sum]
-    refine sum_congr rfl fun i _ => ?_
-    rw [linePair_comm, linePair_smul, linePair_comm]
+def pairing (ρ : ℝ) (m h : Label → ℝ) : LinearMap.BilinForm ℝ (Rows Label) :=
+  symmetricPair (fun p q => ∑ i, linePair ρ (m i) (h i) (p i) (q i))
+    (fun p q => sum_congr rfl fun _ _ => linePair_comm ..)
+    (by intros; simp only [Pi.add_apply,linePair_add,sum_add_distrib])
+    (by intros; simp only [Pi.smul_apply,linePair_smul,mul_sum])
 theorem pairing_pos {m h : Label → ℝ} (hh : ∀ i, rad2 (m i) (h i) < ρ^2)
     {q : Rows Label} (hq : q ≠ 0) : 0 < pairing ρ m h q q := by
   obtain ⟨i, hi⟩ := Function.ne_iff.mp hq
   exact sum_pos' (fun j _ => linePair_nonneg ρ (m j) (h j) (q j))
     ⟨i, mem_univ i, linePair_pos (hh i) hi⟩
-def restrictedPair (ρ : ℝ) (m h : Label → ℝ) (V : Submodule ℝ (Rows Label)) :
-    V →ₗ[ℝ] Module.Dual ℝ V where
-  toFun p := (pairing ρ m h p.val).domRestrict V
-  map_add' := by intro p q; ext; simp
-  map_smul' := by intro z p; ext; simp
 theorem projection {m h : Label → ℝ} (hh : ∀ i, rad2 (m i) (h i) < ρ^2)
     (V : Submodule ℝ (Rows Label)) [FiniteDimensional ℝ V] (q : Rows Label) :
     ∃ p ∈ V, ∀ u ∈ V, pairing ρ m h (q-p) u = 0 := by
-  have hs : Function.Surjective (restrictedPair ρ m h V) := by
-    apply (LinearMap.injective_iff_surjective_of_finrank_eq_finrank Subspace.dual_finrank_eq.symm).mp
-    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro p hp
-    apply Subtype.ext
-    change p.val = 0
-    by_contra hn
-    have hz : pairing ρ m h p.val p.val = 0 := DFunLike.congr_fun hp p
-    exact (pairing_pos hh hn).ne' hz
-  obtain ⟨p, hp⟩ := hs ((pairing ρ m h q).domRestrict V)
-  refine ⟨p.val, p.property, fun u hu => ?_⟩
-  rw [map_sub, LinearMap.sub_apply, sub_eq_zero]
-  exact (DFunLike.congr_fun hp ⟨u, hu⟩).symm
+  obtain ⟨p,hp,e⟩ := represent (pairing ρ m h) (fun _ hn => pairing_pos hh hn) V
+    (pairing ρ m h q)
+  exact ⟨p,hp,fun u hu => by rw [map_sub,LinearMap.sub_apply,sub_eq_zero]; exact e _ hu⟩
 end
 variable {Site Label σ : Type*} [Fintype σ] {m h : Label → ℝ}
     {v : Label → σ → ℝ} {a : Site → Fin 3 → Label} {X : Site → ℝ × ℝ} {d : ℕ}
@@ -19068,79 +19024,6 @@ theorem pair_uniform_core (hc : 1 ≤ C) (ha : 0 < a) (hm : 0 ≤ M) (hM : Fits 
   have he' : (C^2/a + 1 + |A| * V) * e = ε := mul_div_cancel₀ _ (by positivity)
   change C^2 * (e/a) + (e + |A| * (e * V)) ≤ ε
   exact le_of_eq (Eq.trans (by ring) he')
-theorem pair_weighted_uniform (hc : 1 ≤ C) (ha : 0 < a)
-    (hi : ∀ᶠ i in F, 0 < R i ∧ ((I i).card:ℝ) ≤ C*R i ∧
-      ∀ l ∈ I i, |m l| ≤ C ∧ |g l| ≤ C ∧ Bounded C (Q i l))
-    (hw : ∀ p : Poly, Tendsto (fun i =>
-      (∑ l ∈ I i, g l * alongQ (weighted ρ p) (m l) (h i l) (Q i l)) / (R i:ℝ)) F (𝓝 0))
-    (hφ : Continuous φ) (hs : ∀ z ∉ disk ρ, φ z = 0) :
-    ∀ ε : ℝ, 0 < ε → ∀ᶠ i in F, ∀ m' h', |m'| ≤ C → |h'| ≤ C →
-      (∀ l ∈ I i, a ≤ |m l-m'|) → ∀ q', Bounded C q' →
-      |(∑ l ∈ I i, g l * φ (hit (m l) (h i l) m' h') *
-        (Q i l).eval (hit (m l) (h i l) m' h').1 * q'.eval (hit (m l) (h i l) m' h').1 /
-        |m l-m'|) / (R i:ℝ)| ≤ ε := by
-  have hm : 0 ≤ |ρ|+1 := by positivity
-  have hi' : ∀ᶠ i in F, Control C (I i) (R i) g m (Q i) := hi
-  have hw' : Weak F (disk ρ) 0 (average I R g m h Q) :=
-    weak_of_weighted (average_controlled hm (zero_le_one.trans hc) hi' h) hw
-  intro ε hε
-  filter_upwards [pair_uniform_core hc ha hm (fits_disk ρ) hi' hw' hφ hs ε hε] with i hi''
-  intro m' h' hm' hh' ht q' hq'
-  simpa only [entry,multiply,mul_assoc,mul_div_assoc,zero_mul,sub_zero] using
-    hi'' m' h' hm' hh' ht q' hq'
-variable {Other : Type*} {J : ι → Finset Other} {g' m' : Other → ℝ}
-    {h' : ι → Other → ℝ} {Q' : ι → Other → Polynomial ℝ} {B : ℝ}
-theorem product_limit (hc : 0 ≤ C)
-    (hj : ∀ᶠ i in F, 0 < R i ∧ ((J i).card:ℝ) ≤ C*R i ∧ ∀ j ∈ J i, |g' j| ≤ C)
-    (W : ι → Label → Other → ℝ) (Y : ι → Other → ℝ)
-    (hw : ∀ ε : ℝ, 0 < ε → ∀ᶠ i in F, ∀ j ∈ J i,
-      |(∑ l ∈ I i, W i l j) / (R i:ℝ) - Y i j| ≤ ε)
-    (hy : Tendsto (fun i => (∑ j ∈ J i, g' j * Y i j) / (R i:ℝ)) F (𝓝 B)) :
-    Tendsto (fun i => (∑ j ∈ J i, ∑ l ∈ I i, g' j * W i l j) / (R i:ℝ)^2) F (𝓝 B) := by
-  refine close_limit hy (C^2) fun ε hε => ?_
-  filter_upwards [hj,hw ε hε] with i hj' hw'
-  have he := avg_error hj'.1 hc hj'.2.1 hε.le hj'.2.2 hw'
-  simpa only [sq,← div_div,← mul_sum,← mul_div_assoc,← sum_div] using he
-theorem pair_product_weighted (hc : 1 ≤ C) (ha : 0 < a)
-    (hi : ∀ᶠ i in F, 0 < R i ∧ ((I i).card:ℝ) ≤ C*R i ∧
-      ∀ l ∈ I i, |m l| ≤ C ∧ |g l| ≤ C ∧ Bounded C (Q i l))
-    (hj : ∀ᶠ i in F, ((J i).card:ℝ) ≤ C*R i ∧
-      ∀ j ∈ J i, |m' j| ≤ C ∧ |g' j| ≤ C ∧ |h' i j| ≤ C ∧ Bounded C (Q' i j))
-    (ht : ∀ᶠ i in F, ∀ l ∈ I i, ∀ j ∈ J i, a ≤ |m l-m' j|)
-    (hw : ∀ p : Poly, Tendsto (fun i =>
-      (∑ l ∈ I i, g l * alongQ (weighted ρ p) (m l) (h i l) (Q i l)) / (R i:ℝ)) F (𝓝 0))
-    (hφ : Continuous φ) (hs : ∀ z ∉ disk ρ, φ z = 0) :
-    Tendsto (fun i => (∑ j ∈ J i, ∑ l ∈ I i,
-        g l * g' j * φ (hit (m l) (h i l) (m' j) (h' i j)) *
-        (Q i l).eval (hit (m l) (h i l) (m' j) (h' i j)).1 *
-        (Q' i j).eval (hit (m l) (h i l) (m' j) (h' i j)).1 / |m l-m' j|) /
-          (R i:ℝ)^2) F (𝓝 0) := by
-  let W (i : ι) (l : Label) (j : Other) :=
-    g l * φ (hit (m l) (h i l) (m' j) (h' i j)) *
-    (Q i l).eval (hit (m l) (h i l) (m' j) (h' i j)).1 *
-    (Q' i j).eval (hit (m l) (h i l) (m' j) (h' i j)).1 / |m l-m' j|
-  let Y (_ : ι) (_ : Other) := (0:ℝ)
-  have hj' : ∀ᶠ i in F, 0 < R i ∧ ((J i).card:ℝ) ≤ C*R i ∧ ∀ j ∈ J i, |g' j| ≤ C := by
-    filter_upwards [hi,hj] with i hi' hj'
-    exact ⟨hi'.1,hj'.1,fun j h => (hj'.2 j h).2.1⟩
-  have hu : ∀ ε : ℝ, 0 < ε → ∀ᶠ i in F, ∀ j ∈ J i,
-      |(∑ l ∈ I i, W i l j) / (R i:ℝ) - Y i j| ≤ ε := by
-    intro ε hε
-    filter_upwards [pair_weighted_uniform hc ha hi hw hφ hs ε hε,hj,ht] with i hu hj' ht'
-    intro j h
-    obtain ⟨hm',_,hh',hq'⟩ := hj'.2 j h
-    simp only [Y,sub_zero]
-    exact hu _ _ hm' hh' (fun l hl => ht' l hl _ h) _ hq'
-  have hy : Tendsto (fun i => (∑ j ∈ J i, g' j * Y i j) / (R i:ℝ)) F (𝓝 0) := by
-    simp only [Y,mul_zero,sum_const_zero,zero_div]
-    exact tendsto_const_nhds
-  have hp := product_limit (zero_le_one.trans hc) hj' W Y hu hy
-  convert hp using 1
-  funext i
-  congr 1
-  refine sum_congr rfl fun j _ => sum_congr rfl fun l _ => ?_
-  unfold W
-  ring
 end OrchardTriple.FiniteRank.Transverse
 end
 section
@@ -20318,7 +20201,7 @@ theorem solve_recover {M : Fin d → Fin d → ℝ} (hp : Moment.Positive M)
     simp [Finset.sum_apply,Pi.single_apply]
   simp_rw [← map_smul]
   rw [← map_sum,hd,he]
-  exact ((LinearEquiv.ofBijective (First.action M) (First.action_bijective hp)).symm_apply_apply θ).symm
+  exact ((LinearEquiv.ofInjectiveEndo (First.action M) (First.action_injective hp)).symm_apply_apply θ).symm
 theorem reconstruction (hg : P.Geometry) (hv : P.Generic v)
     (hs : B.Spans D v) (hr : B.Redraws D v) (r : Fin 3) :
     ∃ f : Fin d → Live B D → ℝ, (∀ j, f j ∈ attributes P v) ∧
@@ -20406,65 +20289,55 @@ theorem pairSum_one (w : View) (P : B.Physical D) (I : Finset (Live B D)) (r t :
         g l * g' j * φ (pairPoint w P l j) / |slope B D l - slope B D j|) / (w.R:ℝ)^2 := by
   simp [pairSum]
 section
-open Transverse (Control Weak Fits entry pair_uniform_core product_limit)
-variable {I : ι → Finset (Live B D)} {φ : Pt → ℝ} {M : ℝ} {Ω : Set Pt}
+open Transverse (Control Controlled Weak Fits entry alongQ)
+variable {φ : Pt → ℝ} {M : ℝ} {Ω : Set Pt}
+/- Integrate first along the transverse family. The same comparison
+handles the counts and the affine sections with vanishing moments. -/
+set_option maxHeartbeats 600000 in
 theorem Survey.pair_general (s : Survey P G F Y) (Z : B.Routing) (hv : P.Generic v)
-    (hi : ∀ i, I i ⊆ (Y i).population G B K)
     (hg : g ∈ attributes P v) (hg' : g' ∈ attributes P v) (hr : r ≠ t)
     (hm : 0 ≤ M) (hM : Fits Ω M) (hφ : Continuous φ) (hs : ∀ z ∉ Ω, φ z = 0)
-    (hw : ∀ ψ : Pt → ℝ, Continuous ψ → (∀ z ∉ Ω, ψ z = 0) →
-      Tendsto (fun i => (∑ l ∈ group (I i) r, g l *
-        along ψ (slope B D l) ((Y i).height P l)) / (Y i).R) F (𝓝 (rate P r g * ∫ z, ψ z)))
-    (hw' : Tendsto (fun i => (∑ j ∈ group (I i) t, g' j *
-        along φ (slope B D j) ((Y i).height P j)) / (Y i).R)
-      F (𝓝 (rate P t g' * ∫ z, φ z))) :
-    Tendsto (fun i => pairSum (Y i) P (I i) r t g g' φ 1)
-      F (𝓝 (rate P r g * rate P t g' * ∫ z, φ z)) := by
+    (Q : ι → Live B D → Polynomial ℝ) (hQ : ∀ᶠ i in F, ∀ j, Transverse.Bounded 1 (Q i j))
+    (c : ℝ) {b : ℝ}
+    (hw : ∀ T, T = Transverse.average (fun i => group ((Y i).population G B K) r)
+        (fun i => (Y i).R) g (slope B D) (fun i => (Y i).height P) Q →
+      Controlled F M T → Weak F Ω c T)
+    (hy : Tendsto (fun i => (∑ j ∈ group ((Y i).population G B K) t,
+      g' j * (c * alongQ φ (slope B D j) ((Y i).height P j) (Q i j))) / (Y i).R) F (𝓝 b)) :
+    Tendsto (fun i => pairSum (Y i) P ((Y i).population G B K) r t g g' φ (Q i)) F (𝓝 b) := by
   obtain ⟨C,hC,hL,hg₀,hb⟩ := s.population_bounds Z K hv hg hg'
-  let J (u : Fin 3) (i : ι) := group (I i) u
+  let J (u : Fin 3) (i : ι) := group ((Y i).population G B K) u
   let R (i : ι) := (Y i).R
-  let Q (_ : ι) (_ : Live B D) := (1 : Polynomial ℝ)
   let H (i : ι) := (Y i).height P
   have hc : 0 ≤ C := zero_le_one.trans hC
-  have hsub (u : Fin 3) (i : ι) : J u i ⊆ (Y i).population G B K :=
-    (filter_subset _ _).trans (hi i)
-  have hc₁ : ∀ᶠ i in F, Control C (J r i) (R i) g (slope B D) (Q i) := by
-    filter_upwards [s.pos,hb] with i hr' hb'
+  have hsub (u : Fin 3) (i : ι) : J u i ⊆ (Y i).population G B K := filter_subset ..
+  have hi : ∀ᶠ i in F, Control C (J r i) (R i) g (slope B D) (Q i) := by
+    filter_upwards [s.pos,hb,hQ] with i hr' hb' hQ'
     exact ⟨hr',(Nat.cast_le.mpr (card_le_card (hsub r i))).trans hb'.1,
-      fun l _ => ⟨(B.slope_bound _).trans hL,(hg₀ _).1,Transverse.Bounded.one hC⟩⟩
-  have hc₂ : ∀ᶠ i in F, 0 < R i ∧ ((J t i).card:ℝ) ≤ C*R i ∧
-      ∀ j ∈ J t i, |g' j| ≤ C := by
-    filter_upwards [s.pos,hb] with i hr' hb'
-    exact ⟨hr',(Nat.cast_le.mpr (card_le_card (hsub t i))).trans hb'.1,fun j _ => (hg₀ j).2⟩
-  have he : Weak F Ω (rate P r g) (Transverse.average (J r) R g (slope B D) H Q) := by
-    intro ψ hψ hψ'
-    simpa only [Transverse.average,Q,Transverse.alongQ_one] using hw ψ hψ hψ'
-  let W (i : ι) (l j : Live B D) :=
-    g l * φ (pairPoint (Y i) P l j) / |slope B D l - slope B D j|
-  let T (i : ι) (j : Live B D) := rate P r g * along φ (slope B D j) (H i j)
-  have hu : ∀ ε : ℝ, 0 < ε → ∀ᶠ i in F, ∀ j ∈ J t i,
-      |(∑ l ∈ J r i, W i l j) / (R i:ℝ) - T i j| ≤ ε := by
-    intro ε hε
-    filter_upwards [pair_uniform_core hC (S.patch 0).pos hm hM hc₁ he hφ hs ε hε,hb]
-      with i hu hb'
-    intro j hj
-    have hu' := hu (slope B D j) (H i j) ((B.slope_bound _).trans hL)
-      (hb'.2 _ (hsub t i hj)) (fun l hl => group_separation hr hl hj) 1
-      (Transverse.Bounded.one hC)
-    simpa only [W,T,Q,pairPoint,entry,Transverse.multiply_one,mul_div_assoc] using hu'
-  have hy : Tendsto (fun i => (∑ j ∈ J t i, g' j * T i j) / (R i:ℝ)) F
-      (𝓝 (rate P r g * rate P t g' * ∫ z, φ z)) := by
-    have ht := hw'.const_mul (rate P r g)
-    rw [← mul_assoc] at ht
-    simpa only [T,mul_left_comm (g' _) (rate P r g),← mul_sum,mul_div_assoc] using ht
-  have hp := product_limit hc hc₂ W T hu hy
-  refine hp.congr' (.of_forall fun i => ?_)
-  dsimp only [J,R]
-  rw [pairSum_one]
-  congr 1
-  refine sum_congr rfl fun j _ => sum_congr rfl fun l _ => ?_
-  unfold W
-  ring
+      fun l _ => ⟨(B.slope_bound _).trans hL,(hg₀ _).1,(hQ' _).mono hC⟩⟩
+  have he := hw _ rfl (Transverse.average_controlled hm hc hi H)
+  refine close_limit hy (C^2) fun ε hε => ?_
+  filter_upwards [Transverse.pair_uniform_core hC (S.patch 0).pos hm hM hi he hφ hs ε hε,
+    hb,hQ,s.pos] with i hu hb' hi' hR
+  let W (l j) := g l * entry φ (slope B D l) (H i l) (slope B D j) (H i j) (Q i l) (Q i j)
+  have he' := Transverse.avg_error hR hc
+    ((Nat.cast_le.mpr (card_le_card (hsub t i))).trans hb'.1) hε.le
+    (fun j _ => (hg₀ j).2) (f := fun j => (∑ l ∈ J r i, W l j) / (R i:ℝ))
+    (f' := fun j => c * alongQ φ (slope B D j) (H i j) (Q i j))
+    (fun j hj => hu _ _ ((B.slope_bound _).trans hL)
+      (hb'.2 _ (hsub t i hj)) (fun l hl => group_separation hr hl hj) _ ((hi' _).mono hC))
+  have same : pairSum (Y i) P ((Y i).population G B K) r t g g' φ (Q i) =
+      (∑ j ∈ J t i, g' j * ((∑ l ∈ J r i, W l j) / (R i:ℝ))) / (R i:ℝ) := by
+    rw [pairSum,sq,← div_div]
+    refine congrArg (fun z : ℝ => z / (R i:ℝ)) ?_
+    rw [sum_div]
+    refine sum_congr rfl fun j _ => ?_
+    rw [← mul_div_assoc,mul_sum]
+    refine congrArg (fun z : ℝ => z / (R i:ℝ)) (sum_congr rfl fun l _ => ?_)
+    simp only [W,entry,Transverse.multiply,pairPoint,H,mul_div_assoc,mul_assoc]
+    ac_rfl
+  rw [same]
+  exact he'
 theorem Survey.population_pair (s : Survey P G F Y) (Z : B.Routing) (hv : P.Generic v)
     (hg : g ∈ attributes P v) (hg' : g' ∈ attributes P v) (hr : r ≠ t)
     (hφ : Continuous φ) (hs : Off φ M) (hK : aperture P.A M ≤ K) :
@@ -20473,44 +20346,34 @@ theorem Survey.population_pair (s : Survey P G F Y) (Z : B.Routing) (hv : P.Gene
   have hh : Fits {z | ‖z‖ < M} (|M|+1) :=
     fun z hz => (Transverse.fits_ball M z hz).trans_le ((le_abs_self M).trans
       (le_add_of_nonneg_right zero_le_one))
-  exact s.pair_general Z hv (fun _ => Subset.refl _) hg hg' hr (by positivity) hh hφ
-    (fun z hz => hs _ (le_of_not_gt hz))
-    (fun _ hψ hψ' => s.population_line Z hv r hg hψ ((Transverse.fits_ball M).off hψ') hK)
-    (s.population_line Z hv t hg' hφ hs hK)
+  refine s.pair_general Z hv hg hg' hr (by positivity) hh hφ
+    (fun z hz => hs _ (le_of_not_gt hz)) (fun _ _ => 1)
+    (.of_forall fun _ _ => Transverse.Bounded.one le_rfl) (rate P r g) ?_ ?_
+  · rintro _ rfl _ ψ hψ hψ'
+    simpa only [Transverse.average,Transverse.alongQ_one] using
+      s.population_line Z hv r hg hψ ((Transverse.fits_ball M).off hψ') hK
+  have ht := (s.population_line Z hv t hg' hφ hs hK).const_mul (rate P r g)
+  rw [← mul_assoc] at ht
+  simpa only [Transverse.alongQ_one,mul_left_comm (g' _) (rate P r g),← mul_sum,mul_div_assoc] using ht
 end
 
 namespace Cut
 variable (A : Cut P G) {φ : Pt → ℝ}
 variable {Y : ℕ → View} {ε : ℝ} {k : ℕ} {Q : ℕ → Live B D → Polynomial ℝ}
-theorem weighted_pair (s : Survey P G U Y) (Z : B.Routing) (hY : ∀ i, (Y i).R = i)
-    (hv : P.Generic v) (hq : ∀ᶠ n in U, A.Solves (Y n) v ε n k (Q n))
-    (hz : A.Vanishes Y v Q) {I : ℕ → Finset (Live B D)}
-    (hi : ∀ i, A.window (Y i) ⊆ I i) (hi' : ∀ i, I i ⊆ (Y i).population G B A.K)
-    (hg : g ∈ attributes P v) (hg' : g' ∈ attributes P v) (hr : r ≠ t)
-    (hφ : Continuous φ) (hs : ∀ z ∉ Moment.disk A.ρ, φ z = 0) :
-    Tendsto (fun n => pairSum (Y n) P (I n) r t g g' φ (Q n)) U (𝓝 0) := by
-  obtain ⟨C,hC,hL,hg₀,hb⟩ := s.population_bounds Z A.K hv hg hg'
-  have hsub (u : Fin 3) (i : ℕ) : group (I i) u ⊆ (Y i).population G B A.K :=
-    (filter_subset _ _).trans (hi' i)
-  apply Transverse.pair_product_weighted (I := fun n => group (I n) r)
-    (J := fun n => group (I n) t) (R := fun n => (Y n).R) (m := slope B D) (m' := slope B D)
-    (g := g) (g' := g') (h := fun n => (Y n).height P) (h' := fun n => (Y n).height P)
-    (Q := Q) (Q' := Q) hC (S.patch 0).pos _ _ _ (A.group_moment hY hq hz r hg hi) hφ hs
-  · filter_upwards [s.pos,hb,hq] with n hn hb' hq'
-    exact ⟨hn,(Nat.cast_le.mpr (card_le_card (hsub r n))).trans hb'.1,fun l _ =>
-      ⟨(B.slope_bound _).trans hL,(hg₀ _).1,(hq'.bounded _).mono hC⟩⟩
-  · filter_upwards [hb,hq] with n hb' hq'
-    exact ⟨(Nat.cast_le.mpr (card_le_card (hsub t n))).trans hb'.1,fun j hj =>
-      ⟨(B.slope_bound _).trans hL,(hg₀ _).2,hb'.2 _ (hsub t n hj),(hq'.bounded _).mono hC⟩⟩
-  exact .of_forall fun _ _ hl _ hj => group_separation hr hl hj
 theorem population_pair_weighted (s : Survey P G U Y) (Z : B.Routing) (hY : ∀ i, (Y i).R = i)
     (hv : P.Generic v) (hq : ∀ᶠ n in U, A.Solves (Y n) v ε n k (Q n))
     (hz : A.Vanishes Y v Q) (hg : g ∈ attributes P v) (hg' : g' ∈ attributes P v)
     (hr : r ≠ t) (hφ : Continuous φ) (hs : ∀ z ∉ Moment.disk A.ρ, φ z = 0) :
     Tendsto (fun n => pairSum (Y n) P ((Y n).population G B A.K) r t g g' φ (Q n)) U
       (𝓝 0) :=
-  A.weighted_pair s Z hY hv hq hz (fun n => A.window_subset (Y n))
-    (fun _ => Subset.refl _) hg hg' hr hφ hs
+  by
+    refine s.pair_general Z hv hg hg' hr (by positivity) (Transverse.fits_disk _) hφ hs Q
+      (hq.mono fun _ hn => hn.bounded) 0 ?_ ?_
+    · rintro _ rfl ctrl
+      exact Transverse.weak_of_weighted ctrl
+        (A.group_moment hY hq hz r hg (fun i => A.window_subset (Y i)))
+    simp only [zero_mul,mul_zero,sum_const_zero,zero_div]
+    exact tendsto_const_nhds
 end Cut
 end
 variable {ι : Type*} {F : Filter ι} {L a δ : ℝ} {S : Patches L a δ}
@@ -33350,30 +33213,22 @@ lemma Law.eq (h : Law p g T d) (hv : v ∈ T.image (tag p g)) : v 0 = v 1+v 2+d 
 lemma eq_of_two {a b : Index} (ha : a 0 = a 1+a 2+d) (hb : b 0 = b 1+b 2+d)
     {r s : Fin 3} (rs : r ≠ s) (e : a r = b r) (u : a s = b s) : a = b := by
   fin_cases r <;> fin_cases s <;> simp at rs e u <;> funext i <;> fin_cases i <;> simp <;> omega
-def pair (A : Finset P) (g : P → ℤ) (i j : Fin 3) (v : Index) :=
-  compartment A g (v i) ×ˢ compartment A g (v j)
-lemma disjoint (h : Law p g T d) (A : Finset P) {i j : Fin 3} (ij : i ≠ j) :
-    (↑(T.image (tag p g)) : Set Index).PairwiseDisjoint (pair A g i j) := by
-  intro a ha b hb ne
-  apply Finset.disjoint_left.mpr
-  intro u hu hv
-  obtain ⟨h₁,h₂⟩ := mem_product.mp hu
-  obtain ⟨h₃,h₄⟩ := mem_product.mp hv
-  exact ne (eq_of_two (h.eq ha) (h.eq hb) ij
-    ((mem_filter.mp h₁).2.symm.trans (mem_filter.mp h₃).2)
-    ((mem_filter.mp h₂).2.symm.trans (mem_filter.mp h₄).2))
 theorem charge (h : Law p g T d) (A : Finset P) {i j : Fin 3} (ij : i ≠ j) :
     (∑ v ∈ T.image (tag p g),
       (compartment A g (v i)).card*(compartment A g (v j)).card) ≤ A.card^2 := by
-  have b : (T.image (tag p g)).biUnion (pair A g i j) ⊆ A ×ˢ A := by
-    intro u hu
-    obtain ⟨v,_,hv⟩ := mem_biUnion.mp hu
-    obtain ⟨s,t⟩ := mem_product.mp hv
-    exact mem_product.mpr ⟨(mem_filter.mp s).1,(mem_filter.mp t).1⟩
-  have q := card_le_card b
-  rw [card_biUnion (disjoint h A ij),card_product,←sq] at q
-  simp only [pair,card_product] at q
-  exact q
+  let r (v : Index) := (v i,v j)
+  have inj : Set.InjOn r (↑(T.image (tag p g))) :=
+    fun a ha b hb e => eq_of_two (h.eq ha) (h.eq hb) ij (congrArg Prod.fst e) (congrArg Prod.snd e)
+  have q := (sum_card_fiberwise_eq_card_filter (A ×ˢ A) ((T.image (tag p g)).image r)
+    (fun z => (g z.1,g z.2))).trans_le (card_filter_le ..)
+  rw [sum_image inj,card_product,←sq] at q
+  refine le_trans (sum_le_sum fun v _ => ?_) q
+  rw [← card_product]
+  apply card_le_card
+  intro z hz
+  obtain ⟨a,b⟩ := mem_product.mp hz
+  exact mem_filter.mpr ⟨mem_product.mpr ⟨(mem_filter.mp a).1,(mem_filter.mp b).1⟩,
+    Prod.ext (mem_filter.mp a).2 (mem_filter.mp b).2⟩
 def price (a b c : ℕ) := a*b+a*c+b*c
 def weight (A : Finset P) (g : P → ℤ) (v : Index) :=
   price (compartment A g (v 0)).card (compartment A g (v 1)).card (compartment A g (v 2)).card
@@ -33387,71 +33242,55 @@ theorem weight_sum (h : Law p g T d) (A : Finset P) :
   omega
 lemma price_bound {a b c t u : ℕ} (small : t ≤ a+b+c)
     (ab : u ≤ a*b) (ac : u ≤ a*c) (bc : u ≤ b*c) :
-    t^2*u ≤ (3*price a b c)^2 := by
-  let w := price a b c
-  have ab' : a*b ≤ w := by unfold w price;omega
-  have ac' : a*c ≤ w := by unfold w price;omega
-  have bc' : b*c ≤ w := by unfold w price;omega
-  have one : a^2*u ≤ w^2 :=
-    (Nat.mul_le_mul_left _ bc).trans
-      ((by ring : a^2*(b*c) = (a*b)*(a*c)).le.trans (by rw [sq];exact Nat.mul_le_mul ab' ac'))
-  have two : b^2*u ≤ w^2 :=
-    (Nat.mul_le_mul_left _ ac).trans
-      ((by ring : b^2*(a*c) = (a*b)*(b*c)).le.trans (by rw [sq];exact Nat.mul_le_mul ab' bc'))
-  have three : c^2*u ≤ w^2 :=
-    (Nat.mul_le_mul_left _ ab).trans
-      ((by ring : c^2*(a*b) = (a*c)*(b*c)).le.trans (by rw [sq];exact Nat.mul_le_mul ac' bc'))
-  have e : t ≤ 3*a ∨ t ≤ 3*b ∨ t ≤ 3*c := by omega
-  rcases e with ha|hb|hc
-  · exact (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left ha 2)).trans
-      (by rw [mul_pow,mul_pow,mul_assoc];exact Nat.mul_le_mul_left _ one)
-  · exact (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hb 2)).trans
-      (by rw [mul_pow,mul_pow,mul_assoc];exact Nat.mul_le_mul_left _ two)
-  exact (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hc 2)).trans
-    (by rw [mul_pow,mul_pow,mul_assoc];exact Nat.mul_le_mul_left _ three)
+    t^2*u ≤ (price a b c)^2 := by
+  have size : t^2 ≤ 3*(a^2+b^2+c^2) := by
+    nlinarith only [Nat.pow_le_pow_left small 2, two_mul_le_add_sq a b,
+      two_mul_le_add_sq b c, two_mul_le_add_sq a c]
+  refine (Nat.mul_le_mul_right u size).trans ?_
+  unfold price
+  nlinarith only [Nat.mul_le_mul_left (a^2) bc, Nat.mul_le_mul_left (b^2) ac,
+    Nat.mul_le_mul_left (c^2) ab,
+    two_mul_le_add_sq (a*b) (a*c), two_mul_le_add_sq (a*b) (b*c),
+    two_mul_le_add_sq (a*c) (b*c)]
 lemma bill (o : Marked A T p) (g : P → ℤ) (v : Index) :
-    (piece A g v).card^2*(part T p g v).card ≤ (3*weight A g v)^2 :=
+    (piece A g v).card^2*(part T p g v).card ≤ (weight A g v)^2 :=
   price_bound piece_size (cost o (by decide : (0 : Fin 3) ≠ 1))
     (cost o (by decide : (0 : Fin 3) ≠ 2)) (cost o (by decide : (1 : Fin 3) ≠ 2))
 def plenty (A : Finset P) (T : Finset Line) (p : Marks) (g : P → ℤ) (D : ℕ) (v : Index) :=
   (piece A g v).card^2 ≤ D^2*(part T p g v).card
 theorem cheap (o : Marked A T p) {S : Finset Index} (h : Law p g T d)
     (hs : S ⊆ T.image (tag p g)) (no : ∀ v ∈ S, ¬plenty A T p g D v) :
-    D*(∑ v ∈ S, (part T p g v).card) ≤ 9*A.card^2 := by
-  have per (v : Index) (hv : v ∈ S) : D*(part T p g v).card ≤ 3*weight A g v := by
+    D*(∑ v ∈ S, (part T p g v).card) ≤ 3*A.card^2 := by
+  have per (v : Index) (hv : v ∈ S) : D*(part T p g v).card ≤ weight A g v := by
     have low := Nat.le_of_not_ge (no _ hv)
     have hh := (Nat.mul_le_mul_right (part T p g v).card low).trans (bill o g v)
     rw [mul_assoc,←sq,←mul_pow] at hh
     exact le_of_not_gt fun gt => (Nat.pow_lt_pow_left gt (by decide : 2 ≠ 0)).not_ge hh
   rw [mul_sum]
-  refine (sum_le_sum per).trans ?_
-  rw [←mul_sum]
-  exact (Nat.mul_le_mul_left 3 ((sum_le_sum_of_subset hs).trans (weight_sum h A))).trans_eq
-    (by ring)
+  exact (sum_le_sum per).trans ((sum_le_sum_of_subset hs).trans (weight_sum h A))
 lemma good (o : Marked A T p) (h : Law p g T d) (mass : A.card^2 ≤ C*T.card) :
-    ∃ S ⊆ T.image (tag p g), (∀ v ∈ S, plenty A T p g (18*C) v) ∧
+    ∃ S ⊆ T.image (tag p g), (∀ v ∈ S, plenty A T p g (6*C) v) ∧
       A.card^2 ≤ 2*C*(∑ v ∈ S, (part T p g v).card) := by
   let J := T.image (tag p g)
-  let ok := plenty A T p g (18*C)
+  let ok := plenty A T p g (6*C)
   let num (v : Index) := (part T p g v).card
-  have z := cheap o h (S := J.filter (fun v => ¬ok v)) (D := 18*C)
+  have z := cheap o h (S := J.filter (fun v => ¬ok v)) (D := 6*C)
     (filter_subset ..) (fun _ hi => (mem_filter.mp hi).2)
   have e : T.card = ∑ v ∈ J, num v :=
-    card_eq_sum_card_fiberwise (show Set.MapsTo (tag p g) ↑T ↑J from
-      fun l hl => mem_image_of_mem _ hl)
+    card_eq_sum_card_image (tag p g) T
   rw [←sum_filter_add_sum_filter_not J ok num] at e
   refine ⟨J.filter ok,filter_subset ..,fun _ hi => (mem_filter.mp hi).2,?_⟩
   rw [e,mul_add] at mass
-  change 18*C*(∑ v ∈ J with ¬ok v, num v) ≤ _ at z
+  change 6*C*(∑ v ∈ J with ¬ok v, num v) ≤ _ at z
   change _ ≤ 2*C*(∑ v ∈ J with ok v, num v)
-  rw [mul_assoc 18] at z
+  rw [mul_assoc 6] at z
   rw [mul_assoc 2]
   omega
 theorem sizes (o : Marked A T p) (h : Law p g T d) (mass : A.card^2 ≤ C*T.card) (N : ℕ) :
     (∃ U ⊆ T, A.card^2 ≤ 4*C*U.card ∧
       ∀ l ∈ U, ∀ i : Fin 3, (compartment A g (g (p l i))).card ≤ N) ∨
     (∃ S ⊆ T.image (tag p g), A.card^2 ≤ 4*C*(∑ v ∈ S, (part T p g v).card) ∧
-      ∀ v ∈ S, N ≤ (piece A g v).card ∧ plenty A T p g (18*C) v) := by
+      ∀ v ∈ S, N ≤ (piece A g v).card ∧ plenty A T p g (6*C) v) := by
   obtain ⟨S,sub,good,high⟩ := good o h mass
   let big := fun v => N ≤ (piece A g v).card
   let num (v : Index) := (part T p g v).card
@@ -33640,7 +33479,7 @@ lemma color_union (o : Marked A T p) {S : Finset Index}
   exact hits _ hv l hm
 theorem coded (kp : 0 < k) (hp : 0 < η) : Uniform (Coded η) k := by
   intro C cp
-  obtain ⟨M,N,mp,fill⟩ := wide_loaded k ((18*C)^2) kp (by positivity) hp
+  obtain ⟨M,N,mp,fill⟩ := wide_loaded k ((6*C)^2) kp (by positivity) hp
   let size := max (threshold M) N
   obtain ⟨D,Z,dp,small⟩ := short_win k (4*C) size kp (by positivity)
   let E := (2*(4*C*M))^2
@@ -33701,34 +33540,23 @@ theorem generic (A : Finset P) : ∃ X : Axis, Set.InjOn X.atPt ↑A := by
   linarith only [he]
 open Chart (Three)
 def form (X : Axis) (v : Three) := X.a*v.2.1+X.b*v.2.2+X.c*v.1
-def zoom (X : Axis) (hs : 0 < s) : Proj where
-  toFun v := (s*v.1+X.form v,X.form v,v.2.2)
-  invFun w := ((w.1-w.2.1)/s,(w.2.1-X.b*w.2.2-X.c*((w.1-w.2.1)/s))/X.a,w.2.2)
-  left_inv v := by
-    have eq : (s*v.1+X.form v-X.form v)/s = v.1 := by
-      rw [add_sub_cancel_right,mul_div_cancel_left₀ _ hs.ne']
-    refine Prod.ext eq (Prod.ext ?_ rfl)
-    change (X.form v-X.b*v.2.2-X.c*((s*v.1+X.form v-X.form v)/s))/X.a = v.2.1
-    rw [eq,div_eq_iff X.nz,form]
-    ring
-  right_inv w := by
-    have eq : X.a*((w.2.1-X.b*w.2.2-X.c*((w.1-w.2.1)/s))/X.a)+
-        X.b*w.2.2+X.c*((w.1-w.2.1)/s) = w.2.1 := by
-      rw [mul_div_cancel₀ _ X.nz]
-      ring
-    refine Prod.ext ?_ (Prod.ext eq rfl)
-    simp only [form,eq,mul_div_cancel₀ _ hs.ne',sub_add_cancel]
-  map_add' v w := by
-    refine Prod.ext ?_ (Prod.ext ?_ rfl)
-    all_goals simp only [form,Prod.fst_add,Prod.snd_add]; ring
-  map_smul' t v := by
-    refine Prod.ext ?_ (Prod.ext ?_ rfl)
-    · change s*(t*v.1)+(X.a*(t*v.2.1)+X.b*(t*v.2.2)+X.c*(t*v.1)) = t*(s*v.1+X.form v)
-      rw [form]
-      ring
-    change X.a*(t*v.2.1)+X.b*(t*v.2.2)+X.c*(t*v.1) = t*X.form v
-    rw [form]
-    ring
+def zoom (X : Axis) (hs : 0 < s) : Proj :=
+  LinearEquiv.ofInjectiveEndo (K := ℝ) (V := Three) {
+    toFun := fun v => (s*v.1+X.form v,X.form v,v.2.2)
+    map_add' := by
+      intro v w
+      refine Prod.ext ?_ (Prod.ext ?_ rfl)
+      all_goals simp only [form,Prod.fst_add,Prod.snd_add]; ring
+    map_smul' := by
+      intro t v
+      refine Prod.ext ?_ (Prod.ext ?_ rfl)
+      all_goals simp [form]; ring } (by
+        intro v w h
+        obtain ⟨e,f⟩ := Prod.mk.inj h
+        obtain ⟨g,y⟩ := Prod.mk.inj f
+        have u : v.1 = w.1 := mul_left_cancel₀ hs.ne' (add_right_cancel (e.trans (congrArg (s*w.1+·) g.symm)))
+        rw [form,form,u,y] at g
+        exact Prod.ext u (Prod.ext (mul_left_cancel₀ X.nz (add_right_cancel (add_right_cancel g))) y))
 lemma wt_zoom (X : Axis) (hs : 0 < s) (x : P) :
     wt (X.zoom hs) x = s+X.atPt x := by
   change s*1+(X.a*x.1+X.b*x.2+X.c*1) = s+X.atPt x
@@ -33835,15 +33663,12 @@ lemma Chain.right_ne (h : Chain x₁ y₁ z₁) : z₁ ≠ 0 :=
   abs_pos.mp (lt_of_lt_of_le (by linarith only [h.pos]) h.right)
 lemma Chain.far (h : Chain x₁ y₁ z₁) : 32*y₁ ≤ |z₁-x₁| := by
   linarith only [h.pos,h.left,h.right,abs_sub_abs_le_abs_sub z₁ x₁]
-structure Extreme (d d₀ d₁ : ℝ) : Prop where
-  left : d ≠ d₀
-  right : d ≠ d₁
-  near_left : |d₀-d₁| ≤ |d-d₀|
-  near_right : |d₀-d₁| ≤ |d-d₁|
+def Extreme (d d₀ d₁ : ℝ) :=
+  0 < |d-d₀| ∧ |d₀-d₁| ≤ |d-d₀| ∧ |d₀-d₁| ≤ |d-d₁|
 lemma Extreme.low (e : Extreme d d₀ d₁) : |d-d₀| ≤ 2*|d-d₁| := by
-  linarith only [abs_sub_le d d₁ d₀,e.near_right,abs_sub_comm d₁ d₀]
+  linarith only [abs_sub_le d d₁ d₀,e.2.2,abs_sub_comm d₁ d₀]
 lemma Extreme.high (e : Extreme d d₀ d₁) : |d-d₁| ≤ 2*|d-d₀| := by
-  linarith only [abs_sub_le d d₀ d₁,e.near_left]
+  linarith only [abs_sub_le d d₀ d₁,e.2.1]
 lemma baseline (s : Chain x₀ y₁ z₀) (e : Extreme d d₀ d₁)
     (r : (z₀-x₀)*β = (z₀-y₁)*d₁-(x₀-y₁)*d₀) :
     16*|d₁-β| ≤ |d-d₁| := by
@@ -33854,47 +33679,26 @@ lemma baseline (s : Chain x₀ y₁ z₀) (e : Extreme d d₀ d₁)
     rw [←abs_mul,←abs_mul]
     congr 1
     linear_combination -r
-  have h := mul_le_mul mag e.near_right (abs_nonneg _) (by linarith only [s.pos])
+  have h := mul_le_mul mag e.2.2 (abs_nonneg _) (by linarith only [s.pos])
   have lo := mul_le_mul_of_nonneg_right s.far (abs_nonneg (d₁-β))
   apply le_of_mul_le_mul_left _ s.pos
   linarith only [eq,h,lo]
 lemma slope_control (e : Extreme d d₀ d₁) (s : 16*|d₁-β| ≤ |d-d₁|) :
     |d₀-β| ≤ 2*|d-d₀| ∧ |d-β| ≤ 3*|d-d₀| ∧ |d-d₀| ≤ 4*|d-β| := by
   have a : |d₀-β| ≤ 2*|d-d₀| := by
-    linarith only [abs_sub_le d₀ d₁ β,e.near_left,e.high,s,abs_nonneg (d-d₀)]
+    linarith only [abs_sub_le d₀ d₁ β,e.2.1,e.high,s,abs_nonneg (d-d₀)]
   refine ⟨a,?_,?_⟩
   · linarith only [a,abs_sub_le d d₀ β]
   linarith only [e.low,s,abs_sub_le d β d₁,abs_sub_comm β d₁,abs_nonneg (d₁-β)]
-lemma far_choice (l₀ : |d₀-d₁| ≤ |d-d₀|) (l₁ : |d₀-d₁| ≤ |d-d₁|) :
-    d = d₀ ∧ d = d₁ ∨ Extreme d d₀ d₁ := by
-  by_cases h : d = d₀
-  · rw [h,sub_self,abs_zero] at l₀
-    exact .inl ⟨h,h.trans (sub_eq_zero.mp (abs_nonpos_iff.mp l₀))⟩
-  by_cases h' : d = d₁
-  · rw [h',sub_self,abs_zero] at l₁
-    exact .inl ⟨h'.trans (sub_eq_zero.mp (abs_nonpos_iff.mp l₁)).symm,h'⟩
-  exact .inr ⟨h,h',l₀,l₁⟩
 lemma cyclic (d d₀ d₁ : ℝ) :
     d = d₀ ∧ d = d₁ ∨ Extreme d d₀ d₁ ∨ Extreme d₀ d₁ d ∨ Extreme d₁ d d₀ := by
-  have F : |d₀-d₁| ≤ |d-d₀| ∧ |d₀-d₁| ≤ |d-d₁| ∨
-      |d₁-d| ≤ |d₀-d₁| ∧ |d₁-d| ≤ |d₀-d| ∨
-      |d-d₀| ≤ |d₁-d| ∧ |d-d₀| ≤ |d₁-d₀| := by
-    rw [abs_sub_comm d₁ d,abs_sub_comm d₀ d,abs_sub_comm d₁ d₀]
-    rcases le_total |d-d₀| |d-d₁| with h|h
-    · rcases le_total |d-d₀| |d₀-d₁| with u|u
-      · exact .inr (.inr ⟨h,u⟩)
-      exact .inl ⟨u,u.trans h⟩
-    rcases le_total |d-d₁| |d₀-d₁| with u|u
-    · exact .inr (.inl ⟨u,h⟩)
-    exact .inl ⟨u.trans h,u⟩
-  rcases F with ⟨e,f⟩|⟨e,f⟩|⟨e,f⟩
-  · exact (far_choice e f).imp_right Or.inl
-  · rcases far_choice e f with ⟨h,g⟩|r
-    · exact .inl ⟨g.symm,g.symm.trans h⟩
-    exact .inr (.inr (.inl r))
-  rcases far_choice e f with ⟨h,g⟩|r
-  · exact .inl ⟨h.symm.trans g,h.symm⟩
-  exact .inr (.inr (.inr r))
+  have pos (x y : ℝ) : 0 < |x-y| ↔ x ≠ y := abs_pos.trans sub_ne_zero
+  have := pos d d₀
+  have := pos d d₁
+  have := pos d₀ d₁
+  unfold Extreme
+  rw [abs_sub_comm d₁ d,abs_sub_comm d₀ d,abs_sub_comm d₁ d₀]
+  grind
 abbrev Trio := Line × Line × Line
 def turn (t : Trio) : Trio := (t.2.1,t.2.2,t.1)
 def choices (S : Finset Line) (g : Line → ℝ) : Finset Trio :=
@@ -33970,42 +33774,29 @@ theorem star_mass (o : Marked A T p) (s : Runs X T p) (x : P) :
       mem_filter.mpr ⟨mem_filter.mpr ⟨hl,i,hi,j,hj,f.trans e.symm,g.trans e.symm,rfl,rfl,ex⟩,e⟩⟩
   exact fun t ht r hr eq => star_inject (X := X) o x ht hr
     (congrArg (fun a : (_ : P × P) × Line => (a.1,a.2)) eq)
-lemma at_scale (n C m : ℕ) :
-    2*C*n^2*m ≤ 8*C^3*m^3+n^3 := by
-  have a : 2*C*n^2*m = (2*C*m)*n^2 := by ring
-  rw [a]
-  rcases le_total (2*C*m) n with h|h
-  · exact le_add_left ((Nat.mul_le_mul_right _ h).trans_eq (by ring))
-  exact le_add_right ((Nat.mul_le_mul_left _ (Nat.pow_le_pow_left h 2)).trans_eq (by ring))
 lemma moments (o : Marked A T p) (h : A.card^2 ≤ C*T.card) :
-    A.card^4 ≤ 8*C^3*∑ x ∈ A, (hub T p x).card^3 := by
-  have u := sum_le_sum (s := A) fun x _ => at_scale A.card C (hub T p x).card
+    A.card^4 ≤ C^3*∑ x ∈ A, (hub T p x).card^3 := by
+  have touch (m n : ℕ) : 3*C*n^2*m ≤ C^3*m^3+2*n^3 := by
+    zify
+    nlinarith only [mul_nonneg (by positivity : 0 ≤ (C:ℤ)*m+2*n) (sq_nonneg ((C:ℤ)*m-n))]
+  have u := sum_le_sum (s := A) fun x _ => touch (hub T p x).card A.card
   rw [←mul_sum,hub_sum o,sum_add_distrib,←mul_sum,sum_const,smul_eq_mul] at u
-  have l := Nat.mul_le_mul_left (2*A.card^2) h
-  rw [show 2*A.card^2*A.card^2 = 2*A.card^4 by ring,
-    show 2*A.card^2*(C*T.card) = 2*C*A.card^2*T.card by ring] at l
-  rw [show A.card*A.card^3 = A.card^4 by ring] at u
-  omega
+  nlinarith only [u,Nat.mul_le_mul_left (3*A.card^2) h]
 lemma over_stars (o : Marked A T p) (s : Runs X T p) :
     ∑ x ∈ A, (hub T p x).card^3 ≤ T.card + 3*∑ a ∈ A ×ˢ A, (target X T p a).card := by
   refine (sum_le_sum (s := A) fun x _ => star_mass o s x).trans_eq ?_
   rw [sum_add_distrib,hub_sum o,←mul_sum,sum_comm]
   exact congrArg (fun b : ℕ => T.card + 3*b) (sum_congr rfl fun a _ =>
     hub_sum (subset_marked o (show target X T p a ⊆ T from filter_subset ..)))
-lemma size_arith (big : 16*C^3 + 1 ≤ n) (h : n^4 ≤ 8*C^3*(n^2 + 3*(n^2*m))) :
-    n^2 ≤ 48*C^3*m := by
+lemma size_arith (big : 2*C^3 + 1 ≤ n) (h : n^4 ≤ C^3*(n^2 + 3*(n^2*m))) :
+    n^2 ≤ 6*C^3*m := by
   have pos : 0 < n := by omega
-  have b : 16*C^3 ≤ n^2 := by
-    exact (show 16*C^3 ≤ n by omega).trans ((sq n).symm ▸ Nat.le_mul_of_pos_left n pos)
-  have t : n^2 ≤ 8*C^3+24*C^3*m := by
-    apply Nat.le_of_mul_le_mul_left _ (sq_pos_of_pos pos)
-    rw [show n^2*n^2=n^4 by ring]
-    exact h.trans_eq (by ring)
-  rw [show 48*C^3*m=2*(24*C^3*m) by ring]
-  omega
+  apply Nat.le_of_mul_le_mul_left _ (sq_pos_of_pos pos)
+  have b : 2*C^3 ≤ n^2 := by nlinarith
+  nlinarith only [h,Nat.mul_le_mul_right (n^2) b]
 theorem fix (o : Marked A T p) (s : Runs X T p) (h : A.card^2 ≤ C*T.card)
-    (big : 16*C^3+1 ≤ A.card) :
-    ∃ a ∈ A ×ˢ A, A.card^2 ≤ 48*C^3*(target X T p a).card := by
+    (big : 2*C^3+1 ≤ A.card) :
+    ∃ a ∈ A ×ˢ A, A.card^2 ≤ 6*C^3*(target X T p a).card := by
   have hn := card_pos.mp (show 0 < A.card by omega)
   obtain ⟨a,ha,peak⟩ := exists_max_image (A ×ˢ A) (fun a => (target X T p a).card)
     (hn.product hn)
@@ -34066,7 +33857,7 @@ theorem product (s : Chain x₁ y₁ z₁) (t : Chain x₀ y₁ z₀)
   obtain ⟨p,q,o⟩ := slope_control e (baseline t e r)
   obtain ⟨a₁,a₂⟩ := first_size (a := a) s t p q (by rw [ha]; ring)
   obtain ⟨c₁,c₂⟩ := last_size (c := c) s q o a₂ (by rw [hc]; ring)
-  have dpos := abs_pos.mpr (sub_ne_zero.mpr e.left)
+  have dpos := e.1
   have h := mul_pos s.pos dpos
   refine ⟨by linarith only [a₁,h],s.pos,by linarith only [c₁,dpos],?_,?_⟩
   · linarith only [a₂,mul_le_mul_of_nonneg_left c₁ s.pos.le]
@@ -34228,7 +34019,7 @@ theorem encode {X : Axis} {r : P × P} (o : Marked A T p) (s : Runs X T p)
 theorem chains (kp : 0 < k) : Uniform Chains k := by
   apply restrict_rows (Bin.coded kp (by norm_num : (0 : ℝ) < 1/16))
   intro C cp
-  refine ⟨48*C^3*13,16*C^3+1,by positivity,?_⟩
+  refine ⟨6*C^3*13,2*C^3+1,by positivity,?_⟩
   intro A T p big _ o h hc
   obtain ⟨dis,X,s⟩ := hc
   obtain ⟨r,_,mass⟩ := fix o s h big

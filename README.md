@@ -10,6 +10,8 @@ How many points of a real planar set must lie on one cubic if a positive fractio
 
 | Start here | What is established |
 | --- | --- |
+| [Finite orchards](green69/Finite-orchards.pdf) | A new 69-point set has 3,294 rich ordered pairs and line cap four. [Lean](green69/OrchardProof.lean) bounds the maximum on a cubic between 13 and 30. [Enumeration](green69/orchard-check.log) gives exactly 13 and [35 smooth maximizing cubics](green69/cubic-types.log). |
+| [Transverse intersections](green69/Transverse.pdf) | A written compactness theorem for polynomial data on lines, with an explicit recovery formula and sharp degree bound. |
 | [Twelve points on a cubic](green69/Ternary.pdf) | The signed ternary construction has no four collinear after restriction to one weight and gives $R>n^{1.84046}$ with at most twelve on any cubic. A written proof and [exact small counts](green69/ternary-check.log). |
 | [Spherical layers](green69/Spheres.pdf) | A written construction with no four collinear, at least $n^2\exp(-4.36\sqrt{\log n})$ three-point lines and at most $\sqrt{\log n}$ points on every cubic. |
 | [Fifteen points](green69/Fifteen.lean) | [Lean verifies](verification/fifteen.log) a maximum of ten on a cubic for fifteen integer points with no four collinear and 162 rich ordered pairs. |

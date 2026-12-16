@@ -1,0 +1,19 @@
+Formal Conjectures 9097e2f90e66d2f6244209cb1c07f7120d17ec53
+Lean (version 4.33.1, x86_64-unknown-linux-gnu, commit 819816b2e0a3bf405af45ae5c7af2491d8f5bee6, Release)
+Build SixLines e42908caebc4a1465451927ef5624d0ae7285ea044c09132aafa8856e9087785
+Build OrchardData 18f2efa066a6289e4a6ef0d190a0e06fb8543bb5a1600101c59ee80ebf211379
+Build PackedDot 85b26ef2b9c5c3c4b1eb92421e4871f92c39d0cef0056547c24bfa80729cd59a
+Build ThreeChecks 3043d4e48bd9cd5e610230b036820f90350e6e73153254aed7871670a99f8811
+Build OrchardMatrix b1433f2720312edab9d7d4103e6cf897a81229d783db07a20582ed3f9e513cfa
+Build OrchardPlane 3e1cd8abbf6595d96ad5281c6699cae7d40c46e95828c79292b807a19c7a971c
+Build Interpolation b6f4fc9a784a6987bbcc1652396a6a1dd8c4568199c357174bd0980319e0add9
+Build OrchardProof 17504bdcbee99b741c910482343212f982d3ea31f234a64f42629723f7d2b45f
+Checked SixLines: 284 constants, 212 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked OrchardData: 150 constants, 141 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked PackedDot: 18 constants, 12 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked ThreeChecks: 8 constants, 6 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked OrchardMatrix: 29 constants, 17 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked OrchardPlane: 51 constants, 45 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked Interpolation: 23 constants, 21 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Checked OrchardProof: 19 constants, 17 theorem entries, axioms [Quot.sound, Classical.choice, propext]
+Kernel replays and axiom checks passed for 8 result modules.
